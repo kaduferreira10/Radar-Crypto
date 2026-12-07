@@ -28,7 +28,7 @@ const target = () => ({ instrumentId, symbol: 'AAAUSDT', market: 'SPOT' as const
 
 beforeEach(async () => {
   await db.$executeRawUnsafe(`
-    TRUNCATE cryptoradar.universe_member, cryptoradar.universe_snapshot, cryptoradar.candle,
+    TRUNCATE cryptoradar.analysis, cryptoradar.analysis_run, cryptoradar.engine_config, cryptoradar.universe_member, cryptoradar.universe_snapshot, cryptoradar.candle,
       cryptoradar.funding_rate, cryptoradar.open_interest_stat, cryptoradar.long_short_ratio,
       cryptoradar.liquidation_bucket, cryptoradar.data_gap, cryptoradar.ingestion_run,
       cryptoradar.worker_heartbeat, cryptoradar.instrument RESTART IDENTITY`);

@@ -36,6 +36,15 @@ import {
   type RetentionPolicy,
 } from '@cryptoradar/ingestion';
 import type { Logger } from '@cryptoradar/logger';
+import {
+  applyAnalysisRetention,
+  cycleDone,
+  dueTriggerOpenTime,
+  ensureEngineConfig,
+  runAnalysisCycle,
+  type AnalysisAsset,
+} from '@cryptoradar/analysis';
+import { StrategySchema } from '@cryptoradar/core';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -48,6 +57,8 @@ export const SCHEDULE = {
   liquidationFlushMs: MINUTE,
   storageCheckMs: HOUR,
   retentionMs: 24 * HOUR,
+  /** Verifica se há ciclo de análise devido (o ciclo em si roda por fechamento de candle). */
+  analysisMs: MINUTE,
 } as const;
 
 /** Streams por conexão: bem abaixo do máximo de 1024 da Binance. */
@@ -97,7 +108,8 @@ export type JobName =
   | 'futures-metrics'
   | 'liquidation-flush'
   | 'storage-check'
-  | 'retention';
+  | 'retention'
+  | 'analysis';
 
 interface Targets {
   source: 'universe' | 'override' | 'new-universe';
@@ -243,6 +255,17 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     };
   }
 
+  /** Ativos analisados: cada Spot com o perpétuo de mesmo símbolo, se coletado. */
+  function analysisAssets(): AnalysisAsset[] {
+    if (!targets) return [];
+    const perps = new Map(targets.usdm.map((t) => [t.symbol, t.instrumentId]));
+    return targets.spot.map((t) => ({
+      spotInstrumentId: t.instrumentId,
+      usdmInstrumentId: perps.get(t.symbol) ?? null,
+      symbol: t.symbol,
+    }));
+  }
+
   const allTargets = () => (targets ? [...targets.spot, ...targets.usdm] : []);
 
   const jobs: Record<JobName, () => Promise<void>> = {
@@ -345,8 +368,42 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     async retention() {
       await withIngestionRun(db, 'maintenance:retention', async () => {
         const result = await runRetention(db, retention, now());
-        return { itemsWritten: result.total, details: result.deleted };
+        const analyses = await applyAnalysisRetention(db, now(), {
+          runAuditDays: retention.auditDays,
+        });
+        const total = result.total + Object.values(analyses).reduce((a, b) => a + b, 0);
+        return { itemsWritten: total, details: { ...result.deleted, ...analyses } };
       });
+    },
+
+    /**
+     * Roda o ciclo devido de cada estratégia (fechamento de 1h, 4h ou 1d),
+     * uma vez por gatilho e versão do motor. Ciclos perdidos enquanto o
+     * worker estava parado não são recriados com dados de outro momento.
+     */
+    async analysis() {
+      const assets = analysisAssets();
+      if (assets.length === 0) return;
+      for (const strategy of StrategySchema.options) {
+        if (stopped) return;
+        const triggerOpenTime = dueTriggerOpenTime(strategy, now());
+        if (await cycleDone(db, strategy, triggerOpenTime)) continue;
+        const result = await runAnalysisCycle(db, {
+          strategy,
+          triggerOpenTime,
+          assets,
+          onAssetError: (symbol, error) =>
+            logger.error('falha ao analisar ativo', { strategy, symbol, err: error }),
+        });
+        logger.info('ciclo de análise concluído', {
+          strategy,
+          trigger: new Date(triggerOpenTime).toISOString(),
+          total: result.total,
+          withDirection: result.withDirection,
+          withoutDirection: result.withoutDirection,
+          failed: result.failed,
+        });
+      }
     },
   };
 
@@ -439,6 +496,7 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
         futures: Boolean(usdm),
       });
 
+      await ensureEngineConfig(db);
       every(SCHEDULE.catchUpMs, 'catch-up');
       every(SCHEDULE.gapRepairMs, 'gap-repair');
       every(SCHEDULE.liquidationFlushMs, 'liquidation-flush');
@@ -460,6 +518,10 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
           openStreams('USDM', current.usdm, [ALL_LIQUIDATIONS_STREAM]);
         await runJob('gap-repair');
         if (usdm) await runJob('futures-metrics');
+        // Análises só depois do backfill: antes disso tudo sairia STALE.
+        if (stopped) return;
+        every(SCHEDULE.analysisMs, 'analysis');
+        await runJob('analysis');
         await runJob('retention');
       })();
     },

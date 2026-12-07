@@ -1,7 +1,9 @@
 // CryptoRadar — schema Prisma (Prisma ORM 7).
 //
 // Modelo de dados de mercado aprovado na proposta 0001
-// (docs/proposals/0001-market-data-schema.md, aprovada em 2026-12-07).
+// (docs/proposals/0001-market-data-schema.md, aprovada em 2026-12-07) e
+// histórico de análises aprovado na proposta 0002
+// (docs/proposals/0002-motor-de-confluencia.md, aprovada em 2026-12-07).
 //
 // Convenções:
 // - Tudo no schema PostgreSQL dedicado `cryptoradar` (fora do `public`, que o
@@ -108,6 +110,8 @@ model Instrument {
   dataGaps            DataGap[]
   universeAsSpot      UniverseMember[]    @relation("UniverseSpot")
   universeAsPerpetual UniverseMember[]    @relation("UniversePerpetual")
+  analysesAsSpot      Analysis[]          @relation("AnalysisSpot")
+  analysesAsPerpetual Analysis[]          @relation("AnalysisPerpetual")
 
   @@unique([market, symbol])
   @@map("instrument")
@@ -290,5 +294,124 @@ model WorkerHeartbeat {
   details    Json?
 
   @@map("worker_heartbeat")
+  @@schema("cryptoradar")
+}
+
+// ---------------------------------------------------------------------------
+// Análises (proposta 0002). O score mede ALINHAMENTO de evidências, não
+// probabilidade. Análises são imutáveis (trigger no SQL da migração).
+// ---------------------------------------------------------------------------
+
+enum Strategy {
+  DAY_TRADE
+  SWING_TRADE
+  POSITION_TRADE
+
+  @@schema("cryptoradar")
+}
+
+enum Horizon {
+  DAILY
+  WEEKLY
+  MONTHLY
+
+  @@schema("cryptoradar")
+}
+
+enum Direction {
+  BULLISH
+  BEARISH
+  NEUTRAL
+
+  @@schema("cryptoradar")
+}
+
+enum AnalysisStatus {
+  COMPLETE
+  /// lacuna aberta nos dados usados (direção mantida, com alerta)
+  PARTIAL
+  /// cobertura abaixo do mínimo: sem direção
+  INSUFFICIENT_DATA
+  /// dados desatualizados no momento da análise: sem direção
+  STALE
+  /// erro ao analisar (error_code preenchido)
+  FAILED
+
+  @@schema("cryptoradar")
+}
+
+/// Configuração completa de cada versão do motor (imutável).
+model EngineConfig {
+  version    String   @id @db.VarChar(20)
+  configHash String   @unique @map("config_hash") @db.Char(64)
+  config     Json
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  runs     AnalysisRun[]
+  analyses Analysis[]
+
+  @@map("engine_config")
+  @@schema("cryptoradar")
+}
+
+/// Um ciclo de análise disparado pelo fechamento de um candle.
+model AnalysisRun {
+  id               BigInt        @id @default(autoincrement())
+  engineVersion    String        @map("engine_version") @db.VarChar(20)
+  strategy         Strategy
+  triggerInterval  KlineInterval @map("trigger_interval")
+  triggerOpenTime  DateTime      @map("trigger_open_time") @db.Timestamptz(3)
+  status           RunStatus     @default(RUNNING)
+  startedAt        DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt       DateTime?     @map("finished_at") @db.Timestamptz(3)
+  assetsTotal      Int           @default(0) @map("assets_total")
+  withDirection    Int           @default(0) @map("with_direction")
+  withoutDirection Int           @default(0) @map("without_direction")
+  failed           Int           @default(0)
+  /// nome da classe de erro (nunca credenciais nem payload bruto)
+  errorCode        String?       @map("error_code") @db.VarChar(80)
+
+  engine   EngineConfig @relation(fields: [engineVersion], references: [version], onDelete: Restrict)
+  analyses Analysis[]
+
+  @@index([strategy, triggerOpenTime])
+  @@map("analysis_run")
+  @@schema("cryptoradar")
+}
+
+/// Uma análise de um ativo × estratégia em um ciclo (inclusive as que falharam).
+model Analysis {
+  id               BigInt         @id @default(autoincrement())
+  runId            BigInt         @map("run_id")
+  spotInstrumentId Int            @map("spot_instrument_id")
+  usdmInstrumentId Int?           @map("usdm_instrument_id")
+  strategy         Strategy
+  horizon          Horizon
+  /// fechamento do candle gatilho
+  asOf             DateTime       @map("as_of") @db.Timestamptz(3)
+  status           AnalysisStatus
+  direction        Direction?
+  /// -100..100 (null só em FAILED)
+  score            Int?           @db.SmallInt
+  /// 0..100 (null só em FAILED)
+  coverage         Int?           @db.SmallInt
+  factors          Json?
+  dataWindow       Json?          @map("data_window")
+  context          Json?
+  flags            String[]       @db.VarChar(60)
+  engineVersion    String         @map("engine_version") @db.VarChar(20)
+  errorCode        String?        @map("error_code") @db.VarChar(80)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  run       AnalysisRun  @relation(fields: [runId], references: [id], onDelete: Restrict)
+  spot      Instrument   @relation("AnalysisSpot", fields: [spotInstrumentId], references: [id], onDelete: Restrict)
+  perpetual Instrument?  @relation("AnalysisPerpetual", fields: [usdmInstrumentId], references: [id], onDelete: Restrict)
+  engine    EngineConfig @relation(fields: [engineVersion], references: [version], onDelete: Restrict)
+
+  @@unique([spotInstrumentId, strategy, asOf, engineVersion])
+  @@index([strategy, asOf(sort: Desc)])
+  @@index([spotInstrumentId, strategy, asOf(sort: Desc)])
+  @@index([runId])
+  @@map("analysis")
   @@schema("cryptoradar")
 }

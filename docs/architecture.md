@@ -33,6 +33,8 @@ apps/worker┤
           └─► packages/logger (sem dependências)
 packages/core ─► zod
 packages/indicators    (funções puras, sem dependências; float64, `null` = indisponível)
+packages/engine ─► packages/indicators, packages/core   (puro e versionado; docs/engine.md)
+packages/analysis ─► packages/engine, packages/db, packages/ingestion
 ```
 
 Regras:
@@ -44,5 +46,5 @@ Regras:
 
 ## Ainda não implementado (planejado)
 
-`packages/engine` (proposta 0002), `packages/ai`, `packages/auth`,
+`packages/ai`, `packages/auth`,
 `apps/web`. Ver [roadmap](roadmap.md).

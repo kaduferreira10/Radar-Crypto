@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@cryptoradar/analysis": "workspace:*",
     "@cryptoradar/binance": "workspace:*",
     "@cryptoradar/config": "workspace:*",
     "@cryptoradar/core": "workspace:*",

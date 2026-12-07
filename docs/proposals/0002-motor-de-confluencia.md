@@ -1,6 +1,7 @@
 # Proposta 0002 — Motor de confluência e histórico de análises
 
-- Status: **aguardando aprovação**
+- Status: **aprovada** em 2026-12-07 (E1–E7) e **implementada**; migração `20261207182701_analysis_history`
+  aplicada só no PostgreSQL local (Supabase aguarda autorização)
 - Data: 2026-12-07
 - Pré-requisito já implementado: `packages/indicators` (§2). Funções puras, sem
   efeito no banco.
@@ -227,6 +228,13 @@ local antes de ir ao Supabase):
 Com cerca de 1 KB por linha, são **cerca de 80 MB no 1º ano**. Somados aos
 250–300 MB dos dados de mercado (Fase 1C), o total fica em 70–75% do plano
 Free, o que dispara o alerta de 70% do `storage-check`.
+
+> **Medido em 2026-12-07 (análises reais de BTCUSDT e ETHUSDT, banco local):**
+> cerca de **1,6 KB por linha** na tabela, e por volta de 1,8 KB com os índices.
+> A estimativa de 1 KB estava **otimista**. Com as janelas aprovadas, o 1º ano
+> fica em **cerca de 145 MB**, e o total previsto vai a **cerca de 80–90% do Free**.
+> Sem mudar nada aprovado, o `storage-check` alerta antes do limite. Ver
+> `docs/engine.md` §5 para as opções.
 
 **Recomendação:** começar com essas janelas no Free e ampliá-las quando migrar
 para um plano pago. As análises expurgadas continuam contadas no `analysis_run`,

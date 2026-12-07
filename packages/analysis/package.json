@@ -1,0 +1,19 @@
+{
+  "name": "@cryptoradar/analysis",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cryptoradar/config": "workspace:*",
+    "@cryptoradar/core": "workspace:*",
+    "@cryptoradar/db": "workspace:*",
+    "@cryptoradar/engine": "workspace:*",
+    "@cryptoradar/ingestion": "workspace:*"
+  }
+}

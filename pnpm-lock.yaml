@@ -62,6 +62,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@cryptoradar/analysis':
+        specifier: workspace:*
+        version: link:../../packages/analysis
       '@cryptoradar/binance':
         specifier: workspace:*
         version: link:../../packages/binance
@@ -80,6 +83,24 @@ importers:
       '@cryptoradar/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+
+  packages/analysis:
+    dependencies:
+      '@cryptoradar/config':
+        specifier: workspace:*
+        version: link:../config
+      '@cryptoradar/core':
+        specifier: workspace:*
+        version: link:../core
+      '@cryptoradar/db':
+        specifier: workspace:*
+        version: link:../db
+      '@cryptoradar/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@cryptoradar/ingestion':
+        specifier: workspace:*
+        version: link:../ingestion
 
   packages/binance:
     dependencies:
@@ -126,6 +147,15 @@ importers:
       tsx:
         specifier: 4.23.15
         version: 4.23.15
+
+  packages/engine:
+    dependencies:
+      '@cryptoradar/core':
+        specifier: workspace:*
+        version: link:../core
+      '@cryptoradar/indicators':
+        specifier: workspace:*
+        version: link:../indicators
 
   packages/indicators: {}
 
