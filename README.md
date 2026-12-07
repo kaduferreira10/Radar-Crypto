@@ -9,8 +9,10 @@ auditável das análises.
 
 ## Status
 
-**Fase 1A — fundação do monorepo** (concluída). Ainda não há integração com a Binance, modelo de
-dados de mercado, motor de análise, IA nem frontend. Veja [`docs/roadmap.md`](docs/roadmap.md).
+**Fase 1B — em andamento.** Cliente de dados públicos da Binance e seleção do universo prontos
+(sem acesso de rede ainda); schema de dados de mercado **proposto e aguardando aprovação**
+([`docs/proposals/0001-market-data-schema.md`](docs/proposals/0001-market-data-schema.md)). Ainda não há
+migração, motor de análise, IA nem frontend. Veja [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Início rápido
 
@@ -29,20 +31,23 @@ pnpm db:check                # diagnóstico da conexão (somente leitura)
 
 ## Estrutura
 
-| Caminho           | Responsabilidade                                                           |
-| ----------------- | -------------------------------------------------------------------------- |
-| `apps/api`        | API HTTP (Hono). Somente leitura dos dados de mercado.                     |
-| `apps/worker`     | Processo contínuo de coleta e processamento (único a falar com a Binance). |
-| `packages/config` | Validação de variáveis de ambiente (Zod).                                  |
-| `packages/core`   | Vocabulário de domínio compartilhado e aviso informativo.                  |
-| `packages/db`     | Prisma 7 (schema, client, health check).                                   |
-| `packages/logger` | Log estruturado em JSON.                                                   |
-| `docs/`           | Arquitetura, guia de desenvolvimento e ADRs.                               |
+| Caminho            | Responsabilidade                                                               |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `apps/api`         | API HTTP (Hono). Somente leitura dos dados de mercado.                         |
+| `apps/worker`      | Processo contínuo de coleta e processamento (único a falar com a Binance).     |
+| `packages/binance` | Cliente de dados públicos da Binance (REST, WS, limites, seleção do universo). |
+| `packages/config`  | Validação de variáveis de ambiente (Zod).                                      |
+| `packages/core`    | Vocabulário de domínio compartilhado e aviso informativo.                      |
+| `packages/db`      | Prisma 7 (schema, client, health check).                                       |
+| `packages/logger`  | Log estruturado em JSON.                                                       |
+| `docs/`            | Arquitetura, guia de desenvolvimento e ADRs.                                   |
 
 ## Documentação
 
 - [Arquitetura](docs/architecture.md)
 - [Desenvolvimento e testes](docs/development.md)
 - [Banco de dados e conexão com o Supabase](docs/database.md)
+- [Integração com a Binance](docs/binance.md)
+- [Proposta 0001 — schema de dados de mercado](docs/proposals/0001-market-data-schema.md)
 - [Roadmap](docs/roadmap.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/)
