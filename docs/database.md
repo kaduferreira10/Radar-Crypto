@@ -117,6 +117,10 @@ Supabase (Storage, PostgREST, health check) também mantêm conexões próprias.
 
 ### 5.1 Criar um usuário dedicado para o Prisma
 
+> **Estado em 2026-12-07:** o usuário `prisma` já existe no projeto "Crypto Radar", criado **sem login e sem
+> senha** junto com a migração inicial (ver seção 5.7). Para usá-lo, falta apenas ativá-lo no SQL Editor:
+> `alter user "prisma" with login password '[SENHA_GERADA]';` — os `grant` abaixo já foram aplicados.
+
 Seguindo a recomendação do Supabase, não use o usuário `postgres` na aplicação. O script do guia
 oficial "Prisma" do Supabase concede privilégios no schema `public`, que o CryptoRadar não usa
 (decisão D1). No **SQL Editor** do projeto, execute esta versão adaptada, com o mínimo de
@@ -203,6 +207,29 @@ e `db:migrate:create` esvaziam `DIRECT_URL` e só funcionam com a `DATABASE_URL`
 
 Em **Database Settings → Network Restrictions**, é possível limitar quais IPs conectam ao banco.
 Recomendado quando o worker tiver um IP fixo de hospedagem.
+
+### 5.7 Registro: aplicação da migração inicial no Supabase (2026-12-07)
+
+Aplicada com autorização do responsável, que estava sem acesso a um computador, pelo conector Supabase (MCP), em
+**uma única transação**:
+
+1. `CREATE ROLE prisma NOLOGIN`, `GRANT prisma TO postgres`, `GRANT CREATE ON DATABASE postgres TO prisma`.
+2. `SET LOCAL ROLE prisma`, para que o dono de tudo seja `prisma`, como no `prisma migrate deploy`.
+3. Criação de `cryptoradar._prisma_migrations` no formato do Prisma 7.10.1 e execução do arquivo
+   `20261207170351_market_data_init/migration.sql` sem alterações.
+4. Registro da migração com o checksum SHA-256 do arquivo
+   (`8ab9f42aee643df857abe3c3894c87ee62f451a6968f1004b11eb9db3fae58d5`), `applied_steps_count = 1`.
+
+Verificações feitas:
+
+- O mesmo script foi ensaiado antes num banco local descartável. Lá, o `prisma migrate status` respondeu
+  "Database schema is up to date!" e o `migrate diff` contra o schema não encontrou diferença.
+- No Supabase, a impressão digital estrutural (colunas, tipos, defaults, constraints, índices e enums; 150 itens) é
+  idêntica à do banco local: `0c432277db5138196a47567832679b77`.
+- 12 tabelas, todas com dono `prisma`. Nenhuma tabela no `public`. `anon` e `authenticated` sem acesso ao schema.
+  `prisma` sem `bypassrls`, `createdb` ou superusuário.
+
+Quando o `.env` estiver configurado, `pnpm db:status` deve confirmar "Database schema is up to date!".
 
 ## 6. Produção
 

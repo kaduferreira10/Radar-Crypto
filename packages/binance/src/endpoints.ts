@@ -12,7 +12,11 @@ export const BINANCE_BASE_URLS = {
   spotMarketData: 'https://data-api.binance.vision',
   spot: 'https://api.binance.com',
   usdm: 'https://fapi.binance.com',
-  spotStream: 'wss://stream.binance.com:9443',
+  /**
+   * WebSocket somente de dados de mercado (doc. oficial: binance-spot-api-docs,
+   * web-socket-streams.md). Mesmos streams e formato de stream.binance.com.
+   */
+  spotStream: 'wss://data-stream.binance.vision',
   /** Streams de kline e liquidação usam a rota `market` após a migração. */
   usdmMarketStream: 'wss://fstream.binance.com/market',
 } as const;
@@ -38,7 +42,7 @@ export const USDM_PATHS = {
 
 /** Limites de `limit` por requisição de klines. */
 export const KLINE_LIMITS = {
-  /** Spot: "Default 500; max 1000" (conector oficial 3.6.1). */
+  /** Spot: "Default: 500; Maximum: 1000" (binance-spot-api-docs, rest-api.md). */
   spotMax: 1000,
   /**
    * USDⓈ-M: o SDK oficial não informa o máximo. A tabela de pesos vai além de

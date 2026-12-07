@@ -43,7 +43,7 @@ describe('nomes e URLs de stream', () => {
   it('monta nomes em minúsculas e URLs combinadas por mercado', () => {
     expect(klineStreamName('AAAUSDT', '15m')).toBe('aaausdt@kline_15m');
     expect(combinedStreamUrl('SPOT', ['a@kline_1h', 'b@kline_1h'])).toBe(
-      'wss://stream.binance.com:9443/stream?streams=a@kline_1h/b@kline_1h',
+      'wss://data-stream.binance.vision/stream?streams=a@kline_1h/b@kline_1h',
     );
     expect(combinedStreamUrl('USDM', [ALL_LIQUIDATIONS_STREAM])).toBe(
       'wss://fstream.binance.com/market/stream?streams=!forceOrder@arr',

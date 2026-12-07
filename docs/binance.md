@@ -9,29 +9,56 @@ Como `developers.binance.com` não está acessível neste ambiente, os formatos 
 da Binance publicados no npm** (lidos, não instalados no projeto):
 
 - `@binance/spot` 35.0.2, `@binance/derivatives-trading-usds-futures` 39.0.8, `@binance/common` 2.5.7
-- `@binance/connector` 3.6.1 (conector oficial legado; fonte do `limit` máximo de klines Spot)
+- `@binance/connector` 3.6.1 (conector oficial legado)
+- Documentação oficial da API Spot no GitHub da Binance (`binance/binance-spot-api-docs`: `rest-api.md`,
+  `web-socket-streams.md`), lida em 2026-12-07. O site `developers.binance.com` não renderiza sem JavaScript.
+- Verificação com dados reais (2026-12-07) via `src/scripts/smoke-spot.ts`: Spot REST e WebSocket
 
-| Item                                 | Valor                                               | Status       |
-| ------------------------------------ | --------------------------------------------------- | ------------ |
-| REST Spot (dados de mercado)         | `https://data-api.binance.vision`                   | confirmado   |
-| REST USDⓈ-M                          | `https://fapi.binance.com`                          | confirmado   |
-| WS Spot                              | `wss://stream.binance.com:9443/stream?streams=…`    | confirmado   |
-| WS USDⓈ-M (kline, liquidação)        | `wss://fstream.binance.com/market/stream?streams=…` | confirmado   |
-| Paths REST                           | `/api/v3/*`, `/fapi/v1/*`, `/futures/data/*`        | confirmado   |
-| Pesos (klines, exchangeInfo, ticker) | ver `src/endpoints.ts`                              | confirmado   |
-| Klines Spot `limit`                  | padrão 500, máximo 1000                             | confirmado   |
-| Klines USDⓈ-M `limit` máximo         | não informado; usamos 499 (peso 2)                  | **pendente** |
-| Ordem das colunas da kline REST      | SDK tipa só `Array<number\|string>`                 | **pendente** |
-| `limit` máximo de `/futures/data/*`  | não informado; limitamos a 500                      | **pendente** |
-| Âncora do candle semanal             | não verificada (não checamos alinhamento do `1w`)   | **pendente** |
+| Item                                 | Valor                                                                               | Status                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| REST Spot (dados de mercado)         | `https://data-api.binance.vision`                                                   | confirmado                                                      |
+| REST USDⓈ-M                          | `https://fapi.binance.com`                                                          | confirmado                                                      |
+| WS Spot (só dados de mercado)        | `wss://data-stream.binance.vision/stream?streams=…`                                 | confirmado (doc. + real)                                        |
+| WS USDⓈ-M (kline, liquidação)        | `wss://fstream.binance.com/market/stream?streams=…`                                 | confirmado                                                      |
+| Paths REST                           | `/api/v3/*`, `/fapi/v1/*`, `/futures/data/*`                                        | confirmado                                                      |
+| Pesos (klines, exchangeInfo, ticker) | ver `src/endpoints.ts`                                                              | confirmado                                                      |
+| Klines Spot `limit`                  | padrão 500, máximo 1000                                                             | confirmado (doc.)                                               |
+| Klines USDⓈ-M `limit` máximo         | não informado; usamos 499 (peso 2)                                                  | **pendente**                                                    |
+| Ordem das colunas da kline REST      | open time, OHLC, volume, close time, quote volume, trades, taker base/quote, ignore | confirmado (doc. Spot + 25 candles reais)                       |
+| `limit` máximo de `/futures/data/*`  | não informado; limitamos a 500                                                      | **pendente**                                                    |
+| Âncora do candle semanal             | segunda-feira 00:00 UTC (observado em dados reais)                                  | observado; alinhamento do `1w` ainda não é verificado no código |
+| REQUEST_WEIGHT Spot                  | 6000/min (lido de `exchangeInfo.rateLimits`)                                        | confirmado (real)                                               |
+| Streams por conexão                  | até 1024; conexão válida por 24 h; ping a cada 20 s                                 | confirmado (doc.)                                               |
 
-### Como os itens pendentes são protegidos
+### Como os dados são protegidos (inclusive contra itens ainda pendentes)
 
 A ordem das colunas da kline REST não está em fonte oficial acessível aqui. Para não gravar nada errado,
 `checkKlineInvariants` rejeita o **lote inteiro** se qualquer candle for incoerente: duração diferente da do
 intervalo, `openTime` desalinhado, `high < low`, `open`/`close` fora de `[low, high]`, volumes do taker maiores
 que os totais, volume sem negociações. Uma coluna trocada falha nessas regras logo na primeira coleta. Os mesmos
 campos chegam nomeados no stream WebSocket (confirmado), o que permite conferir REST contra WS.
+
+## Restrição de região (HTTP 451) — importante
+
+Em 2026-12-07, a partir do ambiente de nuvem de desenvolvimento:
+
+| Host                                    | Resultado                           |
+| --------------------------------------- | ----------------------------------- |
+| `data-api.binance.vision` (REST)        | ✅ 200                              |
+| `data-stream.binance.vision` (WS)       | ✅ 101 (conectado, eventos válidos) |
+| `api.binance.com`, `stream.binance.com` | ❌ 451 — "restricted location"      |
+| `fapi.binance.com` (USDⓈ-M)             | ❌ 451 — "restricted location"      |
+
+A Binance recusa Futures USDⓈ-M para a região de saída deste ambiente. Consequências:
+
+- Aqui só é possível desenvolver e validar com dados **Spot** reais. Futures continuam cobertos por testes com
+  fixtures sintéticas no formato oficial.
+- A **seleção do universo** depende do `exchangeInfo` de Futures (exigência de perpétuo) e não roda neste ambiente.
+- O worker de produção precisa rodar em infraestrutura numa jurisdição em que a Binance ofereça os serviços usados,
+  respeitando os termos de uso da Binance. Não contornamos o bloqueio. O cliente trata o 451 como erro definitivo,
+  sem repetição.
+- Atrás de proxy HTTP (como neste ambiente), o Node precisa de `NODE_USE_ENV_PROXY=1` para `fetch` e `WebSocket`
+  usarem `HTTPS_PROXY`.
 
 ## Limites e erros
 

@@ -25,14 +25,10 @@ export interface Kline {
 /**
  * Linha de GET /api/v3/klines e /fapi/v1/klines.
  *
- * ATENÇÃO — layout ainda sem confirmação em documentação oficial acessível
- * neste ambiente: os SDKs oficiais tipam a linha apenas como
- * `Array<number | string>`. Usamos a ordem amplamente documentada
- * [openTime, open, high, low, close, volume, closeTime, quoteVolume, trades,
- *  takerBuyBase, takerBuyQuote, ignore] e, para não gravar nada errado,
- * `checkKlineInvariants` rejeita qualquer linha incoerente (closeTime fora da
- * duração do intervalo, high < low, volume do taker maior que o total...).
- * Um índice trocado faz essas verificações falharem já na primeira coleta.
+ * Layout confirmado na documentação oficial (binance-spot-api-docs, rest-api.md)
+ * e com dados reais em 2026-12-07: [openTime, open, high, low, close, volume,
+ * closeTime, quoteVolume, trades, takerBuyBase, takerBuyQuote, ignore].
+ * `checkKlineInvariants` continua rejeitando qualquer linha incoerente.
  */
 export const RestKlineRowSchema = z.tuple(
   [
