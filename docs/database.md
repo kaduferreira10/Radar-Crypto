@@ -89,6 +89,9 @@ Supabase (Storage, PostgREST, health check) também mantêm conexões próprias.
 - Conexões ociosas são fechadas após 30 s (`idleTimeoutMillis`). O tempo limite de conexão é de 10 s.
 - Cada processo se identifica por `application_name` (`cryptoradar-api`, `cryptoradar-worker`,
   `cryptoradar-db-check`), visível nos relatórios de conexões do Supabase.
+- ⚠️ No plano Free, o projeto entra em **modo somente leitura** quando o tamanho do banco passa de
+  **500 MB** (um projeto novo já ocupa cerca de 40–60 MB). Projetos Free com pouca atividade por 7
+  dias são **pausados**. Estratégia adotada: Free agora, plano pago com o crescimento (ADR 0004).
 - ⚠️ O tamanho de banco **recomendado** para o Nano é **500 MB**. A estimativa de candles da Fase 0
   (cerca de 1–1,5 GB por ano para 50 ativos × 2 mercados × 5 intervalos) **excede** esse valor. A
   política de retenção e o plano precisam ser definidos na Fase 1B.
