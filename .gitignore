@@ -23,3 +23,4 @@ supabase/.temp/
 
 # Client Prisma gerado (reproduzível via `pnpm db:generate`)
 packages/db/src/generated/
+dist-demo/
