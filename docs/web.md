@@ -69,3 +69,19 @@ BTC e ETH.
 Os componentes de `src/components/ui` seguem o padrão do shadcn, mas foram
 escritos à mão: o registro do shadcn não era acessível a partir do ambiente de
 desenvolvimento.
+
+## Modo demonstração (foto dos dados)
+
+Para mostrar o site sem servidor, o build pode ler uma **foto** das respostas da
+API gravada em arquivos JSON, em vez da API ao vivo:
+
+```bash
+# com a API local rodando (ex.: porta 3999)
+VITE_SNAPSHOT=1 pnpm --filter @cryptoradar/web exec vite build --outDir <pasta>
+pnpm --filter @cryptoradar/web exec tsx scripts/snapshot.ts http://localhost:3999 <pasta>
+```
+
+- O script grava as respostas exatamente como a API devolveu, sem alterar valores.
+- Uma faixa no topo informa que é uma foto, o horário em que foi tirada e que não
+  se atualiza. A navegação fica em memória (sem URLs próprias).
+- Os dados vêm do banco local (só Spot neste ambiente, sem derivativos).

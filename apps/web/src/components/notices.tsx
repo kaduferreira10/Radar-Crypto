@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Info, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { api } from '../lib/api.ts';
-import { isWorkerStale } from '../lib/format.ts';
+import { api, SNAPSHOT_MODE } from '../lib/api.ts';
+import { formatLocal, formatUtc, isWorkerStale } from '../lib/format.ts';
 
 /** Aviso informativo, visível sem rolar a página (regra F4). */
 export function DisclaimerNotice({ text }: { text: string }) {
@@ -27,6 +27,31 @@ export function useMeta() {
 
 /** Faixa no topo quando o último heartbeat do worker tem mais de 5 minutos. */
 export function WorkerStaleBanner() {
+  if (SNAPSHOT_MODE) return <SnapshotBanner />;
+  return <LiveWorkerBanner />;
+}
+
+/** Modo demonstração: deixa claro que os dados são uma foto e não se atualizam. */
+function SnapshotBanner() {
+  const info = useQuery({
+    queryKey: ['snapshot-info'],
+    queryFn: ({ signal }) => api.snapshotInfo(signal),
+  });
+  return (
+    <div
+      role="status"
+      className="border-b border-primary/40 bg-primary/10 px-4 py-2 text-center text-sm text-primary"
+    >
+      Demonstração: foto de dados reais da Binance Spot
+      {info.data
+        ? ` tirada em ${formatUtc(info.data.takenAt)} · ${formatLocal(info.data.takenAt)} · ${info.data.symbols} ativos`
+        : ''}
+      . Não se atualiza e não inclui derivativos.
+    </div>
+  );
+}
+
+function LiveWorkerBanner() {
   const meta = useMeta();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

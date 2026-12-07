@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router';
+import { SNAPSHOT_MODE } from './lib/api.ts';
 import { Layout } from './components/layout.tsx';
 import { NotFoundPage } from './pages/not-found.tsx';
 import { RadarPage } from './pages/radar.tsx';
@@ -54,9 +55,16 @@ export function AppRoutes() {
 export function App({ queryClient = createQueryClient() }: { queryClient?: QueryClient }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      {SNAPSHOT_MODE ? (
+        // A demonstração roda dentro de um frame sem URL própria: navegação em memória.
+        <MemoryRouter>
+          <AppRoutes />
+        </MemoryRouter>
+      ) : (
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      )}
     </QueryClientProvider>
   );
 }

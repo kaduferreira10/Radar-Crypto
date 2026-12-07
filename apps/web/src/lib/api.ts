@@ -7,6 +7,7 @@ import {
   type Strategy,
 } from '@cryptoradar/core';
 import { z } from 'zod';
+import { snapshotFile } from './snapshot-path.ts';
 
 /**
  * Cliente tipado da API pública v1. As respostas são VALIDADAS com Zod: se a API
@@ -143,8 +144,16 @@ export function apiBaseUrl(): string {
   return (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 }
 
+/**
+ * Modo demonstração (build com VITE_SNAPSHOT=1): em vez da API ao vivo, lê
+ * arquivos JSON gravados a partir da API real (`scripts/snapshot.ts`). A tela
+ * avisa que é uma foto dos dados, com o horário em que foi tirada.
+ */
+export const SNAPSHOT_MODE = import.meta.env.VITE_SNAPSHOT === '1';
+
 async function getJson<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`${apiBaseUrl()}${path}`, {
+  const url = SNAPSHOT_MODE ? snapshotFile(path) : `${apiBaseUrl()}${path}`;
+  const res = await fetch(url, {
     headers: { accept: 'application/json' },
     ...(signal ? { signal } : {}),
   });
@@ -161,6 +170,9 @@ async function getJson<T>(path: string, schema: z.ZodType<T>, signal?: AbortSign
 
 export const api = {
   meta: (signal?: AbortSignal) => getJson('/v1/meta', MetaSchema, signal),
+  /** Só no modo demonstração: quando a foto dos dados foi tirada. */
+  snapshotInfo: (signal?: AbortSignal) =>
+    getJson('/v1/snapshot-info', z.object({ takenAt: IsoDate, symbols: z.number() }), signal),
   radar: (strategy: Strategy, signal?: AbortSignal) =>
     getJson(`/v1/radar?strategy=${strategy}`, RadarSchema, signal),
   asset: (symbol: string, signal?: AbortSignal) =>

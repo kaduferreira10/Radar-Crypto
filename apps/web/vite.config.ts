@@ -4,5 +4,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  build: { sourcemap: true },
+  // Caminhos relativos no build de demonstração (servido de uma pasta qualquer).
+  base: process.env.VITE_SNAPSHOT === '1' ? './' : '/',
+  build: { sourcemap: process.env.VITE_SNAPSHOT !== '1' },
 });
