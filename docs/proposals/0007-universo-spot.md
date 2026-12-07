@@ -1,0 +1,40 @@
+# Proposta 0007 — Seleção do universo só com Spot
+
+- Status: **aprovada (U1–U4) em 2026-12-07**. Etapa 1 implementada; etapas 2 e 3
+  pendentes.
+- Critérios detalhados: [docs/universe.md](../universe.md).
+
+## Problema
+
+A seleção automática das 50 moedas exigia perpétuo de Futures, e a lista fixa
+(`INGESTION_SYMBOLS`) é recusada em produção. Com Futures desligado ou bloqueado
+(HTTP 451), o worker de produção ficaria sem nenhum ativo.
+
+## Decisões aprovadas
+
+- **U1:** seleção só com Spot; Futures opcional, só associado depois.
+- **U2:** valores iniciais: volume mediano ≥ US$ 5 mi, ≥ 10 mil negócios/dia,
+  365 dias de histórico, histerese até a 60ª posição. Podem mudar após a
+  simulação real.
+- **U3:** atualização semanal às segundas, 00:30 UTC.
+- **U4:** começar pela etapa 1, sem banco.
+
+## Etapas
+
+1. **Seleção + simulação real (feita).** `select.ts` e `collect.ts` com critérios
+   v2, travas de sanidade (`assessUniverseChange`) e diferença entre seleções
+   (`diffUniverse`), testes, e `scripts/universe-dry-run.ts`. O worker ainda usa
+   `requirePerpetual: true` até a etapa 2, então o comportamento em execução não
+   mudou.
+2. **Banco (precisa de aprovação da migração).** `universe_member.usdm_instrument_id`
+   opcional; colunas `changes` e `method` em `universe_snapshot`; data do primeiro
+   candle diário no instrumento. Aplicação no Supabase só com autorização separada.
+3. **Worker.** Seleção só Spot na inicialização, job semanal, troca da lista sem
+   parar a coleta, novas tentativas quando não há seleção, análise imediata de
+   moedas novas, cartão no painel.
+
+## Resultado da simulação real
+
+Ver [docs/universe.md](../universe.md#simulação-com-dados-reais-2026-12-07).
+Dois pontos para decisão: o limite de volume (35 elegíveis com US$ 5 mi) e a
+regra para ações tokenizadas.

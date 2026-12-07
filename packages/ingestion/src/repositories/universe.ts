@@ -19,6 +19,12 @@ export async function saveUniverseSnapshot(
 ): Promise<number> {
   const members = result.members.map((m) => {
     const spotId = instrumentIds.spot.get(m.spotSymbol);
+    // O banco ainda exige perpétuo (etapa 2 da proposta 0007 torna opcional).
+    if (m.usdmSymbol === null) {
+      throw new Error(
+        `${m.spotSymbol} sem perpétuo: o schema atual exige um (proposta 0007, etapa 2)`,
+      );
+    }
     const usdmId = instrumentIds.usdm.get(m.usdmSymbol);
     if (spotId === undefined || usdmId === undefined) {
       throw new Error(`instrumento não sincronizado para ${m.spotSymbol}/${m.usdmSymbol}`);

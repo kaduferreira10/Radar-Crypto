@@ -53,7 +53,7 @@ A Binance recusa Futures USDⓈ-M para a região de saída deste ambiente. Conse
 
 - Aqui só é possível desenvolver e validar com dados **Spot** reais. Futures continuam cobertos por testes com
   fixtures sintéticas no formato oficial.
-- A **seleção do universo** depende do `exchangeInfo` de Futures (exigência de perpétuo) e não roda neste ambiente.
+- A **seleção do universo** usa só o Spot desde os critérios v2 ([docs/universe.md](universe.md)); foi simulada com dados reais neste ambiente. O worker passa a usá-la na etapa 3 da proposta 0007.
 - O worker de produção precisa rodar em infraestrutura numa jurisdição em que a Binance ofereça os serviços usados,
   respeitando os termos de uso da Binance. Não contornamos o bloqueio. O cliente trata o 451 como erro definitivo,
   sem repetição.

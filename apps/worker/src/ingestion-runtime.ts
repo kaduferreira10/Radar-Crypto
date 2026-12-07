@@ -5,6 +5,7 @@ import {
   BinanceRestrictedLocationError,
   chunkStreams,
   collectUniverse,
+  DEFAULT_UNIVERSE_CRITERIA,
   combinedStreamUrl,
   createStreamConnection,
   KLINE_LIMITS,
@@ -198,7 +199,14 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     }
     if (usdm) {
       const result = await withIngestionRun(db, 'universe:select', async () => {
-        const selection = await collectUniverse({ spot: deps.spot, usdm, now: now() });
+        // Etapa 1 da proposta 0007: até a migração da etapa 2 (perpétuo opcional no
+        // banco), o worker mantém o critério antigo de perpétuo obrigatório.
+        const selection = await collectUniverse({
+          spot: deps.spot,
+          usdm,
+          now: now(),
+          criteria: { ...DEFAULT_UNIVERSE_CRITERIA, requirePerpetual: true },
+        });
         return {
           itemsWritten: selection.members.length,
           selection,
@@ -211,7 +219,7 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
       );
       const perps = await sync(
         'USDM',
-        result.selection.members.map((m) => m.usdmSymbol),
+        result.selection.members.flatMap((m) => (m.usdmSymbol ? [m.usdmSymbol] : [])),
       );
       const ids = (list: CandleTarget[]) => new Map(list.map((t) => [t.symbol, t.instrumentId]));
       const snapshotId = await saveUniverseSnapshot(db, result.selection, {

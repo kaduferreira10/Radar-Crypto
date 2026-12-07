@@ -8,150 +8,302 @@ import {
 } from '../testing/fixtures.ts';
 import type { Kline } from '../kline.ts';
 import {
+  assessUniverseChange,
   DEFAULT_UNIVERSE_CRITERIA,
+  diffUniverse,
+  isLeveragedToken,
+  looksPegged,
   medianDecimal,
+  medianNumber,
   selectUniverse,
+  type UniverseCriteria,
   type UniverseInput,
 } from './select.ts';
 import { startOfUtcDay } from './collect.ts';
 
-// Universo SINTÉTICO: ativos fictícios (AAA, BBB...), volumes inventados.
+// Universo SINTÉTICO: ativos fictícios (AAA, BBB...), volumes e preços inventados.
 const ASOF = SYNTHETIC_T0;
-const window30 = (volume: (day: number) => string): Kline[] =>
-  Array.from({ length: 30 }, (_, i) => syntheticDailyKline(ASOF - (30 - i) * DAY_MS, volume(i)));
+const OLD = ASOF - 2000 * DAY_MS;
 
-function baseInput(): UniverseInput {
-  const names = ['AAA', 'BBB', 'CCC'];
+/** Critérios dos testes: limites de liquidez zerados, salvo quando o teste os define. */
+const LOOSE: UniverseCriteria = {
+  ...DEFAULT_UNIVERSE_CRITERIA,
+  minMedianQuoteVolume: '0',
+  minMedianTrades: 0,
+};
+
+const window30 = (volume: (day: number) => string, patch: Partial<Kline> = {}): Kline[] =>
+  Array.from({ length: 30 }, (_, i) => ({
+    ...syntheticDailyKline(ASOF - (30 - i) * DAY_MS, volume(i)),
+    ...patch,
+  }));
+
+function inputWith(volumes: Record<string, string>): UniverseInput {
+  const names = Object.keys(volumes);
   return {
     asOf: ASOF,
     spotSymbols: names.map((n) => syntheticSpotSymbol(`${n}USDT`, n)),
-    usdmSymbols: names.map((n) => syntheticUsdmSymbol(`${n}USDT`, n)),
-    dailyKlines: {
-      AAAUSDT: window30(() => '100'),
-      BBBUSDT: window30((i) => String(1000 + i)),
-      CCCUSDT: window30(() => '500.5'),
-    },
-    firstDailyOpenTime: Object.fromEntries(names.map((n) => [`${n}USDT`, ASOF - 2000 * DAY_MS])),
+    dailyKlines: Object.fromEntries(names.map((n) => [`${n}USDT`, window30(() => volumes[n]!)])),
+    firstDailyOpenTime: Object.fromEntries(names.map((n) => [`${n}USDT`, OLD])),
   };
 }
 
-describe('medianDecimal', () => {
-  it('é exata para quantidade par e ímpar', () => {
+const baseInput = () => inputWith({ AAA: '100', BBB: '1000', CCC: '500.5' });
+const reasons = (r: ReturnType<typeof selectUniverse>) =>
+  Object.fromEntries(r.excluded.map((e) => [e.spotSymbol, e.reason]));
+
+describe('medianas', () => {
+  it('medianDecimal é exata para quantidade par e ímpar', () => {
     expect(medianDecimal(['3', '1', '2'])).toBe('2');
     expect(medianDecimal(['1', '2'])).toBe('1.5');
     expect(medianDecimal(['0.1', '0.2'])).toBe('0.15');
     expect(medianDecimal(['10.25', '10.25'])).toBe('10.25');
     expect(() => medianDecimal([])).toThrow();
   });
+
+  it('medianNumber', () => {
+    expect(medianNumber([5, 1, 3])).toBe(3);
+    expect(medianNumber([1, 2, 3, 4])).toBe(2.5);
+    expect(() => medianNumber([])).toThrow();
+  });
 });
 
-describe('selectUniverse', () => {
-  it('ordena pelo volume mediano e corta no tamanho alvo', () => {
-    const result = selectUniverse(baseInput(), { ...DEFAULT_UNIVERSE_CRITERIA, targetSize: 2 });
+describe('selectUniverse (somente Spot)', () => {
+  it('funciona sem nenhum dado de Futures', () => {
+    const result = selectUniverse(baseInput(), { ...LOOSE, targetSize: 2, retainUntilRank: 2 });
+    expect(result.method).toBe('SPOT_ONLY');
     expect(result.members.map((m) => [m.rank, m.spotSymbol, m.medianQuoteVolume])).toEqual([
-      [1, 'BBBUSDT', '1014.5'],
+      [1, 'BBBUSDT', '1000'],
       [2, 'CCCUSDT', '500.5'],
     ]);
+    expect(result.members.every((m) => m.usdmSymbol === null)).toBe(true);
     expect(result.excluded).toEqual([{ spotSymbol: 'AAAUSDT', reason: 'BELOW_CUTOFF' }]);
     expect(result.eligibleCount).toBe(3);
   });
 
   it('registra o motivo de cada exclusão', () => {
-    const input = baseInput();
-    const extra = (n: string) => syntheticSpotSymbol(`${n}USDT`, n);
+    const input = inputWith({
+      AAA: '100',
+      USDC: '100',
+      WBTC: '100',
+      BTCUP: '100',
+      BTCDOWN: '100',
+      BTC: '100',
+      YOUNG: '100',
+      GAPS: '100',
+      NOKL: '100',
+      ZERO: '100',
+      PEG: '100',
+    });
     input.spotSymbols = [
       ...input.spotSymbols,
-      extra('USDC'),
-      extra('NOPERP'),
       syntheticSpotSymbol('HALTUSDT', 'HALT', { status: 'BREAK' }),
-      extra('NEWP'),
-      extra('YOUNG'),
-      extra('GAPS'),
-      extra('NOKL'),
+      syntheticSpotSymbol('NOSPOTUSDT', 'NOSPOT', { permissionSets: [['MARGIN']] }),
       syntheticSpotSymbol('AAABTC', 'AAA', { quoteAsset: 'BTC' }),
     ];
-    input.usdmSymbols = [
-      ...input.usdmSymbols,
-      syntheticUsdmSymbol('NEWPUSDT', 'NEWP', { onboardDate: ASOF - 10 * DAY_MS }),
-      syntheticUsdmSymbol('YOUNGUSDT', 'YOUNG'),
-      syntheticUsdmSymbol('GAPSUSDT', 'GAPS'),
-      syntheticUsdmSymbol('NOKLUSDT', 'NOKL'),
-    ];
-    input.dailyKlines = {
-      ...input.dailyKlines,
-      YOUNGUSDT: window30(() => '1'),
-      GAPSUSDT: window30(() => '1').slice(1),
-    };
-    input.firstDailyOpenTime = {
-      ...input.firstDailyOpenTime,
-      YOUNGUSDT: ASOF - 100 * DAY_MS,
-      GAPSUSDT: ASOF - 2000 * DAY_MS,
-    };
-    const result = selectUniverse(input);
-    expect(Object.fromEntries(result.excluded.map((e) => [e.spotSymbol, e.reason]))).toEqual({
+    const k = input.dailyKlines as Record<string, Kline[]>;
+    k['GAPSUSDT'] = k['GAPSUSDT']!.slice(1);
+    delete k['NOKLUSDT'];
+    k['ZEROUSDT'] = window30((i) => (i === 7 ? '0' : '100'));
+    k['PEGUSDT'] = window30(() => '100', {
+      open: '1',
+      high: '1.004',
+      low: '0.998',
+      close: '1.001',
+    });
+    const first = input.firstDailyOpenTime as Record<string, number>;
+    first['YOUNGUSDT'] = ASOF - 100 * DAY_MS;
+
+    const result = selectUniverse(input, LOOSE);
+    expect(reasons(result)).toEqual({
       USDCUSDT: 'EXCLUDED_BASE_ASSET',
-      NOPERPUSDT: 'NO_PERPETUAL',
+      WBTCUSDT: 'WRAPPED_ASSET',
+      BTCUPUSDT: 'LEVERAGED_TOKEN',
+      BTCDOWNUSDT: 'LEVERAGED_TOKEN',
       HALTUSDT: 'SPOT_NOT_TRADING',
-      NEWPUSDT: 'PERPETUAL_TOO_NEW',
+      NOSPOTUSDT: 'SPOT_NOT_TRADING',
       YOUNGUSDT: 'INSUFFICIENT_HISTORY',
       GAPSUSDT: 'INCOMPLETE_VOLUME_WINDOW',
       NOKLUSDT: 'MISSING_DAILY_KLINES',
+      ZEROUSDT: 'ZERO_VOLUME_DAY',
+      PEGUSDT: 'PEGGED_PRICE',
     });
-    expect(result.members).toHaveLength(3);
+    expect(result.members.map((m) => m.spotSymbol)).toEqual(['AAAUSDT', 'BTCUSDT']);
   });
 
-  it('só associa perpétuo com símbolo diferente via alias explícito', () => {
-    const input = baseInput();
-    input.usdmSymbols = input.usdmSymbols.map((s) =>
-      s.symbol === 'AAAUSDT' ? { ...s, symbol: '1000AAAUSDT', baseAsset: '1000AAA' } : s,
-    );
-    expect(selectUniverse(input).excluded).toContainEqual({
-      spotSymbol: 'AAAUSDT',
-      reason: 'NO_PERPETUAL',
-    });
-    const withAlias = selectUniverse(input, {
-      ...DEFAULT_UNIVERSE_CRITERIA,
-      perpetualAliases: { AAAUSDT: '1000AAAUSDT' },
-    });
-    expect(withAlias.members.find((m) => m.spotSymbol === 'AAAUSDT')?.usdmSymbol).toBe(
-      '1000AAAUSDT',
-    );
-  });
-
-  it('aplica volume mínimo e ignora candles abertos ou fora da janela', () => {
-    const input = baseInput();
-    const aaa = input.dailyKlines['AAAUSDT']!;
-    input.dailyKlines = {
-      ...input.dailyKlines,
-      AAAUSDT: [...aaa.slice(0, 29), { ...aaa[29]!, isClosed: false }],
-    };
+  it('aplica volume e negócios mínimos e ignora candles abertos ou fora da janela', () => {
+    const input = inputWith({ AAA: '100', BBB: '1000', CCC: '500.5', DDD: '900' });
+    const k = input.dailyKlines as Record<string, Kline[]>;
+    k['AAAUSDT'] = [...k['AAAUSDT']!.slice(0, 29), { ...k['AAAUSDT']![29]!, isClosed: false }];
+    k['DDDUSDT'] = window30(() => '900', { trades: 5 });
     const result = selectUniverse(input, {
-      ...DEFAULT_UNIVERSE_CRITERIA,
+      ...LOOSE,
       minMedianQuoteVolume: '600',
+      minMedianTrades: 10,
     });
-    expect(result.excluded).toEqual(
-      expect.arrayContaining([
-        { spotSymbol: 'AAAUSDT', reason: 'INCOMPLETE_VOLUME_WINDOW' },
-        { spotSymbol: 'CCCUSDT', reason: 'LOW_VOLUME' },
-      ]),
-    );
-    expect(result.members.map((m) => m.spotSymbol)).toEqual(['BBBUSDT']);
+    expect(reasons(result)).toEqual({
+      AAAUSDT: 'INCOMPLETE_VOLUME_WINDOW',
+      CCCUSDT: 'LOW_VOLUME',
+      DDDUSDT: 'LOW_TRADES',
+    });
+    expect(result.members.map((m) => [m.spotSymbol, m.medianTrades])).toEqual([['BBBUSDT', 10]]);
   });
 
   it('é determinística e desempata por símbolo', () => {
-    const input = baseInput();
-    input.dailyKlines = {
-      ...input.dailyKlines,
-      BBBUSDT: window30(() => '100'),
-      CCCUSDT: window30(() => '100'),
-    };
-    const a = selectUniverse(input);
-    const b = selectUniverse({ ...input, spotSymbols: [...input.spotSymbols].reverse() });
+    const input = inputWith({ AAA: '100', BBB: '100', CCC: '100' });
+    const a = selectUniverse(input, LOOSE);
+    const b = selectUniverse({ ...input, spotSymbols: [...input.spotSymbols].reverse() }, LOOSE);
     expect(a).toEqual(b);
     expect(a.members.map((m) => m.spotSymbol)).toEqual(['AAAUSDT', 'BBBUSDT', 'CCCUSDT']);
   });
 
+  it('com menos elegíveis que o alvo, não completa com quem não passou', () => {
+    const result = selectUniverse(inputWith({ AAA: '10', BBB: '1' }), {
+      ...LOOSE,
+      minMedianQuoteVolume: '5',
+    });
+    expect(result.members.map((m) => m.spotSymbol)).toEqual(['AAAUSDT']);
+    expect(result.eligibleCount).toBe(1);
+  });
+});
+
+describe('histerese', () => {
+  // 6 elegíveis em ordem de volume: A1 > A2 > ... > A6. Alvo 3, retém até a 5ª posição.
+  const volumes = { A1: '600', A2: '500', A3: '400', A4: '300', A5: '200', A6: '100' };
+  const criteria = { ...LOOSE, targetSize: 3, retainUntilRank: 5 };
+
+  it('membro atual fica enquanto estiver até retainUntilRank', () => {
+    const r = selectUniverse(
+      { ...inputWith(volumes), previousMembers: ['A1USDT', 'A5USDT'] },
+      criteria,
+    );
+    expect(r.members.map((m) => [m.spotSymbol, m.eligibleRank, m.retained])).toEqual([
+      ['A1USDT', 1, false],
+      ['A2USDT', 2, false],
+      ['A5USDT', 5, true],
+    ]);
+  });
+
+  it('membro atual abaixo de retainUntilRank sai; novato só entra até o alvo', () => {
+    const r = selectUniverse(
+      { ...inputWith(volumes), previousMembers: ['A6USDT', 'A4USDT'] },
+      criteria,
+    );
+    expect(r.members.map((m) => m.spotSymbol)).toEqual(['A1USDT', 'A2USDT', 'A4USDT']);
+    expect(reasons(r)['A6USDT']).toBe('BELOW_CUTOFF');
+  });
+
+  it('membro que ficou inelegível sai mesmo bem colocado antes', () => {
+    const input = { ...inputWith(volumes), previousMembers: ['A1USDT'] };
+    const k = input.dailyKlines as Record<string, Kline[]>;
+    k['A1USDT'] = window30((i) => (i === 0 ? '0' : '600'));
+    const r = selectUniverse(input, criteria);
+    expect(r.members.map((m) => m.spotSymbol)).toEqual(['A2USDT', 'A3USDT', 'A4USDT']);
+    expect(reasons(r)['A1USDT']).toBe('ZERO_VOLUME_DAY');
+  });
+
+  it('rejeita retainUntilRank menor que o alvo', () => {
+    expect(() => selectUniverse(baseInput(), { ...LOOSE, retainUntilRank: 10 })).toThrow();
+  });
+});
+
+describe('perpétuo opcional', () => {
+  it('associa perpétuo quando existe, sem excluir quem não tem', () => {
+    const input: UniverseInput = {
+      ...baseInput(),
+      usdmSymbols: [
+        syntheticUsdmSymbol('BBBUSDT', 'BBB'),
+        syntheticUsdmSymbol('CCCUSDT', 'CCC', { onboardDate: ASOF - 10 * DAY_MS }),
+      ],
+    };
+    const r = selectUniverse(input, LOOSE);
+    expect(r.method).toBe('SPOT_WITH_PERPETUAL');
+    expect(r.members.map((m) => [m.spotSymbol, m.usdmSymbol])).toEqual([
+      ['BBBUSDT', 'BBBUSDT'],
+      ['CCCUSDT', null], // perpétuo recente demais: segue só com Spot
+      ['AAAUSDT', null],
+    ]);
+  });
+
+  it('requirePerpetual reproduz o critério antigo', () => {
+    const input: UniverseInput = {
+      ...baseInput(),
+      usdmSymbols: [
+        syntheticUsdmSymbol('BBBUSDT', 'BBB'),
+        syntheticUsdmSymbol('CCCUSDT', 'CCC', { onboardDate: ASOF - 10 * DAY_MS }),
+      ],
+    };
+    const r = selectUniverse(input, { ...LOOSE, requirePerpetual: true });
+    expect(reasons(r)).toEqual({ AAAUSDT: 'NO_PERPETUAL', CCCUSDT: 'PERPETUAL_TOO_NEW' });
+    expect(() => selectUniverse(baseInput(), { ...LOOSE, requirePerpetual: true })).toThrow();
+  });
+
+  it('só associa símbolo diferente via alias explícito', () => {
+    const input: UniverseInput = {
+      ...baseInput(),
+      usdmSymbols: [syntheticUsdmSymbol('1000AAAUSDT', '1000AAA')],
+    };
+    const aaa = (c: UniverseCriteria) =>
+      selectUniverse(input, c).members.find((m) => m.spotSymbol === 'AAAUSDT')?.usdmSymbol;
+    expect(aaa(LOOSE)).toBeNull();
+    expect(aaa({ ...LOOSE, perpetualAliases: { AAAUSDT: '1000AAAUSDT' } })).toBe('1000AAAUSDT');
+  });
+});
+
+describe('regras auxiliares', () => {
+  it('token alavancado exige o par irmão listado', () => {
+    const listed = new Set(['BTCUP', 'BTCDOWN', 'ETHBULL', 'ETHBEAR', 'JUP', 'S', 'SUP']);
+    expect(isLeveragedToken('BTCUP', listed)).toBe(true);
+    expect(isLeveragedToken('BTCDOWN', listed)).toBe(true);
+    expect(isLeveragedToken('ETHBEAR', listed)).toBe(true);
+    expect(isLeveragedToken('JUP', listed)).toBe(false);
+    expect(isLeveragedToken('SUP', listed)).toBe(false); // existe "S", mas não "SDOWN"
+    expect(isLeveragedToken('UP', listed)).toBe(false);
+  });
+
+  it('atrelado ao dólar: preço perto de 1 e pouca variação diária', () => {
+    const k = (close: string, high: string, low: string) =>
+      window30(() => '1', { close, high, low });
+    const band = DEFAULT_UNIVERSE_CRITERIA.pegged;
+    expect(looksPegged(k('1.0002', '1.001', '0.999'), band)).toBe(true);
+    expect(looksPegged(k('1.05', '1.06', '1.04'), band)).toBe(false); // fora da faixa
+    expect(looksPegged(k('1.01', '1.03', '0.98'), band)).toBe(false); // varia demais
+    expect(looksPegged([], band)).toBe(false);
+  });
+
   it('startOfUtcDay', () => {
     expect(startOfUtcDay(ASOF + 5 * 3_600_000)).toBe(ASOF);
+  });
+});
+
+describe('mudanças e travas de sanidade', () => {
+  const r = selectUniverse(inputWith({ AAA: '300', BBB: '200', CCC: '100' }), {
+    ...LOOSE,
+    targetSize: 2,
+    retainUntilRank: 2,
+  });
+
+  it('diffUniverse lista entradas, saídas com motivo e permanências', () => {
+    expect(diffUniverse(['AAAUSDT', 'CCCUSDT', 'ZZZUSDT'], r)).toEqual({
+      added: ['BBBUSDT'],
+      removed: [
+        { spotSymbol: 'CCCUSDT', reason: 'BELOW_CUTOFF' },
+        { spotSymbol: 'ZZZUSDT', reason: 'NOT_LISTED' },
+      ],
+      kept: ['AAAUSDT'],
+    });
+  });
+
+  it('recusa poucos elegíveis e troca grande demais; aceita a primeira seleção', () => {
+    expect(assessUniverseChange([], r, { minEligible: 3, maxRemovedRatio: 0.5 }).ok).toBe(true);
+    expect(
+      assessUniverseChange([], r, { minEligible: 4, maxRemovedRatio: 0.5 }).problems[0],
+    ).toMatch(/apenas 3 elegíveis/);
+    const big = assessUniverseChange(['XUSDT', 'YUSDT', 'AAAUSDT'], r, {
+      minEligible: 1,
+      maxRemovedRatio: 0.5,
+    });
+    expect(big.ok).toBe(false);
+    expect(big.problems[0]).toMatch(/2 de 3 moedas sairiam/);
   });
 });

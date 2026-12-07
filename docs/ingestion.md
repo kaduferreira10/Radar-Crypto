@@ -12,7 +12,9 @@ em `packages/binance`.
    1. o universo **ativo** registrado no banco (`universe_snapshot`);
    2. em desenvolvimento, `INGESTION_SYMBOLS`, que é recusado em produção;
    3. se `BINANCE_FUTURES_ENABLED=true`, uma seleção nova do universo, registrada
-      no banco com critérios e exclusões;
+      no banco com critérios e exclusões. Até a etapa 2 da
+      [proposta 0007](proposals/0007-universo-spot.md), o worker ainda exige
+      perpétuo; a seleção em si já funciona só com Spot ([docs/universe.md](universe.md));
    4. se nada disso existir, o worker segue só com o heartbeat e registra um aviso.
 3. **Sincronização dos instrumentos.** Os metadados (tickSize, stepSize, status)
    vêm do `exchangeInfo`. O limite de peso REST também é ajustado pelo valor que a
