@@ -1,19 +1,78 @@
 import { z } from 'zod';
+import { describeDatabaseUrl } from './database-url.ts';
 
 const postgresUrl = z.url().refine((value) => /^postgres(ql)?:\/\//.test(value), {
   message: 'Deve ser uma URL PostgreSQL (postgres:// ou postgresql://)',
 });
 
-/** Variáveis comuns a todos os processos (API e worker). */
-export const baseEnvSchema = z.object({
+const baseShape = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-  DATABASE_URL: postgresUrl,
-});
 
-export const apiEnvSchema = baseEnvSchema.extend({
-  API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
-});
+  /** Conexão usada em execução pela API e pelo worker (processos persistentes). */
+  DATABASE_URL: postgresUrl,
+  /** Máximo de conexões do pool `pg` por processo. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
+  /**
+   * SSL em execução. `verify-full` valida a cadeia do certificado e o hostname.
+   * Obrigatório para qualquer banco que não seja local.
+   */
+  DATABASE_SSL_MODE: z.enum(['disable', 'verify-full']).default('disable'),
+  /** Caminho do certificado CA (ex.: prod-ca-2021.crt do Supabase). Fora do repositório. */
+  DATABASE_SSL_CA_PATH: z.string().min(1).optional(),
+};
+
+const SSL_URL_PARAMS = ['sslmode', 'sslcert', 'sslkey', 'sslrootcert', 'sslaccept', 'ssl'];
+
+type DatabaseEnvFields = {
+  DATABASE_URL: string;
+  DATABASE_SSL_MODE: 'disable' | 'verify-full';
+  DATABASE_SSL_CA_PATH?: string | undefined;
+};
+
+/** Regras de segurança da conexão com o banco, aplicadas a todos os processos. */
+function validateDatabaseSecurity(env: DatabaseEnvFields, ctx: z.RefinementCtx): void {
+  let info;
+  try {
+    info = describeDatabaseUrl(env.DATABASE_URL);
+  } catch {
+    return; // formato inválido já é reportado pelo validador de URL
+  }
+
+  const conflicting = info.params.filter((param) => SSL_URL_PARAMS.includes(param.toLowerCase()));
+  if (conflicting.length > 0) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['DATABASE_URL'],
+      message: `Remova ${conflicting.join(', ')} da URL: o SSL em execução é configurado por DATABASE_SSL_MODE e DATABASE_SSL_CA_PATH`,
+    });
+  }
+
+  if (info.kind !== 'local' && env.DATABASE_SSL_MODE !== 'verify-full') {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['DATABASE_SSL_MODE'],
+      message: 'Bancos remotos exigem DATABASE_SSL_MODE=verify-full',
+    });
+  }
+
+  if (env.DATABASE_SSL_MODE === 'verify-full' && !env.DATABASE_SSL_CA_PATH) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['DATABASE_SSL_CA_PATH'],
+      message: 'Obrigatório quando DATABASE_SSL_MODE=verify-full (certificado CA do Supabase)',
+    });
+  }
+}
+
+export const baseEnvSchema = z.object(baseShape).superRefine(validateDatabaseSecurity);
+
+export const apiEnvSchema = z
+  .object({
+    ...baseShape,
+    API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  })
+  .superRefine(validateDatabaseSecurity);
 
 export const workerEnvSchema = baseEnvSchema;
 

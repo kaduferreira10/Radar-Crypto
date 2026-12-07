@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { buildPoolConfig } from './client.ts';
+
+const url = 'postgresql://u:p@localhost:5432/db';
+
+describe('buildPoolConfig', () => {
+  it('usa padrões seguros para pool e timeouts', () => {
+    const config = buildPoolConfig({ databaseUrl: url });
+    expect(config).toMatchObject({
+      connectionString: url,
+      max: 5,
+      connectionTimeoutMillis: 10_000,
+      ssl: false,
+    });
+  });
+
+  it('respeita o tamanho do pool configurado', () => {
+    expect(buildPoolConfig({ databaseUrl: url, poolMax: 2 }).max).toBe(2);
+  });
+
+  it('com verify-full carrega o CA e rejeita certificados não confiáveis', () => {
+    const readPaths: string[] = [];
+    const config = buildPoolConfig(
+      { databaseUrl: url, ssl: { mode: 'verify-full', caPath: '/certs/supabase-ca.crt' } },
+      {
+        readFile: (path) => {
+          readPaths.push(path);
+          return '-----BEGIN CERTIFICATE-----fake-----END CERTIFICATE-----';
+        },
+      },
+    );
+    expect(readPaths).toEqual(['/certs/supabase-ca.crt']);
+    expect(config.ssl).toEqual({
+      ca: '-----BEGIN CERTIFICATE-----fake-----END CERTIFICATE-----',
+      rejectUnauthorized: true,
+    });
+  });
+
+  it('falha de forma explícita se o arquivo CA não existir', () => {
+    expect(() =>
+      buildPoolConfig({
+        databaseUrl: url,
+        ssl: { mode: 'verify-full', caPath: '/caminho/inexistente/ca.crt' },
+      }),
+    ).toThrow(/ENOENT/);
+  });
+});

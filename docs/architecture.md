@@ -3,7 +3,7 @@
 ## Visão geral (alvo)
 
 ```
- Binance REST/WS ──► [worker] ──► PostgreSQL ◄── [api (Hono)] ◄── [web (React)]
+ Binance REST/WS ──► [worker] ──► PostgreSQL (Supabase) ◄── [api (Hono)] ◄── [web (React)]
                         │ ingestão → indicadores → motor → interpretação IA
                         └► provedor de IA (adaptador intercambiável)
 ```
@@ -17,7 +17,9 @@
    resultado.
 4. **Auditabilidade.** Toda execução de análise é registrada, inclusive falhas e execuções parciais.
 5. **IA nunca é fonte de dados.** Ela interpreta valores previamente calculados; a saída é validada.
-6. **Fail fast em configuração.** Variáveis de ambiente são validadas na inicialização sem expor
+6. **Conexões seguras por padrão.** Bancos remotos exigem SSL com verificação de certificado
+   (`docs/database.md`); testes de integração só rodam contra PostgreSQL local.
+7. **Fail fast em configuração.** Variáveis de ambiente são validadas na inicialização sem expor
    valores nos erros.
 
 ## Dependências entre pacotes
@@ -26,7 +28,7 @@
 apps/api ─┐
           ├─► packages/config ─► zod
 apps/worker┤
-          ├─► packages/db ─────► @prisma/client + @prisma/adapter-pg
+          ├─► packages/db ─────► @prisma/client + @prisma/adapter-pg (+ packages/config)
           └─► packages/logger (sem dependências)
 packages/core ─► zod   (ainda não consumido pelos apps; será na Fase 1B)
 ```

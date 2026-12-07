@@ -61,10 +61,16 @@ docker compose up -d postgres
 
 ## Prisma 7 — observações
 
-- Generator `prisma-client` com saída em `packages/db/src/generated/prisma` (não versionado).
-- Driver adapter `@prisma/adapter-pg` é obrigatório no Prisma 7.
-- `prisma.config.ts` carrega o `.env` da raiz. `prisma generate` funciona sem `DATABASE_URL`;
-  comandos que acessam o banco exigem a variável.
+- Generator `prisma-client` com saída em `packages/db/src/generated/prisma` (não versionado),
+  gerado automaticamente no `pnpm install`.
+- Driver adapter `@prisma/adapter-pg` é obrigatório no Prisma 7. Pool, timeouts e SSL são
+  configurados em `packages/db/src/client.ts`.
+- `prisma.config.ts` carrega o `.env` da raiz. A CLI usa `DIRECT_URL` ou, localmente,
+  `DATABASE_URL` (regras em `packages/db/src/cli-url.ts`). `prisma generate` funciona sem banco.
 - **Nenhuma migração existe ainda.** O schema de dados será proposto para aprovação na Fase 1B.
 - Versões fixadas com `save-exact`: a tag `latest` do npm aponta para o Prisma 8 RC, que não é
   suportado pelo Better Auth.
+
+## Supabase
+
+Produção usa PostgreSQL no Supabase. Guia completo de conexão segura: [database.md](database.md).

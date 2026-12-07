@@ -16,10 +16,10 @@ describe('checkDatabaseHealth (unitário)', () => {
   it('reporta "down" sem expor a mensagem de erro (pode conter credenciais)', async () => {
     const health = await checkDatabaseHealth(
       fakeClient(async () => {
-        throw new TypeError('connect failed for postgresql://user:segredo@host/db');
+        throw new TypeError('connect failed for postgresql://user:SENHA_SECRETA@host/db');
       }),
     );
     expect(health).toMatchObject({ status: 'down', error: 'TypeError' });
-    expect(JSON.stringify(health)).not.toContain('segredo');
+    expect(JSON.stringify(health)).not.toContain('SENHA_SECRETA');
   });
 });

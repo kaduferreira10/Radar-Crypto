@@ -1,12 +1,28 @@
 import { serve } from '@hono/node-server';
-import { apiEnvSchema, parseEnv } from '@cryptoradar/config';
-import { checkDatabaseHealth, createPrismaClient } from '@cryptoradar/db';
+import { apiEnvSchema, describeDatabaseUrl, parseEnv } from '@cryptoradar/config';
+import { checkDatabaseHealth, createPrismaClient, prismaOptionsFromEnv } from '@cryptoradar/db';
 import { createLogger } from '@cryptoradar/logger';
 import { createApp } from './app.ts';
 
 const env = parseEnv(apiEnvSchema);
 const logger = createLogger({ level: env.LOG_LEVEL, bindings: { service: 'api' } });
-const prisma = createPrismaClient({ databaseUrl: env.DATABASE_URL });
+const prisma = createPrismaClient(prismaOptionsFromEnv(env));
+logDatabaseTarget();
+
+function logDatabaseTarget(): void {
+  const { kind, host, port, database } = describeDatabaseUrl(env.DATABASE_URL);
+  logger.info('conexão com o banco configurada', {
+    kind,
+    host,
+    port,
+    database,
+    ssl: env.DATABASE_SSL_MODE,
+    poolMax: env.DATABASE_POOL_MAX,
+  });
+  if (kind === 'supabase-transaction-pooler') {
+    logger.warn('pooler em modo transação não é recomendado para processos persistentes');
+  }
+}
 
 const app = createApp({
   logger,

@@ -14,7 +14,8 @@ dados de mercado, motor de análise, IA nem frontend. Veja [`docs/roadmap.md`](d
 
 ## Início rápido
 
-Requisitos: Node `^22.13` ou `>=24`, pnpm `10.28.0`, PostgreSQL 16.
+Requisitos: Node `^22.13` ou `>=24`, pnpm `10.28.0`, PostgreSQL 16 local. Banco gerenciado:
+Supabase — veja [`docs/database.md`](docs/database.md).
 
 ```bash
 pnpm install                 # instala dependências e gera o client Prisma
@@ -23,6 +24,7 @@ cp .env.example .env         # ajuste se necessário
 pnpm check                   # formatação + lint + typecheck + testes
 pnpm dev:api                 # API em http://localhost:3000/health
 pnpm dev:worker              # worker (heartbeat)
+pnpm db:check                # diagnóstico da conexão (somente leitura)
 ```
 
 ## Estrutura
@@ -41,5 +43,6 @@ pnpm dev:worker              # worker (heartbeat)
 
 - [Arquitetura](docs/architecture.md)
 - [Desenvolvimento e testes](docs/development.md)
+- [Banco de dados e conexão com o Supabase](docs/database.md)
 - [Roadmap](docs/roadmap.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/)

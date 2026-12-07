@@ -1,10 +1,15 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { describeDatabaseUrl } from '@cryptoradar/config';
 import { createPrismaClient } from './client.ts';
 import { checkDatabaseHealth } from './health.ts';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 if (!testDatabaseUrl) {
   throw new Error('TEST_DATABASE_URL não definida: veja docs/development.md');
+}
+// Trava de segurança: testes de integração nunca rodam contra bancos remotos (ex.: Supabase).
+if (describeDatabaseUrl(testDatabaseUrl).kind !== 'local') {
+  throw new Error('TEST_DATABASE_URL deve apontar para um PostgreSQL local');
 }
 
 describe('checkDatabaseHealth (PostgreSQL real)', () => {

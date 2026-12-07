@@ -2,9 +2,24 @@ node_modules/
 dist/
 coverage/
 *.log
+.DS_Store
+
+# ---- Segredos: nunca versionar ----------------------------------------------
+# Qualquer .env (inclusive .env.local, .env.production, .env.supabase...).
 .env
 .env.*
 !.env.example
+# Certificados e chaves privadas (o CA do Supabase deve ficar fora do repositório).
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+certs/
+secrets/
+# Credenciais e configurações locais de ferramentas
+.supabase/
+supabase/.temp/
+
 # Client Prisma gerado (reproduzível via `pnpm db:generate`)
 packages/db/src/generated/
-.DS_Store
