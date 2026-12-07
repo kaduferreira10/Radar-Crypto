@@ -58,6 +58,18 @@ const FactorSchema = z.object({
 });
 export type Factor = z.infer<typeof FactorSchema>;
 
+/** Resumo em linguagem simples. Hoje: regras (gratuito, sem IA). */
+const SummarySchema = z.object({
+  kind: z.enum(['rules', 'ai']),
+  version: z.string(),
+  summary: z.string(),
+  supporting: z.array(z.string()),
+  opposing: z.array(z.string()),
+  neutral: z.array(z.string()),
+  limitations: z.array(z.string()),
+});
+export type Summary = z.infer<typeof SummarySchema>;
+
 const AnalysisDetailSchema = z.object({
   asOf: IsoDate,
   horizon: HorizonSchema,
@@ -70,6 +82,7 @@ const AnalysisDetailSchema = z.object({
   factors: z.array(FactorSchema).nullable(),
   dataWindow: z.unknown(),
   context: z.unknown(),
+  summary: SummarySchema.nullable().optional(),
 });
 export type AnalysisDetail = z.infer<typeof AnalysisDetailSchema>;
 

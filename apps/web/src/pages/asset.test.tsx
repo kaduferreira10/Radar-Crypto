@@ -47,6 +47,10 @@ describe('Ativo', () => {
     expect(screen.getByText('Indisponível')).toBeTruthy();
     expect(screen.getAllByText('Sem análise ainda.')).toHaveLength(2);
     expect(screen.getByText('110,10')).toBeTruthy();
+    // Resumo automático por regras, rotulado como "sem IA".
+    expect(screen.getByText('Swing (horizonte semanal): resumo sintético de teste.')).toBeTruthy();
+    expect(screen.getByText(/montado por regras fixas .* \(sem IA\)/)).toBeTruthy();
+    expect(screen.queryByText('Contra')).toBeNull();
   });
 
   it('ativo fora do radar ⇒ mensagem clara', async () => {

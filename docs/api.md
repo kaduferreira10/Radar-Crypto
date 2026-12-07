@@ -28,6 +28,10 @@ campo `disclaimer` com `INFORMATIONAL_DISCLAIMER`. O score mede o
   porque os dados só mudam no fechamento de candle.
 - **CORS.** Só para as origens listadas em `API_CORS_ORIGINS`, com os métodos GET e
   HEAD e sem credenciais. Se a variável não estiver definida, não há cabeçalho CORS.
+- **Resumo.** Cada análise do detalhe do ativo traz `summary`: texto em linguagem
+  simples montado por regras fixas (`kind: 'rules'`, `version`), com listas a favor,
+  contra, neutros e limitações. É `null` em análises que falharam. Ver
+  [docs/interpretation.md](interpretation.md).
 - **Consultas.** O SQL é fixo e parametrizado, e as consultas usam os índices de
   `analysis` e a chave primária de `candle`.
 

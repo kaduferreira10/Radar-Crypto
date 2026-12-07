@@ -5,6 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { CandleChart, ScoreHistoryChart } from '../components/charts.tsx';
 import { DirectionLabel, StrengthBar } from '../components/direction.tsx';
 import { DisclaimerNotice, useMeta } from '../components/notices.tsx';
+import { SummaryCard } from '../components/summary.tsx';
 import { DualTime } from '../components/time.tsx';
 import { Badge } from '../components/ui/badge.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
@@ -109,6 +110,8 @@ export function AssetPage() {
           />
         ))}
       </section>
+
+      {analysis?.summary && <SummaryCard summary={analysis.summary} />}
 
       <Card>
         <CardHeader>

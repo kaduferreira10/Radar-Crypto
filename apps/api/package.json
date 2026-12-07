@@ -13,6 +13,7 @@
     "@cryptoradar/core": "workspace:*",
     "@cryptoradar/db": "workspace:*",
     "@cryptoradar/engine": "workspace:*",
+    "@cryptoradar/interpretation": "workspace:*",
     "@cryptoradar/logger": "workspace:*",
     "@hono/node-server": "2.1.11",
     "hono": "4.13.23",

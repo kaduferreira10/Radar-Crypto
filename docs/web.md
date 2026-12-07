@@ -6,11 +6,11 @@ SPA estática em React 19 + Vite 8 + Tailwind 4, tema escuro, em PT-BR. Implemen
 
 ## Páginas
 
-| Rota             | Conteúdo                                                                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo. |
-| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria e histórico do score.                                               |
-| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`.                                                                                                                                   |
+| Rota             | Conteúdo                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo.                  |
+| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria, histórico do score e o cartão "Resumo em linguagem simples" (regras fixas, sem IA). |
+| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`.                                                                                                                                                    |
 
 ## Regras de apresentação (F4)
 

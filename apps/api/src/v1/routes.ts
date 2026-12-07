@@ -4,10 +4,12 @@ import {
   INFORMATIONAL_DISCLAIMER,
   IntervalSchema,
   StrategySchema,
+  type Direction,
   type Strategy,
 } from '@cryptoradar/core';
 import type { PrismaClient } from '@cryptoradar/db';
-import { ENGINE_CONFIG } from '@cryptoradar/engine';
+import { ENGINE_CONFIG, type AnalysisStatus } from '@cryptoradar/engine';
+import { findForbiddenTerm, interpretByRules, RULES_VERSION } from '@cryptoradar/interpretation';
 import * as q from './queries.ts';
 
 const SymbolSchema = z.string().regex(/^[A-Z0-9]{2,40}$/, 'símbolo inválido (ex.: BTCUSDT)');
@@ -27,6 +29,49 @@ function invalid(c: Context, error: z.ZodError) {
     },
     400,
   );
+}
+
+/** Formato gravado de cada fator (proposta 0002, formato A). */
+const StoredFactors = z.array(
+  z.object({
+    id: z.string(),
+    tf: IntervalSchema,
+    signal: z.number().nullable(),
+    values: z.record(z.string(), z.number().nullable()),
+  }),
+);
+
+/**
+ * Resumo automático por regras (gratuito, sem IA), calculado da análise gravada.
+ * Determinístico: a versão das regras acompanha o texto para auditoria. Se o
+ * texto violar a regra de produto (termo proibido), não é publicado.
+ */
+function rulesSummary(
+  strategy: Strategy,
+  a: {
+    status: AnalysisStatus | 'FAILED';
+    direction: Direction | null;
+    score: number | null;
+    coverage: number | null;
+    flags: string[];
+    factors: unknown;
+  },
+) {
+  // Análise que falhou não tem fatores para resumir.
+  if (a.status === 'FAILED') return null;
+  const factors = StoredFactors.safeParse(a.factors);
+  if (!factors.success) return null;
+  const output = interpretByRules({
+    strategy,
+    status: a.status,
+    direction: a.direction,
+    score: a.score,
+    coverage: a.coverage,
+    flags: a.flags,
+    factors: factors.data,
+  });
+  if (findForbiddenTerm(output)) return null;
+  return { kind: 'rules' as const, version: RULES_VERSION, ...output };
 }
 
 const notFound = (c: Context, what: string) =>
@@ -142,6 +187,7 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
             factors: a.factors,
             dataWindow: a.dataWindow,
             context: a.context,
+            summary: rulesSummary(strategy, a),
           }
         : null;
     }

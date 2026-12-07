@@ -122,6 +122,15 @@ const detail = (score: number) => ({
   ],
   dataWindow: {},
   context: {},
+  summary: {
+    kind: 'rules',
+    version: '1.0.0',
+    summary: 'Swing (horizonte semanal): resumo sintético de teste.',
+    supporting: ['Fator sintético a favor.'],
+    opposing: [],
+    neutral: [],
+    limitations: ['Limitação sintética.'],
+  },
 });
 
 export const syntheticAsset = () => ({

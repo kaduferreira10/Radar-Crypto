@@ -188,6 +188,11 @@ describe('API pública v1', () => {
     expect(res.status).toBe(200);
     expect(body.analyses.SWING_TRADE).toMatchObject({ direction: 'BULLISH', score: 62 });
     expect(body.analyses.SWING_TRADE!.factors[0]!.id).toBe('trend_stack');
+    // Resumo automático por regras (gratuito, sem IA), calculado da análise gravada.
+    const summary = (body.analyses.SWING_TRADE as unknown as { summary: Record<string, unknown> })
+      .summary;
+    expect(summary).toMatchObject({ kind: 'rules', version: '1.0.0' });
+    expect(String(summary.summary)).toContain('alinhamento 62/100');
     expect(body.analyses.DAY_TRADE).toBeNull();
     // Decimal sem notação exponencial (1e-8 quebraria a formatação no frontend).
     expect(body.tickSize).toBe('0.00000001');

@@ -56,6 +56,9 @@ importers:
       '@cryptoradar/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@cryptoradar/interpretation':
+        specifier: workspace:*
+        version: link:../../packages/interpretation
       '@cryptoradar/logger':
         specifier: workspace:*
         version: link:../../packages/logger
@@ -258,6 +261,15 @@ importers:
       '@cryptoradar/logger':
         specifier: workspace:*
         version: link:../logger
+
+  packages/interpretation:
+    dependencies:
+      '@cryptoradar/core':
+        specifier: workspace:*
+        version: link:../core
+      '@cryptoradar/engine':
+        specifier: workspace:*
+        version: link:../engine
 
   packages/logger: {}
 
