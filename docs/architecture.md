@@ -37,6 +37,7 @@ packages/engine ─► packages/indicators, packages/core   (puro e versionado; 
 packages/analysis ─► packages/engine, packages/db, packages/ingestion
 packages/interpretation ─► packages/engine, packages/core   (resumo por regras, puro; docs/interpretation.md)
 apps/api ─► packages/interpretation   (monta o resumo na leitura)
+apps/api ─► better-auth   (login do painel; docs/admin.md)
 apps/web ─► packages/core, packages/indicators   (só pacotes puros; nunca db/engine/binance)
 ```
 
@@ -49,5 +50,5 @@ Regras:
 
 ## Ainda não implementado (planejado)
 
-Provedor de IA (proposta 0004) e `packages/auth` (painel do administrador). Ver [roadmap](roadmap.md). O frontend está em
+Provedor de IA (proposta 0004). Ver [roadmap](roadmap.md). O frontend está em
 [docs/web.md](web.md).

@@ -108,8 +108,44 @@ export const apiEnvSchema = z
           .min(1),
       )
       .optional(),
+    /** Limite de armazenamento do plano do banco, mostrado no painel (Supabase Free = 500 MB). */
+    DATABASE_SIZE_LIMIT_MB: z.coerce.number().int().min(100).max(1_000_000).default(500),
+    /**
+     * Painel do administrador (proposta 0005). Sem as duas variáveis o painel fica
+     * desligado e as rotas /auth e /admin respondem 503. Segredo aleatório, só no servidor.
+     */
+    BETTER_AUTH_SECRET: z.string().min(32, 'Use pelo menos 32 caracteres aleatórios').optional(),
+    /** Endereço público da API (ex.: https://api.exemplo.com), usado nos cookies de sessão. */
+    BETTER_AUTH_URL: z.url().optional(),
+    /**
+     * Código do primeiro acesso, criado pelo administrador na hospedagem. Só vale
+     * enquanto não existe conta; depois pode ser removido.
+     */
+    ADMIN_SETUP_CODE: z.string().min(16, 'Use pelo menos 16 caracteres').optional(),
+    /** Chave da IA (proposta 0004). O valor nunca é exposto; o painel só mostra se existe. */
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
   })
-  .superRefine(validateDatabaseSecurity);
+  .superRefine((env, ctx) => {
+    validateDatabaseSecurity(env, ctx);
+    if (Boolean(env.BETTER_AUTH_SECRET) !== Boolean(env.BETTER_AUTH_URL)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [env.BETTER_AUTH_SECRET ? 'BETTER_AUTH_URL' : 'BETTER_AUTH_SECRET'],
+        message: 'BETTER_AUTH_SECRET e BETTER_AUTH_URL devem ser definidas juntas',
+      });
+    }
+    if (
+      env.NODE_ENV === 'production' &&
+      env.BETTER_AUTH_URL &&
+      !env.BETTER_AUTH_URL.startsWith('https://')
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BETTER_AUTH_URL'],
+        message: 'Em produção use https (cookies de sessão seguros)',
+      });
+    }
+  });
 
 const booleanFlag = (fallback: 'true' | 'false') =>
   z

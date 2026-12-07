@@ -1,6 +1,6 @@
 # Proposta 0005 — Painel do administrador
 
-- Status: **aguardando aprovação**
+- Status: **aprovada (A1–A5) em 2026-12-07 e implementada** — ver [docs/admin.md](../admin.md). Migração no Supabase pendente de autorização.
 - Data: 2026-12-07
 - Nada desta proposta foi instalado. Custo: **zero** (biblioteca gratuita, MIT;
   tabelas pequenas no mesmo banco).
@@ -66,14 +66,14 @@ instalar, confiro de novo.
 
 ## 5. Tabelas novas (só acréscimos)
 
-| Tabela           | Para quê                                                      |
-| ---------------- | ------------------------------------------------------------- |
-| `user`           | A conta do administrador                                      |
-| `session`        | Sessões de login                                              |
-| `account`        | Hash da senha                                                 |
-| `verification`   | Tokens temporários da biblioteca                              |
-| `app_setting`    | Configurações do painel (chave, valor, quem e quando alterou) |
-| `setting_change` | Histórico de alterações, só inclusão                          |
+| Tabela              | Para quê                                                      |
+| ------------------- | ------------------------------------------------------------- |
+| `auth_user`         | A conta do administrador                                      |
+| `auth_session`      | Sessões de login                                              |
+| `auth_account`      | Hash da senha                                                 |
+| `auth_verification` | Tokens temporários da biblioteca                              |
+| `app_setting`       | Configurações do painel (chave, valor, quem e quando alterou) |
+| `setting_change`    | Histórico de alterações, só inclusão                          |
 
 Nenhuma tabela existente muda. A migração pode ser desfeita removendo as seis
 tabelas novas. Ocupam poucos KB. Primeiro roda no banco local e nos testes;

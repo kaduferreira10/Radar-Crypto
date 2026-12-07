@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { apiEnvSchema, describeDatabaseUrl, parseEnv } from '@cryptoradar/config';
 import { checkDatabaseHealth, createPrismaClient, prismaOptionsFromEnv } from '@cryptoradar/db';
 import { createLogger } from '@cryptoradar/logger';
+import { createAuth } from './admin/auth.ts';
 import { createApp } from './app.ts';
 
 const env = parseEnv(apiEnvSchema);
@@ -24,12 +25,32 @@ function logDatabaseTarget(): void {
   }
 }
 
+const admin =
+  env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL
+    ? {
+        auth: createAuth({
+          db: prisma,
+          secret: env.BETTER_AUTH_SECRET,
+          baseURL: env.BETTER_AUTH_URL,
+          trustedOrigins: env.API_CORS_ORIGINS ?? [],
+          production: env.NODE_ENV === 'production',
+        }),
+        setupCode: env.ADMIN_SETUP_CODE,
+        aiKeyConfigured: Boolean(env.ANTHROPIC_API_KEY),
+        databaseSizeLimitBytes: env.DATABASE_SIZE_LIMIT_MB * 1_048_576,
+      }
+    : undefined;
+logger.info(admin ? 'painel do administrador ligado' : 'painel do administrador desligado', {
+  setupCode: Boolean(env.ADMIN_SETUP_CODE),
+});
+
 const app = createApp({
   logger,
   version: process.env.npm_package_version ?? '0.0.0',
   checkDatabase: () => checkDatabaseHealth(prisma),
   db: prisma,
   ...(env.API_CORS_ORIGINS ? { corsOrigins: env.API_CORS_ORIGINS } : {}),
+  ...(admin ? { admin } : {}),
 });
 
 const server = serve({ fetch: app.fetch, port: env.API_PORT }, (info) => {

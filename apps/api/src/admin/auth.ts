@@ -1,0 +1,45 @@
+import { betterAuth } from 'better-auth/minimal';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import type { PrismaClient } from '@cryptoradar/db';
+
+export interface AuthOptions {
+  db: PrismaClient;
+  /** BETTER_AUTH_SECRET: assina cookies e tokens. Só no servidor. */
+  secret: string;
+  /** BETTER_AUTH_URL: endereço público da API. */
+  baseURL: string;
+  /** Origens do site autorizadas a usar o login (as mesmas do CORS). */
+  trustedOrigins: readonly string[];
+  production: boolean;
+}
+
+/** Prefixo das rotas da biblioteca de login. */
+export const AUTH_BASE_PATH = '/auth';
+export const MIN_PASSWORD_LENGTH = 12;
+
+/**
+ * Login do painel (proposta 0005). Só e-mail e senha, sem cadastro público: a
+ * única conta é criada no primeiro acesso (rota /admin/setup). Senha guardada
+ * como hash scrypt (padrão da biblioteca). Telemetria desligada.
+ */
+export function createAuth(options: AuthOptions) {
+  return betterAuth({
+    appName: 'CryptoRadar',
+    secret: options.secret,
+    baseURL: options.baseURL,
+    basePath: AUTH_BASE_PATH,
+    trustedOrigins: [...options.trustedOrigins],
+    database: prismaAdapter(options.db, { provider: 'postgresql' }),
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: 128,
+    },
+    session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
+    advanced: { useSecureCookies: options.production },
+    telemetry: { enabled: false },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;

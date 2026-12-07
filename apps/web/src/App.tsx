@@ -11,6 +11,7 @@ const AssetPage = lazy(() => import('./pages/asset.tsx').then((m) => ({ default:
 const MethodologyPage = lazy(() =>
   import('./pages/methodology.tsx').then((m) => ({ default: m.MethodologyPage })),
 );
+const AdminPage = lazy(() => import('./pages/admin.tsx').then((m) => ({ default: m.AdminPage })));
 const loading = <p className="text-muted-foreground">Carregando…</p>;
 
 export function createQueryClient() {
@@ -43,6 +44,14 @@ export function AppRoutes() {
           element={
             <Suspense fallback={loading}>
               <MethodologyPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="admin"
+          element={
+            <Suspense fallback={loading}>
+              <AdminPage />
             </Suspense>
           }
         />

@@ -415,3 +415,104 @@ model Analysis {
   @@map("analysis")
   @@schema("cryptoradar")
 }
+
+// ---------------------------------------------------------------------------
+// Painel do administrador (proposta 0005, aprovada em 2026-12-07).
+// As quatro tabelas `auth_*` seguem o formato da biblioteca Better Auth 1.7.29
+// (modelos user/session/account/verification). Sem cadastro público: só a conta
+// do administrador, criada no primeiro acesso.
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("auth_user")
+  @@schema("cryptoradar")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  /// Token da sessão (o cookie carrega uma versão assinada dele).
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_session")
+  @@schema("cryptoradar")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  /// Hash da senha (scrypt). A senha em si nunca é gravada.
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("auth_account")
+  @@schema("cryptoradar")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("auth_verification")
+  @@schema("cryptoradar")
+}
+
+/// Configuração atual do painel (uma linha por chave, valor validado na API).
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  /// E-mail de quem alterou por último (texto, sem chave estrangeira).
+  updatedBy String   @map("updated_by")
+
+  @@map("app_setting")
+  @@schema("cryptoradar")
+}
+
+/// Histórico de alterações de configuração. Só inclusão: UPDATE e DELETE são
+/// recusados por trigger.
+model SettingChange {
+  id        BigInt   @id @default(autoincrement())
+  key       String
+  oldValue  Json?    @map("old_value")
+  newValue  Json     @map("new_value")
+  changedBy String   @map("changed_by")
+  changedAt DateTime @default(now()) @map("changed_at") @db.Timestamptz(3)
+
+  @@index([changedAt(sort: Desc)])
+  @@map("setting_change")
+  @@schema("cryptoradar")
+}

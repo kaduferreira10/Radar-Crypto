@@ -14,6 +14,8 @@ campo `disclaimer` com `INFORMATIONAL_DISCLAIMER`. O score mede o
 | `GET /v1/assets/:symbol/history?strategy=…&limit=…&before=…` | Histórico de análises, do mais novo para o mais antigo. `limit` vai até 500; `before` serve para paginar.                                                                       |
 | `GET /v1/assets/:symbol/candles?interval=…&limit=…&before=…` | Candles fechados em ordem cronológica, como `[openTime, open, high, low, close, volume]`. `limit` vai até 1000.                                                                 |
 
+Rotas do painel do administrador (`/auth/*`, `/admin/*`): ver [docs/admin.md](admin.md).
+
 ## Regras
 
 - **Valores exatos.** Preços e volumes saem como **texto** decimal exato. Zeros à
