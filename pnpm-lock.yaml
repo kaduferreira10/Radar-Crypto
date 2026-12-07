@@ -127,6 +127,8 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
 
+  packages/indicators: {}
+
   packages/ingestion:
     dependencies:
       '@cryptoradar/binance':

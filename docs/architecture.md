@@ -29,8 +29,10 @@ apps/api ─┐
           ├─► packages/config ─► zod
 apps/worker┤
           ├─► packages/db ─────► @prisma/client + @prisma/adapter-pg (+ packages/config)
+          ├─► packages/ingestion ─► packages/binance, packages/db, packages/core
           └─► packages/logger (sem dependências)
-packages/core ─► zod   (ainda não consumido pelos apps; será na Fase 1B)
+packages/core ─► zod
+packages/indicators    (funções puras, sem dependências; float64, `null` = indisponível)
 ```
 
 Regras:
@@ -42,5 +44,5 @@ Regras:
 
 ## Ainda não implementado (planejado)
 
-`packages/binance`, `packages/indicators`, `packages/engine`, `packages/ai`, `packages/auth`,
+`packages/engine` (proposta 0002), `packages/ai`, `packages/auth`,
 `apps/web`. Ver [roadmap](roadmap.md).
