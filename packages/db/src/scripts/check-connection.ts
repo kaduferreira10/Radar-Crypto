@@ -17,7 +17,7 @@ print(
   `Usuário: ${target.user} | SSL: ${env.DATABASE_SSL_MODE} | Pool máx.: ${env.DATABASE_POOL_MAX}`,
 );
 
-const client = createPrismaClient(prismaOptionsFromEnv(env));
+const client = createPrismaClient(prismaOptionsFromEnv(env, 'cryptoradar-db-check'));
 try {
   const [info] = await client.$queryRaw<
     { version: string; current_user: string; database: string; ssl: boolean | null }[]

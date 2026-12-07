@@ -18,6 +18,8 @@ export interface CreatePrismaClientOptions {
   databaseUrl: string;
   /** Máximo de conexões do pool por processo (padrão 5). */
   poolMax?: number;
+  /** Identifica o processo em pg_stat_activity e nos relatórios do Supabase. */
+  applicationName?: string;
   ssl?: DatabaseSslOptions;
 }
 
@@ -41,6 +43,7 @@ export function buildPoolConfig(
     max: options.poolMax ?? 5,
     connectionTimeoutMillis: 10_000,
     idleTimeoutMillis: 30_000,
+    application_name: options.applicationName ?? 'cryptoradar',
     ssl:
       ssl.mode === 'verify-full' ? { ca: readFile(ssl.caPath), rejectUnauthorized: true } : false,
   };

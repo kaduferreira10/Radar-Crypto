@@ -5,7 +5,7 @@ import { createWorker } from './worker.ts';
 
 const env = parseEnv(workerEnvSchema);
 const logger = createLogger({ level: env.LOG_LEVEL, bindings: { service: 'worker' } });
-const prisma = createPrismaClient(prismaOptionsFromEnv(env));
+const prisma = createPrismaClient(prismaOptionsFromEnv(env, 'cryptoradar-worker'));
 
 const databaseTarget = describeDatabaseUrl(env.DATABASE_URL);
 logger.info('conexão com o banco configurada', {

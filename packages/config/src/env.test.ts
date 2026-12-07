@@ -85,4 +85,29 @@ describe('segurança da conexão com o banco', () => {
   it('aplica as mesmas regras ao schema da API', () => {
     expect(() => parseEnv(apiEnvSchema, { DATABASE_URL: supabaseUrl })).toThrow(/verify-full/);
   });
+
+  it.each([
+    'sslnegotiation=direct',
+    'SSLMODE=require',
+    'uselibpqcompat=true',
+    'sslrootcert=/x.crt',
+  ])('rejeita %s na URL (descartaria a CA no driver pg)', (param) => {
+    expect(() =>
+      parseEnv(baseEnvSchema, {
+        DATABASE_URL: `${supabaseUrl}?${param}`,
+        DATABASE_SSL_MODE: 'verify-full',
+        DATABASE_SSL_CA_PATH: '/etc/cryptoradar/ca.crt',
+      }),
+    ).toThrow(/Remova .* da URL/);
+  });
+
+  it('exige caminho absoluto para o certificado CA', () => {
+    expect(() =>
+      parseEnv(baseEnvSchema, {
+        DATABASE_URL: supabaseUrl,
+        DATABASE_SSL_MODE: 'verify-full',
+        DATABASE_SSL_CA_PATH: 'certs/ca.crt',
+      }),
+    ).toThrow(/DATABASE_SSL_CA_PATH: Deve ser um caminho absoluto/);
+  });
 });

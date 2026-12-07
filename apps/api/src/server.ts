@@ -6,7 +6,7 @@ import { createApp } from './app.ts';
 
 const env = parseEnv(apiEnvSchema);
 const logger = createLogger({ level: env.LOG_LEVEL, bindings: { service: 'api' } });
-const prisma = createPrismaClient(prismaOptionsFromEnv(env));
+const prisma = createPrismaClient(prismaOptionsFromEnv(env, 'cryptoradar-api'));
 logDatabaseTarget();
 
 function logDatabaseTarget(): void {

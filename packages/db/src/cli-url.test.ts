@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CliDatabaseUrlError, resolveCliDatabaseUrl } from './cli-url.ts';
+import { CliDatabaseUrlError, resolveCliDatabaseUrl as resolveWithFs } from './cli-url.ts';
+
+// O CA de exemplo "existe" para os testes; casos específicos sobrescrevem.
+const resolveCliDatabaseUrl = (env: Record<string, string | undefined>) =>
+  resolveWithFs(env, { fileExists: () => true });
 
 const remote =
   'postgresql://prisma.ref:SENHA_SECRETA@aws-1-sa-east-1.pooler.supabase.com:5432/postgres';
@@ -45,5 +49,27 @@ describe('resolveCliDatabaseUrl', () => {
     } catch (error) {
       expect((error as Error).message).not.toContain('SENHA_SECRETA');
     }
+  });
+
+  it('rejeita sslrootcert (ignorado pelo schema engine)', () => {
+    const url = `${remote}${secureParams}&sslrootcert=/etc/ca.crt`;
+    expect(() => resolveCliDatabaseUrl({ DIRECT_URL: url })).toThrow(/sslrootcert/);
+  });
+
+  it('exige sslcert absoluto', () => {
+    const url = `${remote}?sslmode=require&sslcert=certs/ca.crt&sslaccept=strict`;
+    expect(() => resolveCliDatabaseUrl({ DIRECT_URL: url })).toThrow(/caminho absoluto/);
+  });
+
+  it('exige que o arquivo CA exista', () => {
+    const url = `${remote}${secureParams}`;
+    expect(() => resolveWithFs({ DIRECT_URL: url }, { fileExists: () => false })).toThrow(
+      /não encontrado/,
+    );
+  });
+
+  it('rejeita sslaccept diferente de strict (inclusive variações de caixa)', () => {
+    const url = `${remote}?sslmode=require&sslcert=/etc/ca.crt&sslaccept=Strict`;
+    expect(() => resolveCliDatabaseUrl({ DIRECT_URL: url })).toThrow(/sslaccept=strict/);
   });
 });

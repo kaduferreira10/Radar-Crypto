@@ -10,12 +10,19 @@ describe('buildPoolConfig', () => {
       connectionString: url,
       max: 5,
       connectionTimeoutMillis: 10_000,
+      application_name: 'cryptoradar',
       ssl: false,
     });
   });
 
   it('respeita o tamanho do pool configurado', () => {
     expect(buildPoolConfig({ databaseUrl: url, poolMax: 2 }).max).toBe(2);
+  });
+
+  it('identifica o processo pelo application_name', () => {
+    expect(
+      buildPoolConfig({ databaseUrl: url, applicationName: 'cryptoradar-worker' }),
+    ).toMatchObject({ application_name: 'cryptoradar-worker' });
   });
 
   it('com verify-full carrega o CA e rejeita certificados não confiáveis', () => {

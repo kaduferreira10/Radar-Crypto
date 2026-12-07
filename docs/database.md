@@ -32,34 +32,87 @@ Fonte: documentação oficial do Supabase, "Connect to your database".
 
 ### Por que o SSL é configurado de dois jeitos
 
-A execução usa o driver `pg` (via `@prisma/adapter-pg`); a CLI usa o _schema engine_ do Prisma.
-Eles interpretam parâmetros de SSL de formas diferentes:
+São três componentes, com comportamentos verificados nas versões instaladas (código-fonte em
+`node_modules` e testes com uma instância PostgreSQL local com CA própria):
 
-- **Execução:** o SSL vem de `DATABASE_SSL_MODE` e `DATABASE_SSL_CA_PATH` e é aplicado
-  explicitamente (`rejectUnauthorized: true` + CA). Por isso parâmetros `ssl*` na `DATABASE_URL`
-  são recusados.
-- **CLI:** os parâmetros ficam na própria `DIRECT_URL`. Testamos que **sem `sslaccept=strict` o
-  Prisma aceita um certificado de CA não confiável**. Por isso o `prisma.config.ts` recusa
-  `DIRECT_URL` remota sem `sslmode=require`, `sslcert` e `sslaccept=strict`.
+| Componente                                       | Versão          | Onde o SSL é definido                           | Como a CA é informada                 |
+| ------------------------------------------------ | --------------- | ----------------------------------------------- | ------------------------------------- |
+| Prisma CLI / schema engine (migrate, db, studio) | 7.10.1          | Parâmetros da `DIRECT_URL`                      | `sslcert=<CA>` + `sslaccept=strict`   |
+| Prisma Client + `@prisma/adapter-pg`             | 7.10.1          | Repassa o objeto de config intacto ao `pg.Pool` | (via `pg`)                            |
+| Driver `pg` / `pg-connection-string`             | 8.23.1 / 2.14.1 | Objeto `ssl` explícito (`DATABASE_SSL_*`)       | `ssl.ca` + `rejectUnauthorized: true` |
 
-## 3. Travas de segurança automáticas
+**Schema engine (CLI)** — `prisma.config.ts` 7.10.1 só aceita `url`/`shadowDatabaseUrl`, sem
+driver adapter: a CLI conecta pelo engine nativo, com os parâmetros da URL.
+
+| `DIRECT_URL` (servidor com certificado assinado por CA de teste)        | Resultado                                             |
+| ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| `sslmode=require&sslcert=<CA certa>&sslaccept=strict`                   | conecta                                               |
+| `…&sslcert=<CA errada>&sslaccept=strict`                                | recusa                                                |
+| `…&sslcert=<CA certa>&sslaccept=strict`, host divergente do certificado | recusa                                                |
+| `sslmode=require&sslcert=<CA errada>` (sem `sslaccept`)                 | **conecta — inseguro**                                |
+| `sslmode=require` apenas                                                | **conecta sem verificar nada — inseguro**             |
+| `sslrootcert=<CA>`                                                      | ignorado pelo engine (não é um parâmetro reconhecido) |
+
+Por isso a CLI exige `sslmode=require` + `sslcert` absoluto e existente + `sslaccept=strict` e recusa
+`sslrootcert` (`packages/db/src/cli-url.ts`). As URLs dos exemplos genéricos de Prisma + Supabase
+não trazem parâmetros de SSL; **não as use como estão**.
+
+**`pg` (execução)** — no `pg-connection-string` 2.14.1, parâmetros de SSL na URL **sobrescrevem** o
+objeto `ssl` explícito: `sslmode=require` vira `{}` e `sslnegotiation=direct` vira `true`, ambos
+descartando a CA. Por isso qualquer parâmetro `ssl*` (e `uselibpqcompat`) na `DATABASE_URL` é
+recusado. Sem esses parâmetros, o objeto explícito prevalece, e `PGSSLMODE` no ambiente é ignorado.
+O `pg` define o SNI/hostname a partir do host da URL, e o TLS do Node valida cadeia e hostname.
+
+| Execução (`DATABASE_SSL_MODE=verify-full`) | Resultado                         |
+| ------------------------------------------ | --------------------------------- |
+| CA certa                                   | conecta, `pg_stat_ssl.ssl = true` |
+| CA errada                                  | recusa                            |
+| Hostname divergente do certificado         | recusa                            |
+
+## 3. Orçamento de conexões no plano gratuito
+
+Limites oficiais do compute **Nano (plano Free)**, conforme a documentação "Compute and Disk" do
+Supabase: **60** conexões máximas no Postgres, **200** clientes no pooler, até 0,5 GB de memória.
+
+No **modo sessão**, cada conexão de cliente ocupa uma conexão do Postgres pelo tempo em que fica
+aberta, até o limite **Pool Size** (Database Settings → Connection pooling). Os serviços internos do
+Supabase (Storage, PostgREST, health check) também mantêm conexões próprias.
+
+| Processo                              | `DATABASE_POOL_MAX` recomendado |
+| ------------------------------------- | ------------------------------- |
+| API                                   | 4                               |
+| worker                                | 4                               |
+| CLI do Prisma / `db:check` (eventual) | ~1–2                            |
+| **Total**                             | **≤ 10**                        |
+
+- Confirme no painel que o Pool Size é **≥ 12**. Se for menor, reduza `DATABASE_POOL_MAX`.
+- Conexões ociosas são fechadas após 30 s (`idleTimeoutMillis`). O tempo limite de conexão é de 10 s.
+- Cada processo se identifica por `application_name` (`cryptoradar-api`, `cryptoradar-worker`,
+  `cryptoradar-db-check`), visível nos relatórios de conexões do Supabase.
+- ⚠️ O tamanho de banco **recomendado** para o Nano é **500 MB**. A estimativa de candles da Fase 0
+  (cerca de 1–1,5 GB por ano para 50 ativos × 2 mercados × 5 intervalos) **excede** esse valor. A
+  política de retenção e o plano precisam ser definidos na Fase 1B.
+
+## 4. Travas de segurança automáticas
 
 | Situação                                                  | Comportamento                                               |
 | --------------------------------------------------------- | ----------------------------------------------------------- |
 | `DATABASE_URL` remota sem `DATABASE_SSL_MODE=verify-full` | API/worker não iniciam                                      |
 | `verify-full` sem `DATABASE_SSL_CA_PATH`                  | API/worker não iniciam                                      |
-| Parâmetros `ssl*` dentro da `DATABASE_URL`                | API/worker não iniciam                                      |
+| Parâmetros `ssl*` ou `uselibpqcompat` na `DATABASE_URL`   | API/worker não iniciam                                      |
+| `DATABASE_SSL_CA_PATH` relativo                           | API/worker não iniciam                                      |
 | Certificado de CA errada ou hostname divergente           | Conexão recusada (validado com CA de teste)                 |
 | `DIRECT_URL` remota sem SSL estrito                       | CLI do Prisma recusa                                        |
+| `sslcert` relativo, inexistente, ou `sslrootcert` na URL  | CLI do Prisma recusa                                        |
 | `DIRECT_URL` na porta 6543                                | CLI do Prisma recusa                                        |
 | `DATABASE_URL` remota sem `DIRECT_URL`                    | CLI do Prisma fica sem URL (não usa a de execução)          |
 | `TEST_DATABASE_URL` remota                                | Testes de integração abortam                                |
 | Erros de configuração                                     | Mensagens nunca incluem valores ou senhas                   |
 | Logs de inicialização                                     | Mostram tipo de conexão, host, porta e banco; nunca a senha |
 
-## 4. Passo a passo para conectar com segurança
+## 5. Passo a passo para conectar com segurança
 
-### 4.1 Criar um usuário dedicado para o Prisma
+### 5.1 Criar um usuário dedicado para o Prisma
 
 Seguindo a recomendação do Supabase, não use o usuário `postgres` na aplicação. No **SQL Editor**
 do projeto, execute o script do guia oficial "Prisma" do Supabase (seção _Create a custom user for
@@ -71,7 +124,7 @@ Observações sobre esse script oficial:
 - O escopo exato de privilégios do CryptoRadar (por exemplo, um usuário só de leitura para a API)
   será proposto junto com o schema de dados, na Fase 1B.
 
-### 4.2 Baixar o certificado CA e ativar SSL obrigatório
+### 5.2 Baixar o certificado CA e ativar SSL obrigatório
 
 1. **Database Settings → SSL Configuration → Download certificate** (`prod-ca-2021.crt`).
 2. Salve **fora do repositório**, por exemplo:
@@ -84,14 +137,14 @@ Observações sobre esse script oficial:
 3. Ative **Enforce SSL on incoming connections**. Segundo o Supabase, isso reinicia o banco
    rapidamente; num projeto novo e vazio, não há impacto.
 
-### 4.3 Decidir sobre a Data API (antes da primeira migração)
+### 5.3 Decidir sobre a Data API (antes da primeira migração)
 
 O Supabase expõe tabelas do schema `public` pela Data API (PostgREST). Tabelas criadas pelo Prisma
 sem RLS ficariam acessíveis com a chave pública do projeto. Como o CryptoRadar acessa o banco só
 pelo Prisma, a recomendação é **desativar a Data API** (Settings → API) ou usar um schema não
 exposto. Essa decisão será apresentada na Fase 1B.
 
-### 4.4 Preencher o `.env` local
+### 5.4 Preencher o `.env` local
 
 ```bash
 cp .env.example .env   # se ainda não existir
@@ -103,7 +156,7 @@ Edite o `.env` (nunca o `.env.example`) e use o bloco "Opção B — Supabase":
 DATABASE_URL=postgresql://prisma.[PROJECT_REF]:[SENHA_PRISMA]@[POOLER_HOST]:5432/postgres
 DATABASE_SSL_MODE=verify-full
 DATABASE_SSL_CA_PATH=/home/[VOCE]/.config/cryptoradar/supabase-prod-ca-2021.crt
-DATABASE_POOL_MAX=5
+DATABASE_POOL_MAX=4
 DIRECT_URL=postgresql://prisma.[PROJECT_REF]:[SENHA_PRISMA]@[POOLER_HOST]:5432/postgres?sslmode=require&sslcert=/home/[VOCE]/.config/cryptoradar/supabase-prod-ca-2021.crt&sslaccept=strict
 ```
 
@@ -115,7 +168,7 @@ DIRECT_URL=postgresql://prisma.[PROJECT_REF]:[SENHA_PRISMA]@[POOLER_HOST]:5432/p
   `db.[PROJECT_REF].supabase.co:5432` com usuário `prisma` (sem o sufixo `.[PROJECT_REF]`).
 - `TEST_DATABASE_URL` continua apontando para o PostgreSQL local.
 
-### 4.5 Verificar (somente leitura)
+### 5.5 Verificar (somente leitura)
 
 ```bash
 pnpm db:check    # conexão de execução: versão, usuário, SSL ativo (não altera nada)
@@ -128,12 +181,12 @@ que ainda não há migrações.
 **Não execute** `prisma migrate dev`, `migrate deploy`, `db push` ou `migrate reset` contra o
 Supabase. As migrações serão propostas e aprovadas na Fase 1B.
 
-### 4.6 Opcional: restringir IPs
+### 5.6 Opcional: restringir IPs
 
 Em **Database Settings → Network Restrictions**, é possível limitar quais IPs conectam ao banco.
 Recomendado quando o worker tiver um IP fixo de hospedagem.
 
-## 5. Produção
+## 6. Produção
 
 - Segredos ficam no gerenciador de segredos da plataforma de hospedagem, nunca em arquivos versionados.
 - O CA pode ser montado como arquivo, apontado por `DATABASE_SSL_CA_PATH`.
@@ -142,7 +195,7 @@ Recomendado quando o worker tiver um IP fixo de hospedagem.
 - O "Pool Size" do pooler limita as conexões em modo sessão. Some o `DATABASE_POOL_MAX` de todos
   os processos e mantenha o total abaixo desse limite.
 
-## 6. Solução de problemas
+## 7. Solução de problemas
 
 | Erro                                                                                | Causa provável                                                                               |
 | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |

@@ -1,10 +1,15 @@
+import { existsSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+
 /**
  * Regras da URL usada pela CLI do Prisma (migrate, db, studio).
  *
- * A CLI usa o schema engine do Prisma, cujos parâmetros de SSL diferem do driver `pg`
- * usado em execução. Validado empiricamente (Prisma 7.10.1): sem `sslaccept=strict`, o
- * engine ACEITA certificados de uma CA não confiável. Por isso, para bancos remotos,
- * `sslmode=require` + `sslcert=<CA>` + `sslaccept=strict` são obrigatórios.
+ * A CLI usa o schema engine nativo do Prisma (o `prisma.config.ts` 7.10.1 não aceita
+ * driver adapter), cujos parâmetros de SSL diferem do driver `pg` usado em execução.
+ * Validado empiricamente com o engine 7.10.1 e PostgreSQL com CA de teste:
+ * - `sslcert=<CA>` + `sslaccept=strict`: valida cadeia e hostname (CA errada/host divergente: recusa);
+ * - sem `sslaccept`: ACEITA CA não confiável;  só `sslmode=require`: não verifica nada;
+ * - `sslrootcert` não é reconhecido pelo engine e é descartado silenciosamente.
  */
 export class CliDatabaseUrlError extends Error {
   constructor(message: string) {
@@ -28,7 +33,16 @@ export function isTransactionPoolerUrl(url: string): boolean {
 }
 
 /** Valida uma URL remota para a CLI. Lança erro descritivo (sem expor credenciais). */
-export function assertSecureCliUrl(url: string, variable: string): void {
+export interface CliUrlDependencies {
+  fileExists?: (path: string) => boolean;
+}
+
+export function assertSecureCliUrl(
+  url: string,
+  variable: string,
+  deps: CliUrlDependencies = {},
+): void {
+  const fileExists = deps.fileExists ?? existsSync;
   const parsed = parse(url);
   if (LOCAL_HOSTS.has(parsed.hostname.toLowerCase())) return;
 
@@ -50,15 +64,32 @@ export function assertSecureCliUrl(url: string, variable: string): void {
         'Veja docs/database.md.',
     );
   }
+
+  if (params.has('sslrootcert')) {
+    throw new CliDatabaseUrlError(
+      `${variable}: remova sslrootcert — o schema engine do Prisma o ignora. Use sslcert para o CA.`,
+    );
+  }
+
+  const sslcert = params.get('sslcert') ?? '';
+  if (!isAbsolute(sslcert)) {
+    throw new CliDatabaseUrlError(`${variable}: sslcert deve ser um caminho absoluto`);
+  }
+  if (!fileExists(sslcert)) {
+    throw new CliDatabaseUrlError(`${variable}: arquivo CA de sslcert não encontrado`);
+  }
 }
 
 /**
  * Escolhe a URL da CLI: DIRECT_URL; ou, em desenvolvimento local, DATABASE_URL.
  * Retorna undefined quando não há URL (ex.: `prisma generate` em um clone novo).
  */
-export function resolveCliDatabaseUrl(env: Record<string, string | undefined>): string | undefined {
+export function resolveCliDatabaseUrl(
+  env: Record<string, string | undefined>,
+  deps: CliUrlDependencies = {},
+): string | undefined {
   if (env.DIRECT_URL) {
-    assertSecureCliUrl(env.DIRECT_URL, 'DIRECT_URL');
+    assertSecureCliUrl(env.DIRECT_URL, 'DIRECT_URL', deps);
     return env.DIRECT_URL;
   }
   const fallback = env.DATABASE_URL;

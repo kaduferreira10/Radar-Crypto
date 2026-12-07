@@ -21,15 +21,16 @@ Ele não suporta prepared statements; a documentação do Supabase indica `pgbou
 parâmetro do engine do Prisma. Com o driver adapter `pg` do Prisma 7 esse comportamento não foi
 validado. Como nossos processos são persistentes, o modo sessão atende sem esse risco.
 
-## Validações realizadas (Prisma 7.10.1, pg 8, PostgreSQL 16 com SSL e CA de teste)
+## Validações realizadas
 
-| Caminho                                            | CA correta          | CA errada             | Hostname divergente |
-| -------------------------------------------------- | ------------------- | --------------------- | ------------------- |
-| Execução (`pg`, `DATABASE_SSL_MODE=verify-full`)   | conecta, `ssl=true` | recusa                | recusa              |
-| CLI (`sslmode=require&sslcert=…&sslaccept=strict`) | conecta             | recusa                | recusa              |
-| CLI **sem** `sslaccept=strict`                     | conecta             | **aceita (inseguro)** | —                   |
+Detalhes e matrizes completas em `docs/database.md` (seção 2). Resumo da auditoria final de SSL
+(Prisma 7.10.1, `pg` 8.23.1, `pg-connection-string` 2.14.1, PostgreSQL 16 com CA de teste):
 
-Por isso `sslaccept=strict` é obrigatório (validado em `packages/db/src/cli-url.ts`).
+- Execução (`adapter-pg` → `pg`): `verify-full` conecta com a CA certa e recusa CA errada e
+  hostname divergente. Parâmetros `ssl*` na URL descartariam a CA e por isso são recusados.
+- CLI (schema engine): `sslcert` + `sslaccept=strict` validam cadeia e hostname. **Sem `strict`, a
+  CLI aceita CA não confiável**, e só `sslmode=require` não verifica nada. `sslrootcert` é ignorado.
+  Todas essas situações são bloqueadas em `cli-url.ts`.
 
 ## Riscos e pendências
 
@@ -38,5 +39,7 @@ Por isso `sslaccept=strict` é obrigatório (validado em `packages/db/src/cli-ur
 - Tabelas criadas pelo Prisma no schema `public` ficam expostas pela Data API do Supabase se o RLS
   estiver desativado. Mitigação a decidir antes da primeira migração (Fase 1B): desativar a Data API
   e/ou usar um schema dedicado não exposto e/ou habilitar RLS.
-- Limite de conexões do pooler em modo sessão = "Pool Size" do projeto. Com `DATABASE_POOL_MAX=5`,
-  API + worker usam até 10 conexões.
+- Plano Free (Nano): 60 conexões no Postgres, 200 clientes no pooler. No modo sessão, cada cliente
+  ocupa uma conexão até o Pool Size: recomendado `DATABASE_POOL_MAX=4` por processo.
+- Plano Free (Nano): tamanho de banco recomendado de 500 MB, abaixo da estimativa anual de candles.
+  Retenção e plano a decidir na Fase 1B.
