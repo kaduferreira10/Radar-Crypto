@@ -5,6 +5,10 @@ export interface WorkerDependencies {
   logger: Logger;
   checkDatabase: () => Promise<DatabaseHealth>;
   heartbeatIntervalMs: number;
+  /** Ingestão da Binance (Fase 1C). Opcional: sem ela o worker só faz heartbeat. */
+  ingestion?: { start(): Promise<void>; stop(): Promise<void> };
+  /** Grava o heartbeat no banco (tabela worker_heartbeat). */
+  recordHeartbeat?: () => Promise<void>;
 }
 
 export type WorkerState = 'idle' | 'running' | 'stopped';
@@ -23,8 +27,8 @@ export class WorkerStartupError extends Error {
 }
 
 /**
- * Ciclo de vida do worker. Na Fase 1A apenas valida o banco e emite heartbeat;
- * a ingestão da Binance será registrada aqui na Fase 1B.
+ * Ciclo de vida do worker: valida o banco (fail fast), inicia a ingestão e
+ * emite heartbeat periódico (log e, se configurado, no banco).
  */
 export function createWorker(deps: WorkerDependencies): Worker {
   let state: WorkerState = 'idle';
@@ -44,21 +48,31 @@ export function createWorker(deps: WorkerDependencies): Worker {
         throw new WorkerStartupError(`Banco de dados indisponível (${database.error})`);
       }
 
+      await deps.ingestion?.start();
       state = 'running';
       deps.logger.info('worker iniciado', { databaseLatencyMs: database.latencyMs });
 
-      heartbeat = setInterval(() => {
-        void deps.checkDatabase().then((health) => {
-          const log = health.status === 'up' ? deps.logger.info : deps.logger.error;
-          log('heartbeat', { database: health });
-        });
-      }, deps.heartbeatIntervalMs);
+      const beat = async () => {
+        const health = await deps.checkDatabase();
+        const log = health.status === 'up' ? deps.logger.info : deps.logger.error;
+        log('heartbeat', { database: health });
+        if (health.status === 'up' && deps.recordHeartbeat) {
+          await deps
+            .recordHeartbeat()
+            .catch((error: unknown) =>
+              deps.logger.error('falha ao gravar heartbeat', { err: error }),
+            );
+        }
+      };
+      void beat();
+      heartbeat = setInterval(() => void beat(), deps.heartbeatIntervalMs);
     },
 
     async stop() {
       if (state === 'stopped') return;
       clearInterval(heartbeat);
       heartbeat = undefined;
+      await deps.ingestion?.stop();
       state = 'stopped';
       deps.logger.info('worker encerrado');
     },

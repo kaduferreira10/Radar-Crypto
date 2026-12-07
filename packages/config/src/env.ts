@@ -89,7 +89,57 @@ export const apiEnvSchema = z
   })
   .superRefine(validateDatabaseSecurity);
 
-export const workerEnvSchema = baseEnvSchema;
+const booleanFlag = (fallback: 'true' | 'false') =>
+  z
+    .enum(['true', 'false'])
+    .default(fallback)
+    .transform((value) => value === 'true');
+
+const symbolList = z
+  .string()
+  .transform((value) =>
+    value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  )
+  .pipe(
+    z
+      .array(z.string().regex(/^[A-Z0-9]{2,40}$/, 'Símbolo inválido (ex.: BTCUSDT)'))
+      .min(1)
+      .max(50),
+  );
+
+export const workerEnvSchema = z
+  .object({
+    ...baseShape,
+    /** Liga a ingestão de dados da Binance. Desligada, o worker só faz heartbeat. */
+    INGESTION_ENABLED: booleanFlag('true'),
+    /**
+     * Liga a coleta de USDⓈ-M Futures (e a seleção automática do universo, que
+     * depende dela). Exige rodar onde a Binance oferece Futures: em locais
+     * restritos a API responde HTTP 451 e isso não deve ser contornado.
+     */
+    BINANCE_FUTURES_ENABLED: booleanFlag('false'),
+    /**
+     * Somente desenvolvimento: lista fixa de símbolos (ex.: BTCUSDT,ETHUSDT)
+     * usada quando não há universo ativo. Recusada em produção, onde o universo
+     * vem sempre da seleção auditável.
+     */
+    INGESTION_SYMBOLS: symbolList.optional(),
+    /** Limite de armazenamento do plano do banco (Supabase Free = 500 MB). */
+    DATABASE_SIZE_LIMIT_MB: z.coerce.number().int().min(100).max(1_000_000).default(500),
+  })
+  .superRefine((env, ctx) => {
+    validateDatabaseSecurity(env, ctx);
+    if (env.NODE_ENV === 'production' && env.INGESTION_SYMBOLS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['INGESTION_SYMBOLS'],
+        message: 'Não permitido em produção: o universo vem da seleção registrada no banco',
+      });
+    }
+  });
 
 export type BaseEnv = z.infer<typeof baseEnvSchema>;
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

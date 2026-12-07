@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { apiEnvSchema, baseEnvSchema, EnvValidationError, parseEnv } from './env.ts';
+import {
+  apiEnvSchema,
+  baseEnvSchema,
+  EnvValidationError,
+  parseEnv,
+  workerEnvSchema,
+} from './env.ts';
 
 const validUrl = 'postgresql://user:secret@localhost:5432/db';
 
@@ -109,5 +115,37 @@ describe('segurança da conexão com o banco', () => {
         DATABASE_SSL_CA_PATH: 'certs/ca.crt',
       }),
     ).toThrow(/DATABASE_SSL_CA_PATH: Deve ser um caminho absoluto/);
+  });
+});
+
+describe('workerEnvSchema (ingestão)', () => {
+  const local = { DATABASE_URL: 'postgresql://user:SENHA_SECRETA@localhost:5432/db' };
+
+  it('usa padrões seguros: ingestão ligada, Futures desligado, limite 500 MB', () => {
+    const env = parseEnv(workerEnvSchema, local);
+    expect(env.INGESTION_ENABLED).toBe(true);
+    expect(env.BINANCE_FUTURES_ENABLED).toBe(false);
+    expect(env.DATABASE_SIZE_LIMIT_MB).toBe(500);
+    expect(env.INGESTION_SYMBOLS).toBeUndefined();
+  });
+
+  it('aceita lista de símbolos em desenvolvimento', () => {
+    const env = parseEnv(workerEnvSchema, { ...local, INGESTION_SYMBOLS: 'BTCUSDT, ETHUSDT' });
+    expect(env.INGESTION_SYMBOLS).toEqual(['BTCUSDT', 'ETHUSDT']);
+  });
+
+  it('recusa lista de símbolos em produção e símbolos malformados', () => {
+    expect(() =>
+      parseEnv(workerEnvSchema, { ...local, NODE_ENV: 'production', INGESTION_SYMBOLS: 'BTCUSDT' }),
+    ).toThrow(EnvValidationError);
+    expect(() => parseEnv(workerEnvSchema, { ...local, INGESTION_SYMBOLS: 'btc-usdt' })).toThrow(
+      EnvValidationError,
+    );
+  });
+
+  it('recusa valores booleanos ambíguos', () => {
+    expect(() => parseEnv(workerEnvSchema, { ...local, BINANCE_FUTURES_ENABLED: 'yes' })).toThrow(
+      EnvValidationError,
+    );
   });
 });

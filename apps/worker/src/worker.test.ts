@@ -38,11 +38,12 @@ describe('worker', () => {
     const { worker, lines } = setup(check);
     await worker.start();
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(lines.filter((l) => l.msg === 'heartbeat')).toHaveLength(3);
+    // Um imediato ao iniciar + um por segundo.
+    expect(lines.filter((l) => l.msg === 'heartbeat')).toHaveLength(4);
 
     await worker.stop();
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(lines.filter((l) => l.msg === 'heartbeat')).toHaveLength(3);
+    expect(lines.filter((l) => l.msg === 'heartbeat')).toHaveLength(4);
     expect(worker.state).toBe('stopped');
   });
 
@@ -61,5 +62,41 @@ describe('worker', () => {
     await worker.start();
     await worker.stop();
     await expect(worker.start()).rejects.toThrow(/stopped/);
+  });
+
+  it('inicia e encerra a ingestão junto com o worker e grava heartbeat no banco', async () => {
+    const calls: string[] = [];
+    const logger = createLogger({ level: 'fatal', write: () => {} });
+    const worker = createWorker({
+      logger,
+      checkDatabase: async () => up,
+      heartbeatIntervalMs: 1_000,
+      ingestion: {
+        start: async () => void calls.push('start'),
+        stop: async () => void calls.push('stop'),
+      },
+      recordHeartbeat: async () => void calls.push('beat'),
+    });
+    await worker.start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    await worker.stop();
+    expect(calls).toEqual(['start', 'beat', 'beat', 'stop']);
+  });
+
+  it('não marca como iniciado se a ingestão falhar ao iniciar', async () => {
+    const logger = createLogger({ level: 'fatal', write: () => {} });
+    const worker = createWorker({
+      logger,
+      checkDatabase: async () => up,
+      heartbeatIntervalMs: 1_000,
+      ingestion: {
+        start: async () => {
+          throw new Error('falhou');
+        },
+        stop: async () => {},
+      },
+    });
+    await expect(worker.start()).rejects.toThrow('falhou');
+    expect(worker.state).toBe('idle');
   });
 });
