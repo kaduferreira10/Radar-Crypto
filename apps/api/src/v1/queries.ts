@@ -19,6 +19,8 @@ export interface RadarRow {
   score: number | null;
   coverage: number | null;
   flags: string[] | null;
+  /** PRICE_FILTER.tickSize como texto exato (null se ainda não sincronizado). */
+  tick_size: string | null;
 }
 
 /** Análise mais recente de cada ativo na estratégia, para a versão do motor. */
@@ -26,7 +28,8 @@ export function latestAnalyses(db: PrismaClient, strategy: Strategy, engineVersi
   return db.$queryRaw<RadarRow[]>`
     SELECT DISTINCT ON (a."spot_instrument_id")
       a."spot_instrument_id" AS instrument_id, i."symbol", i."base_asset", a."as_of",
-      a."status"::text AS status, a."direction"::text AS direction, a."score", a."coverage", a."flags"
+      a."status"::text AS status, a."direction"::text AS direction, a."score", a."coverage", a."flags",
+      trim_scale(i."tick_size")::text AS tick_size
     FROM "cryptoradar"."analysis" a
     JOIN "cryptoradar"."instrument" i ON i."id" = a."spot_instrument_id"
     WHERE a."strategy" = ${strategy}::"cryptoradar"."Strategy" AND a."engine_version" = ${engineVersion}
@@ -65,7 +68,7 @@ export function latestPrices(db: PrismaClient, instrumentIds: readonly number[])
 export async function findPublicAsset(db: PrismaClient, symbol: string, engineVersion: string) {
   const instrument = await db.instrument.findUnique({
     where: { market_symbol: { market: 'SPOT', symbol } },
-    select: { id: true, symbol: true, baseAsset: true, quoteAsset: true },
+    select: { id: true, symbol: true, baseAsset: true, quoteAsset: true, tickSize: true },
   });
   if (!instrument) return null;
   const any = await db.analysis.findFirst({

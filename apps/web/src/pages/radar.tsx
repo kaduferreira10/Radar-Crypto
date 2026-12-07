@@ -1,0 +1,218 @@
+import { INFORMATIONAL_DISCLAIMER, StrategySchema, type Strategy } from '@cryptoradar/core';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router';
+import { DirectionLabel, StrengthBar } from '../components/direction.tsx';
+import { DisclaimerNotice } from '../components/notices.tsx';
+import { DualTime } from '../components/time.tsx';
+import { Badge } from '../components/ui/badge.tsx';
+import { Button } from '../components/ui/button.tsx';
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../components/ui/table.tsx';
+import { api, type RadarItem } from '../lib/api.ts';
+import {
+  candleCloseIso,
+  DIRECTION_LABEL,
+  formatChange,
+  formatFlag,
+  formatPrice,
+  formatUtc,
+  HORIZON_LABEL,
+  STRATEGY_LABEL,
+} from '../lib/format.ts';
+import {
+  directionFromParam,
+  DIRECTION_PARAM,
+  paramOf,
+  STRATEGY_PARAM,
+  strategyFromParam,
+} from '../lib/params.ts';
+import { cn } from '../lib/utils.ts';
+
+export function RadarPage() {
+  const [params, setParams] = useSearchParams();
+  const strategy = strategyFromParam(params.get('estrategia'));
+  const direction = directionFromParam(params.get('direcao'));
+
+  const radar = useQuery({
+    queryKey: ['radar', strategy],
+    queryFn: ({ signal }) => api.radar(strategy, signal),
+    // Preço = último fechamento de 15m; atualizado a cada 60 s (sem preço "ao vivo", F3).
+    refetchInterval: 60_000,
+  });
+
+  const update = (key: string, value: string | null) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  };
+
+  const items = radar.data?.items ?? [];
+  const visible = direction ? items.filter((i) => i.direction === direction) : items;
+  const directional = visible.filter((i) => i.direction !== null);
+  const undirected = direction ? [] : visible.filter((i) => i.direction === null);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">Radar</h1>
+        <p className="text-sm text-muted-foreground">
+          Quanto as evidências técnicas de cada ativo apontam na mesma direção. O alinhamento vai de
+          0 a 100 e <strong>não</strong> é probabilidade de alta nem de lucro.
+        </p>
+      </div>
+      <DisclaimerNotice text={radar.data?.disclaimer ?? INFORMATIONAL_DISCLAIMER} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          value={strategy}
+          onValueChange={(v) => update('estrategia', paramOf(STRATEGY_PARAM, v as Strategy))}
+        >
+          <TabsList aria-label="Estratégia">
+            {StrategySchema.options.map((s) => (
+              <TabsTrigger key={s} value={s}>
+                {STRATEGY_LABEL[s]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <div role="group" aria-label="Filtrar por direção" className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant={direction === null ? 'default' : 'outline'}
+            aria-pressed={direction === null}
+            onClick={() => update('direcao', null)}
+          >
+            Todas
+          </Button>
+          {(['BULLISH', 'BEARISH', 'NEUTRAL'] as const).map((d) => (
+            <Button
+              key={d}
+              size="sm"
+              variant={direction === d ? 'default' : 'outline'}
+              aria-pressed={direction === d}
+              onClick={() => update('direcao', paramOf(DIRECTION_PARAM, d))}
+            >
+              {DIRECTION_LABEL[d]}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {radar.data && (
+        <p className="text-xs text-muted-foreground">
+          {STRATEGY_LABEL[strategy]}: {HORIZON_LABEL[radar.data.horizon]} · motor v
+          {radar.data.engineVersion} · {items.length} ativos
+        </p>
+      )}
+
+      {radar.isPending && <p className="text-muted-foreground">Carregando radar…</p>}
+      {radar.isError && (
+        <p role="alert" className="text-destructive">
+          Não foi possível carregar o radar ({radar.error.message}).
+        </p>
+      )}
+      {radar.data && visible.length === 0 && (
+        <p className="text-muted-foreground">Nenhum ativo com esse filtro.</p>
+      )}
+      {visible.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Ativo</TableHead>
+              <TableHead>Direção</TableHead>
+              <TableHead>Alinhamento</TableHead>
+              <TableHead title="Parte do peso dos fatores que tinha dados">Cobertura</TableHead>
+              <TableHead className="text-right">Preço (fech. 15m)</TableHead>
+              <TableHead className="text-right">24 h</TableHead>
+              <TableHead>Análise</TableHead>
+              <TableHead>Alertas</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {directional.map((item) => (
+              <RadarRow key={item.symbol} item={item} strategy={strategy} />
+            ))}
+            {undirected.length > 0 && (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={8} className="pt-5 text-xs text-muted-foreground">
+                  Sem direção publicada: os dados estão desatualizados ou as evidências não cobrem o
+                  mínimo de 60%.
+                </TableCell>
+              </TableRow>
+            )}
+            {undirected.map((item) => (
+              <RadarRow key={item.symbol} item={item} strategy={strategy} />
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </div>
+  );
+}
+
+function RadarRow({ item, strategy }: { item: RadarItem; strategy: Strategy }) {
+  const change = item.price?.change24hPercent ?? null;
+  return (
+    <TableRow className={cn(item.direction === null && 'opacity-70')}>
+      <TableCell>
+        <Link
+          to={`/ativo/${item.symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`}
+          className="font-medium hover:underline"
+        >
+          {item.baseAsset}
+        </Link>
+        <div className="text-xs text-muted-foreground">{item.symbol}</div>
+      </TableCell>
+      <TableCell>
+        <DirectionLabel direction={item.direction} status={item.status} />
+      </TableCell>
+      <TableCell>
+        <StrengthBar strength={item.strength} direction={item.direction} />
+      </TableCell>
+      <TableCell className="whitespace-nowrap tabular-nums">
+        {item.coverage === null ? '—' : `${item.coverage}%`}
+      </TableCell>
+      <TableCell className="text-right tabular-nums">
+        {item.price ? (
+          <>
+            <div>{formatPrice(item.price.last, item.tickSize)}</div>
+            <div className="text-xs text-muted-foreground">
+              {formatUtc(candleCloseIso(item.price.candleOpenTime, '15m'))}
+            </div>
+          </>
+        ) : (
+          '—'
+        )}
+      </TableCell>
+      <TableCell
+        className={cn(
+          'text-right tabular-nums',
+          change !== null && Number(change) > 0 && 'text-bullish',
+          change !== null && Number(change) < 0 && 'text-bearish',
+        )}
+      >
+        {formatChange(change)}
+      </TableCell>
+      <TableCell>
+        <DualTime iso={item.asOf} />
+      </TableCell>
+      <TableCell>
+        <div className="flex max-w-64 flex-wrap gap-1">
+          {item.flags.map((f) => (
+            <Badge key={f} variant={f.startsWith('sem_') ? 'outline' : 'warning'}>
+              {formatFlag(f)}
+            </Badge>
+          ))}
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}

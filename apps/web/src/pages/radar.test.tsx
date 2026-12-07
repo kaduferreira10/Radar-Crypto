@@ -1,0 +1,83 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { stubApi, syntheticMeta, syntheticRadar } from '../testing/fixtures.ts';
+import { renderAt } from '../testing/render.tsx';
+
+// Dados SINTÉTICOS (ver testing/fixtures.ts).
+const freshBeat = () => new Date().toISOString();
+
+describe('Radar', () => {
+  it('lista com direção primeiro e os sem direção no fim, com o motivo', async () => {
+    stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    const rows = await screen.findAllByRole('row');
+    const text = rows.map((r) => r.textContent ?? '');
+    const iAAA = text.findIndex((t) => t.includes('AAAUSDT'));
+    const iSep = text.findIndex((t) => t.includes('Sem direção publicada'));
+    const iCCC = text.findIndex((t) => t.includes('CCCUSDT'));
+    expect(iAAA).toBeGreaterThan(0);
+    expect(iSep).toBeGreaterThan(iAAA);
+    expect(iCCC).toBeGreaterThan(iSep);
+    expect(text[iCCC]).toContain('Sem direção: Dados desatualizados');
+
+    const aaa = rows[iAAA]!;
+    expect(within(aaa).getByText('Alta')).toBeTruthy();
+    expect(within(aaa).getByText('62/100')).toBeTruthy();
+    expect(within(aaa).getByText('64.250,50')).toBeTruthy(); // tickSize 0.01
+    expect(within(aaa).getByText('12:00 UTC', { exact: false })).toBeTruthy(); // fechamento 15m
+    expect(within(aaa).getByText('RSI sobrecomprado (1d)')).toBeTruthy();
+    expect(within(aaa).getByRole('meter').getAttribute('aria-valuenow')).toBe('62');
+  });
+
+  it('mostra o aviso informativo sem rolar e nunca chama o score de probabilidade', async () => {
+    stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    expect(await screen.findByLabelText('Aviso informativo')).toBeTruthy();
+    await screen.findByText('AAAUSDT');
+    const page = document.body.textContent ?? '';
+    expect(page).not.toMatch(/\d+%\s*de (alta|chance)|probabilidade de (alta|lucro) (é|de) \d/i);
+    expect(page).not.toMatch(/sinal de (compra|venda)/i);
+  });
+
+  it('filtra por direção e troca de estratégia pela aba', async () => {
+    const calls = stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    await screen.findByText('AAAUSDT');
+    fireEvent.click(screen.getByRole('button', { name: 'Baixa' }));
+    await waitFor(() => expect(screen.queryByText('AAAUSDT')).toBeNull());
+    expect(screen.getByText('BBBUSDT')).toBeTruthy();
+    expect(screen.queryByText('CCCUSDT')).toBeNull();
+
+    // Radix Tabs troca de aba no mousedown.
+    const day = screen.getByRole('tab', { name: 'Day' });
+    fireEvent.mouseDown(day, { button: 0 });
+    await waitFor(() => expect(calls).toContain('/v1/radar?strategy=DAY_TRADE'));
+  });
+
+  it('mostra a faixa de dados desatualizados quando o worker parou', async () => {
+    stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta('2020-01-01T00:00:00.000Z') }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    expect(await screen.findByText(/podem estar desatualizados/)).toBeTruthy();
+  });
+
+  it('erro da API aparece como alerta', async () => {
+    stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ status: 500, body: {} }),
+    });
+    renderAt('/');
+    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível');
+  });
+});

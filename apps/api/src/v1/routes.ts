@@ -85,6 +85,8 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
         return {
           symbol: r.symbol,
           baseAsset: r.base_asset,
+          /** Passo de preço do instrumento, para formatar sem inventar casas decimais. */
+          tickSize: r.tick_size,
           asOf: iso(r.as_of),
           status: r.status,
           direction: r.direction,
@@ -150,6 +152,7 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
       symbol: asset.symbol,
       baseAsset: asset.baseAsset,
       quoteAsset: asset.quoteAsset,
+      tickSize: asset.tickSize ? asset.tickSize.toFixed() : null,
       engineVersion,
       price: price
         ? {

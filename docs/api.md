@@ -18,6 +18,8 @@ campo `disclaimer` com `INFORMATIONAL_DISCLAIMER`. O score mede o
 
 - **Valores exatos.** Preços e volumes saem como **texto** decimal exato. Zeros à
   direita são removidos com `trim_scale`, sem alterar o valor.
+- **tickSize.** O radar e o detalhe do ativo trazem `tickSize` (texto exato, sem
+  notação exponencial, ou `null`) para o frontend formatar o preço sem inventar casas.
 - **Ativos públicos.** Só ativos Spot com pelo menos uma análise da versão atual
   do motor. Os demais respondem 404.
 - **Validação.** Os parâmetros são validados com Zod. Erros respondem 400 com

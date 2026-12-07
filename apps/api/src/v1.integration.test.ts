@@ -27,6 +27,7 @@ interface Item {
 }
 interface Body {
   disclaimer?: string;
+  tickSize?: string | null;
   horizon?: string;
   items: Item[] & unknown[][];
   error: { code: string };
@@ -58,18 +59,19 @@ beforeAll(async () => {
       config: JSON.parse(JSON.stringify(ENGINE_CONFIG)),
     },
   });
-  const mk = (symbol: string) =>
+  const mk = (symbol: string, tickSize?: string) =>
     db.instrument.create({
       data: {
         market: 'SPOT',
         symbol,
+        ...(tickSize ? { tickSize } : {}),
         baseAsset: symbol.slice(0, 3),
         quoteAsset: 'USDT',
         status: 'TRADING',
         lastSyncedAt: new Date(T),
       },
     });
-  const [a, b, c] = [await mk('AAAUSDT'), await mk('BBBUSDT'), await mk('CCCUSDT')]; // CCC: sem análise
+  const [a, b, c] = [await mk('AAAUSDT', '0.00000001'), await mk('BBBUSDT'), await mk('CCCUSDT')]; // CCC: sem análise
   // 15m: 24 h + 1 candle para variação de 24 h (100 → 110 = +10%).
   await db.candle.createMany({
     data: Array.from({ length: 97 }, (_, i) => {
@@ -163,9 +165,15 @@ describe('API pública v1', () => {
       strength: 62,
       coverage: 83,
       flags: ['sem_derivativos'],
+      tickSize: '0.00000001',
       price: { last: '110.12345678', change24hPercent: '10.12' },
     });
-    expect(body.items[1]).toMatchObject({ status: 'STALE', direction: null, price: null });
+    expect(body.items[1]).toMatchObject({
+      status: 'STALE',
+      direction: null,
+      price: null,
+      tickSize: null,
+    });
   });
 
   it('filtra por direção e valida parâmetros', async () => {
@@ -181,6 +189,8 @@ describe('API pública v1', () => {
     expect(body.analyses.SWING_TRADE).toMatchObject({ direction: 'BULLISH', score: 62 });
     expect(body.analyses.SWING_TRADE!.factors[0]!.id).toBe('trend_stack');
     expect(body.analyses.DAY_TRADE).toBeNull();
+    // Decimal sem notação exponencial (1e-8 quebraria a formatação no frontend).
+    expect(body.tickSize).toBe('0.00000001');
     expect(body.disclaimer).toBe(INFORMATIONAL_DISCLAIMER);
   });
 

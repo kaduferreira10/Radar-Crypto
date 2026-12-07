@@ -19,4 +19,9 @@ export default tseslint.config(
       'no-console': 'error',
     },
   },
+  {
+    // Frontend: roda no navegador.
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
 );

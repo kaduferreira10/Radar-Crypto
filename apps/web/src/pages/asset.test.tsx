@@ -1,0 +1,57 @@
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  stubApi,
+  syntheticAsset,
+  syntheticCandles,
+  syntheticHistory,
+  syntheticMeta,
+} from '../testing/fixtures.ts';
+import { renderAt } from '../testing/render.tsx';
+
+// Canvas não existe no jsdom: os gráficos são substituídos por marcadores que
+// expõem as props recebidas (níveis do motor, intervalo).
+vi.mock('../components/charts.tsx', () => ({
+  CandleChart: (p: { interval: string; support: number | null; resistance: number | null }) => (
+    <div data-testid="candle-chart">
+      {p.interval}|{String(p.support)}|{String(p.resistance)}
+    </div>
+  ),
+  ScoreHistoryChart: (p: { items: unknown[]; threshold: number }) => (
+    <div data-testid="score-chart">
+      {p.items.length}|{p.threshold}
+    </div>
+  ),
+}));
+
+const routes = () => ({
+  '/v1/meta': () => ({ body: syntheticMeta(new Date().toISOString()) }),
+  '/v1/assets/AAAUSDT': () => ({ body: syntheticAsset() }),
+  '/v1/assets/AAAUSDT/history': () => ({ body: syntheticHistory() }),
+  '/v1/assets/AAAUSDT/candles': () => ({ body: syntheticCandles() }),
+});
+
+describe('Ativo', () => {
+  it('mostra cartões, gráfico do timeframe principal com os níveis do motor e fatores', async () => {
+    const calls = stubApi(routes());
+    renderAt('/ativo/AAAUSDT?estrategia=swing');
+    expect(await screen.findByText('Alinhamento 62/100 · Alta')).toBeTruthy();
+    expect(screen.getByLabelText('Aviso informativo')).toBeTruthy();
+    // Swing ⇒ principal 1d; suporte do fator level_room; resistência indisponível.
+    expect((await screen.findByTestId('candle-chart')).textContent).toBe('1d|95.5|null');
+    expect(calls).toContain('/v1/assets/AAAUSDT/candles?interval=1d&limit=600');
+    expect((await screen.findByTestId('score-chart')).textContent).toBe('2|30');
+    // Fatores agrupados por categoria, com indisponível explícito.
+    expect(screen.getByText('Tendência')).toBeTruthy();
+    expect(screen.getByText('Suporte e resistência')).toBeTruthy();
+    expect(screen.getByText('Indisponível')).toBeTruthy();
+    expect(screen.getAllByText('Sem análise ainda.')).toHaveLength(2);
+    expect(screen.getByText('110,10')).toBeTruthy();
+  });
+
+  it('ativo fora do radar ⇒ mensagem clara', async () => {
+    stubApi({ '/v1/meta': routes()['/v1/meta'] });
+    renderAt('/ativo/ZZZUSDT');
+    expect((await screen.findByRole('alert')).textContent).toContain('não faz parte do radar');
+  });
+});

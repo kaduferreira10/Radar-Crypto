@@ -35,6 +35,7 @@ packages/core ─► zod
 packages/indicators    (funções puras, sem dependências; float64, `null` = indisponível)
 packages/engine ─► packages/indicators, packages/core   (puro e versionado; docs/engine.md)
 packages/analysis ─► packages/engine, packages/db, packages/ingestion
+apps/web ─► packages/core, packages/indicators   (só pacotes puros; nunca db/engine/binance)
 ```
 
 Regras:
@@ -46,5 +47,5 @@ Regras:
 
 ## Ainda não implementado (planejado)
 
-`packages/ai`, `packages/auth`,
-`apps/web`. Ver [roadmap](roadmap.md).
+`packages/ai` e `packages/auth`. Ver [roadmap](roadmap.md). O frontend está em
+[docs/web.md](web.md).

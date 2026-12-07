@@ -1,6 +1,6 @@
 # Proposta 0003 — Frontend do radar (Fase 3)
 
-- Status: **aguardando aprovação**
+- Status: **aprovada** em 2026-12-07 (F1–F5) e **implementada** (ver `docs/web.md`)
 - Data: 2026-12-07
 - Já implementado sem decisão pendente: a API pública v1 somente leitura
   (`docs/api.md`). Ela usa só dependências que já estavam no projeto.
@@ -134,3 +134,13 @@ Fase 6, se você quiser.
 3. Testes de componentes com dados **sintéticos** rotulados, mais uma verificação
    visual com o Playwright já instalado no ambiente, rodando contra a API local
    com dados reais de BTC e ETH.
+
+## 8. Implementação (2026-12-07)
+
+- Versões instaladas exatamente como no §2, com uma diferença: o **CLI do shadcn
+  não foi instalado**. O registro `ui.shadcn.com` não é acessível a partir do
+  ambiente de desenvolvimento, então os componentes (button, card, badge, tabs,
+  table) foram escritos à mão no mesmo padrão (radix-ui + cva + tailwind-merge).
+- `zod` 4.6.7 entrou também no `apps/web` (a mesma versão já usada no projeto)
+  para validar as respostas da API.
+- A API passou a devolver `tickSize` no radar e no detalhe do ativo (§5).

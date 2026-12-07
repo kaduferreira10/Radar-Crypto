@@ -1,0 +1,71 @@
+# Frontend (`apps/web`)
+
+SPA estática em React 19 + Vite 8 + Tailwind 4, tema escuro, em PT-BR. Implementa a
+[proposta 0003](proposals/0003-frontend-radar.md). Só **lê** a API pública v1
+([api.md](api.md)); não fala com a Binance nem com o banco.
+
+## Páginas
+
+| Rota             | Conteúdo                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo. |
+| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria e histórico do score.                                               |
+| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`.                                                                                                                                   |
+
+## Regras de apresentação (F4)
+
+- O score aparece como "Alinhamento 62/100 · Alta". Nunca "%", "probabilidade",
+  "chance" nem "sinal de compra/venda" (há teste para isso).
+- A direção aparece em texto, cor e ícone; a cor nunca é o único indicador.
+- O aviso informativo fica visível no topo do radar, do ativo e da metodologia, e
+  também no rodapé.
+- Preços formatados pelo `tickSize`, sem arredondar o valor exato vindo da API.
+- Horários em UTC e no horário local, indicados.
+- Uma faixa no topo avisa quando o último heartbeat do worker tem mais de 5 minutos.
+- O preço é o último fechamento de 15m, atualizado a cada 60 s (sem preço "ao vivo", F3).
+
+## Gráficos
+
+TradingView Lightweight Charts 5.3.0. A licença exige atribuição: o logo da
+TradingView fica no gráfico (`attributionLogo: true`) e o rodapé tem o link.
+
+As EMAs do gráfico são calculadas no navegador com `@cryptoradar/indicators`, só
+para visualização, e começam após o mesmo aquecimento mínimo usado pelo motor. Os
+valores que entraram na análise estão na tabela de fatores. Suporte e resistência
+são exatamente os do fator `level_room` da análise.
+
+## Integridade dos dados
+
+- Todas as respostas da API são validadas com Zod (`src/lib/api.ts`). Se o formato
+  mudar, a tela mostra erro em vez de exibir dado mal interpretado.
+- Os decimais continuam como texto; viram número apenas para desenhar gráficos.
+
+## Configuração
+
+| Variável            | Uso                                                                         |
+| ------------------- | --------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | URL pública da API, embutida no build. Não é segredo. Vazia = mesma origem. |
+
+Na API, a origem do site precisa estar em `API_CORS_ORIGINS`.
+
+```bash
+pnpm --filter @cryptoradar/web dev      # desenvolvimento
+pnpm --filter @cryptoradar/web build    # arquivos estáticos em apps/web/dist
+```
+
+A hospedagem será escolhida na Fase 6 (F5). Por ser SPA, o servidor estático
+precisa devolver `index.html` para rotas desconhecidas.
+
+## Testes
+
+Projeto `web` do Vitest (jsdom), com dados **sintéticos** rotulados em
+`src/testing/fixtures.ts` (símbolos fictícios AAA, BBB, CCC). Os gráficos são
+substituídos por marcadores nos testes, porque o jsdom não tem canvas. A
+verificação visual foi feita com Playwright contra a API local com dados reais de
+BTC e ETH.
+
+## Componentes
+
+Os componentes de `src/components/ui` seguem o padrão do shadcn, mas foram
+escritos à mão: o registro do shadcn não era acessível a partir do ambiente de
+desenvolvimento.

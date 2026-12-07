@@ -14,7 +14,18 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: [`${sources}/*.test.ts`, 'tests/**/*.test.ts'],
-          exclude: ['**/*.integration.test.ts', '**/node_modules/**'],
+          exclude: ['**/*.integration.test.ts', '**/node_modules/**', 'apps/web/**'],
+        },
+      },
+      {
+        // Frontend: componentes React em jsdom, sempre com dados SINTÉTICOS rotulados.
+        extends: 'apps/web/vite.config.ts',
+        test: {
+          name: 'web',
+          root: 'apps/web',
+          environment: 'jsdom',
+          include: ['src/**/*.test.{ts,tsx}'],
+          setupFiles: ['src/testing/setup.ts'],
         },
       },
       {
