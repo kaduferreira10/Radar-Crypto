@@ -117,15 +117,25 @@ Supabase (Storage, PostgREST, health check) também mantêm conexões próprias.
 
 ### 5.1 Criar um usuário dedicado para o Prisma
 
-Seguindo a recomendação do Supabase, não use o usuário `postgres` na aplicação. No **SQL Editor**
-do projeto, execute o script do guia oficial "Prisma" do Supabase (seção _Create a custom user for
-Prisma_), trocando a senha por uma gerada no seu gerenciador de senhas (32+ caracteres).
+Seguindo a recomendação do Supabase, não use o usuário `postgres` na aplicação. O script do guia
+oficial "Prisma" do Supabase concede privilégios no schema `public`, que o CryptoRadar não usa
+(decisão D1). No **SQL Editor** do projeto, execute esta versão adaptada, com o mínimo de
+privilégios. Gere a senha no seu gerenciador (32+ caracteres alfanuméricos) e digite-a só no painel:
 
-Observações sobre esse script oficial:
+```sql
+-- Usuário da aplicação e das migrações (sem bypassrls/createdb: não usamos RLS nem shadow DB remoto)
+create user "prisma" with password '[SENHA_GERADA]';
 
-- Ele concede `bypassrls` e `createdb` ao usuário `prisma` e privilégios totais no schema `public`.
-- O escopo exato de privilégios do CryptoRadar (por exemplo, um usuário só de leitura para a API)
-  será proposto junto com o schema de dados, na Fase 1B.
+-- Como no guia oficial: permite ver no painel os objetos criados pelo prisma
+grant "prisma" to "postgres";
+
+-- Permite ao prisma criar o schema cryptoradar (do qual será o dono) na primeira migração
+grant create on database postgres to "prisma";
+```
+
+- O usuário `prisma` passa a ser o dono do schema `cryptoradar` e de tudo o que a migração cria.
+- Nenhum privilégio no `public` é concedido.
+- Para trocar a senha: `alter user "prisma" with password '[NOVA_SENHA]';`
 
 ### 5.2 Baixar o certificado CA e ativar SSL obrigatório
 
