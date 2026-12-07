@@ -20,7 +20,9 @@
     "dev:worker": "pnpm --filter @cryptoradar/worker run dev",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "db:check": "pnpm --filter @cryptoradar/db run check",
-    "db:status": "pnpm --filter @cryptoradar/db run migrate:status"
+    "db:status": "pnpm --filter @cryptoradar/db run migrate:status",
+    "db:migrate:local": "pnpm --filter @cryptoradar/db run migrate:local",
+    "db:migrate:create": "pnpm --filter @cryptoradar/db run migrate:create"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

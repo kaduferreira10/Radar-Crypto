@@ -22,6 +22,8 @@ export default defineConfig({
           name: 'integration',
           environment: 'node',
           include: [`${sources}/*.integration.test.ts`],
+          // Aplica as migrações no banco de teste local antes de qualquer teste.
+          globalSetup: ['packages/db/src/testing/migrate-test-database.ts'],
           // Testes que tocam o banco rodam em sequência para evitar interferência.
           fileParallelism: false,
           testTimeout: 15_000,

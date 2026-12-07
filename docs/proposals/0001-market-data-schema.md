@@ -1,6 +1,7 @@
 # Proposta 0001 — Schema de dados de mercado
 
-- Status: **aguardando aprovação** (nada foi migrado em nenhum banco)
+- Status: **aprovada** em 2026-12-07 (D1–D5). Migração `20261207170351_market_data_init` aplicada só no
+  PostgreSQL local (dev e teste); Supabase pendente de autorização
 - Data: 2026-12-07
 - Arquivos: [`0001-market-data-schema.prisma`](0001-market-data-schema.prisma) (models) e
   [`0001-market-data-schema.sql`](0001-market-data-schema.sql) (SQL exato que a migração executaria)

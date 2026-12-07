@@ -80,8 +80,29 @@ export function assertSecureCliUrl(
   }
 }
 
+/** Schema PostgreSQL do CryptoRadar (proposta 0001, aprovada). */
+export const DATABASE_SCHEMA = 'cryptoradar';
+
+/**
+ * Garante `schema=cryptoradar` na URL da CLI. O Prisma 7.10.1 cria a tabela
+ * `_prisma_migrations` no schema desse parâmetro (padrão `public`, exposto pelo
+ * Data API do Supabase) e não oferece opção no prisma.config.ts para mudá-lo.
+ * O parâmetro é acrescentado como texto para não re-codificar senha ou sslcert.
+ */
+export function withMigrationsSchema(url: string, variable: string): string {
+  const current = parse(url).searchParams.get('schema');
+  if (current === DATABASE_SCHEMA) return url;
+  if (current !== null) {
+    throw new CliDatabaseUrlError(
+      `${variable}: parâmetro schema deve ser "${DATABASE_SCHEMA}" (ou ausente)`,
+    );
+  }
+  return `${url}${url.includes('?') ? '&' : '?'}schema=${DATABASE_SCHEMA}`;
+}
+
 /**
  * Escolhe a URL da CLI: DIRECT_URL; ou, em desenvolvimento local, DATABASE_URL.
+ * Em ambos os casos com `schema=cryptoradar` garantido.
  * Retorna undefined quando não há URL (ex.: `prisma generate` em um clone novo).
  */
 export function resolveCliDatabaseUrl(
@@ -90,12 +111,12 @@ export function resolveCliDatabaseUrl(
 ): string | undefined {
   if (env.DIRECT_URL) {
     assertSecureCliUrl(env.DIRECT_URL, 'DIRECT_URL', deps);
-    return env.DIRECT_URL;
+    return withMigrationsSchema(env.DIRECT_URL, 'DIRECT_URL');
   }
   const fallback = env.DATABASE_URL;
   if (!fallback) return undefined;
   const host = parse(fallback).hostname.toLowerCase();
   // DATABASE_URL remota usa o SSL do driver `pg` (DATABASE_SSL_*), não o da CLI:
   // para bancos remotos a CLI exige DIRECT_URL explícita.
-  return LOCAL_HOSTS.has(host) ? fallback : undefined;
+  return LOCAL_HOSTS.has(host) ? withMigrationsSchema(fallback, 'DATABASE_URL') : undefined;
 }

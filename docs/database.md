@@ -140,12 +140,16 @@ Observações sobre esse script oficial:
 3. Ative **Enforce SSL on incoming connections**. Segundo o Supabase, isso reinicia o banco
    rapidamente; num projeto novo e vazio, não há impacto.
 
-### 5.3 Decidir sobre a Data API (antes da primeira migração)
+### 5.3 Desligar a Data API (decisão D1 aprovada — ação manual sua)
 
-O Supabase expõe tabelas do schema `public` pela Data API (PostgREST). Tabelas criadas pelo Prisma
-sem RLS ficariam acessíveis com a chave pública do projeto. Como o CryptoRadar acessa o banco só
-pelo Prisma, a recomendação é **desativar a Data API** (Settings → API) ou usar um schema não
-exposto. Essa decisão será apresentada na Fase 1B.
+O Supabase expõe o schema `public` pela Data API (PostgREST), e tabelas novas em `public` recebem
+grants para `anon`/`authenticated`. O CryptoRadar não usa a Data API. Decisão aprovada (proposta 0001):
+
+1. Todas as tabelas ficam no schema **`cryptoradar`**, inclusive `_prisma_migrations`: a CLI força
+   `schema=cryptoradar` na URL (`packages/db/src/cli-url.ts`).
+2. A migração inicial revoga `anon`/`authenticated` desse schema (defesa em profundidade).
+3. **No painel:** _Integrations → Data API_ → desligue **Enable Data API**. Faça isso **antes** de aplicar
+   a migração no Supabase. Não adicione `cryptoradar` em "Exposed schemas".
 
 ### 5.4 Preencher o `.env` local
 
@@ -178,11 +182,12 @@ pnpm db:check    # conexão de execução: versão, usuário, SSL ativo (não al
 pnpm db:status   # CLI do Prisma: estado das migrações (não altera nada)
 ```
 
-Resultado esperado do `db:check`: `Conexão: OK` e `SSL ativo: true`. O `db:status` deve informar
-que ainda não há migrações.
+Resultado esperado do `db:check`: `Conexão: OK` e `SSL ativo: true`. O `db:status` lista as
+migrações versionadas ainda não aplicadas no Supabase.
 
-**Não execute** `prisma migrate dev`, `migrate deploy`, `db push` ou `migrate reset` contra o
-Supabase. As migrações serão propostas e aprovadas na Fase 1B.
+**Aplicar migrações no Supabase exige autorização explícita do responsável.** Nunca execute
+`prisma migrate dev`, `db push` ou `migrate reset` contra o Supabase. Os comandos `db:migrate:local`
+e `db:migrate:create` esvaziam `DIRECT_URL` e só funcionam com a `DATABASE_URL` local.
 
 ### 5.6 Opcional: restringir IPs
 

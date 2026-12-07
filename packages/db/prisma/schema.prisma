@@ -1,8 +1,16 @@
 // CryptoRadar — schema Prisma (Prisma ORM 7).
 //
-// Fase 1A: apenas a fundação. Nenhum model foi definido ainda: o modelo de dados
-// de mercado (instrumentos, candles, métricas de futures, auditoria) será
-// apresentado para aprovação na Fase 1B antes da primeira migração.
+// Modelo de dados de mercado aprovado na proposta 0001
+// (docs/proposals/0001-market-data-schema.md, aprovada em 2026-12-07).
+//
+// Convenções:
+// - Tudo no schema PostgreSQL dedicado `cryptoradar` (fora do `public`, que o
+//   Data API do Supabase expõe por padrão). A CLI força `schema=cryptoradar`
+//   na URL para que `_prisma_migrations` também fique aqui (src/cli-url.ts).
+// - Preços/volumes: NUMERIC(38,18) — exato, sem float.
+// - Tempo: timestamptz em UTC, precisão de milissegundos (a da Binance).
+// - Só candles FECHADOS são gravados; nada é sobrescrito sem registro.
+// - CHECKs e índice parcial ficam no SQL da migração (Prisma não os gera).
 
 generator client {
   provider     = "prisma-client"
@@ -12,4 +20,275 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["cryptoradar"]
+}
+
+enum Market {
+  SPOT
+  USDM
+
+  @@schema("cryptoradar")
+}
+
+/// Intervalos de candle (nomes da Binance mapeados para identificadores válidos).
+enum KlineInterval {
+  M15 @map("15m")
+  H1  @map("1h")
+  H4  @map("4h")
+  D1  @map("1d")
+  W1  @map("1w")
+
+  @@schema("cryptoradar")
+}
+
+enum IngestSource {
+  REST
+  WEBSOCKET
+
+  @@schema("cryptoradar")
+}
+
+enum LongShortKind {
+  /// /futures/data/globalLongShortAccountRatio
+  GLOBAL_ACCOUNT
+  /// /futures/data/topLongShortPositionRatio
+  TOP_TRADER_POSITION
+
+  @@schema("cryptoradar")
+}
+
+enum LiquidationSide {
+  BUY
+  SELL
+
+  @@schema("cryptoradar")
+}
+
+enum GapStatus {
+  OPEN
+  FILLED
+  /// A Binance não tem o dado (ex.: período sem negociação). Fica registrado.
+  UNFILLABLE
+
+  @@schema("cryptoradar")
+}
+
+enum RunStatus {
+  RUNNING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+
+  @@schema("cryptoradar")
+}
+
+/// Um par negociável em um mercado (ex.: BTCUSDT no Spot, BTCUSDT no USDⓈ-M).
+model Instrument {
+  id           Int       @id @default(autoincrement())
+  market       Market
+  symbol       String    @db.VarChar(40)
+  baseAsset    String    @map("base_asset") @db.VarChar(40)
+  quoteAsset   String    @map("quote_asset") @db.VarChar(20)
+  /// status informado pela Binance (TRADING, BREAK, ...)
+  status       String    @db.VarChar(20)
+  /// somente USDM (PERPETUAL, ...)
+  contractType String?   @map("contract_type") @db.VarChar(30)
+  onboardDate  DateTime? @map("onboard_date") @db.Timestamptz(3)
+  /// PRICE_FILTER.tickSize e LOT_SIZE.stepSize (nunca pricePrecision)
+  tickSize     Decimal?  @map("tick_size") @db.Decimal(38, 18)
+  stepSize     Decimal?  @map("step_size") @db.Decimal(38, 18)
+  firstSeenAt  DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSyncedAt DateTime  @map("last_synced_at") @db.Timestamptz(3)
+
+  candles             Candle[]
+  fundingRates        FundingRate[]
+  openInterestStats   OpenInterestStat[]
+  longShortRatios     LongShortRatio[]
+  liquidationBuckets  LiquidationBucket[]
+  dataGaps            DataGap[]
+  universeAsSpot      UniverseMember[]    @relation("UniverseSpot")
+  universeAsPerpetual UniverseMember[]    @relation("UniversePerpetual")
+
+  @@unique([market, symbol])
+  @@map("instrument")
+  @@schema("cryptoradar")
+}
+
+/// Resultado auditável de cada seleção do universo (critérios + exclusões).
+model UniverseSnapshot {
+  id            Int      @id @default(autoincrement())
+  /// início do dia UTC usado como referência
+  asOf          DateTime @map("as_of") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  criteria      Json
+  /// [{ spotSymbol, reason }] — motivo de cada par descartado
+  exclusions    Json
+  eligibleCount Int      @map("eligible_count")
+  /// true para o snapshot vigente (no máximo um, garantido por índice parcial no SQL)
+  isActive      Boolean  @default(false) @map("is_active")
+
+  members UniverseMember[]
+
+  @@index([asOf])
+  @@map("universe_snapshot")
+  @@schema("cryptoradar")
+}
+
+model UniverseMember {
+  snapshotId        Int     @map("snapshot_id")
+  rank              Int
+  spotInstrumentId  Int     @map("spot_instrument_id")
+  usdmInstrumentId  Int     @map("usdm_instrument_id")
+  medianQuoteVolume Decimal @map("median_quote_volume") @db.Decimal(38, 18)
+
+  snapshot  UniverseSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Restrict)
+  spot      Instrument       @relation("UniverseSpot", fields: [spotInstrumentId], references: [id], onDelete: Restrict)
+  perpetual Instrument       @relation("UniversePerpetual", fields: [usdmInstrumentId], references: [id], onDelete: Restrict)
+
+  @@id([snapshotId, rank])
+  @@unique([snapshotId, spotInstrumentId])
+  @@map("universe_member")
+  @@schema("cryptoradar")
+}
+
+/// Candle fechado. closeTime não é gravado: é openTime + duração − 1 ms.
+model Candle {
+  instrumentId        Int           @map("instrument_id")
+  interval            KlineInterval
+  openTime            DateTime      @map("open_time") @db.Timestamptz(3)
+  open                Decimal       @db.Decimal(38, 18)
+  high                Decimal       @db.Decimal(38, 18)
+  low                 Decimal       @db.Decimal(38, 18)
+  close               Decimal       @db.Decimal(38, 18)
+  volume              Decimal       @db.Decimal(38, 18)
+  quoteVolume         Decimal       @map("quote_volume") @db.Decimal(38, 18)
+  trades              Int
+  takerBuyBaseVolume  Decimal       @map("taker_buy_base_volume") @db.Decimal(38, 18)
+  takerBuyQuoteVolume Decimal       @map("taker_buy_quote_volume") @db.Decimal(38, 18)
+  source              IngestSource
+  ingestedAt          DateTime      @default(now()) @map("ingested_at") @db.Timestamptz(3)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@id([instrumentId, interval, openTime])
+  @@map("candle")
+  @@schema("cryptoradar")
+}
+
+model FundingRate {
+  instrumentId Int      @map("instrument_id")
+  fundingTime  DateTime @map("funding_time") @db.Timestamptz(3)
+  fundingRate  Decimal  @map("funding_rate") @db.Decimal(38, 18)
+  markPrice    Decimal? @map("mark_price") @db.Decimal(38, 18)
+  ingestedAt   DateTime @default(now()) @map("ingested_at") @db.Timestamptz(3)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@id([instrumentId, fundingTime])
+  @@map("funding_rate")
+  @@schema("cryptoradar")
+}
+
+/// /futures/data/openInterestHist — a Binance só guarda 30 dias: coleta contínua obrigatória.
+model OpenInterestStat {
+  instrumentId         Int           @map("instrument_id")
+  period               KlineInterval
+  /// fim do período agregado (campo `timestamp` da Binance)
+  periodEnd            DateTime      @map("period_end") @db.Timestamptz(3)
+  sumOpenInterest      Decimal       @map("sum_open_interest") @db.Decimal(38, 18)
+  sumOpenInterestValue Decimal       @map("sum_open_interest_value") @db.Decimal(38, 18)
+  ingestedAt           DateTime      @default(now()) @map("ingested_at") @db.Timestamptz(3)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@id([instrumentId, period, periodEnd])
+  @@map("open_interest_stat")
+  @@schema("cryptoradar")
+}
+
+/// Razões long/short — também limitadas a 30 dias na Binance.
+model LongShortRatio {
+  instrumentId   Int           @map("instrument_id")
+  kind           LongShortKind
+  period         KlineInterval
+  periodEnd      DateTime      @map("period_end") @db.Timestamptz(3)
+  longShortRatio Decimal       @map("long_short_ratio") @db.Decimal(38, 18)
+  longAccount    Decimal       @map("long_account") @db.Decimal(38, 18)
+  shortAccount   Decimal       @map("short_account") @db.Decimal(38, 18)
+  ingestedAt     DateTime      @default(now()) @map("ingested_at") @db.Timestamptz(3)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@id([instrumentId, kind, period, periodEnd])
+  @@map("long_short_ratio")
+  @@schema("cryptoradar")
+}
+
+/// Agregado de liquidações por hora (bucket_start no início da hora UTC). AMOSTRA: o stream da Binance
+/// envia só a maior liquidação por símbolo a cada 1 s — não é o total liquidado.
+model LiquidationBucket {
+  instrumentId Int             @map("instrument_id")
+  bucketStart  DateTime        @map("bucket_start") @db.Timestamptz(3)
+  side         LiquidationSide
+  eventCount   Int             @map("event_count")
+  sumQuantity  Decimal         @map("sum_quantity") @db.Decimal(38, 18)
+  /// Σ(preço médio × quantidade executada) no ativo de cotação
+  sumNotional  Decimal         @map("sum_notional") @db.Decimal(38, 18)
+  maxNotional  Decimal         @map("max_notional") @db.Decimal(38, 18)
+  updatedAt    DateTime        @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@id([instrumentId, bucketStart, side])
+  @@map("liquidation_bucket")
+  @@schema("cryptoradar")
+}
+
+/// Lacunas detectadas em séries (candles ou métricas). Nunca preenchidas com dado inventado.
+model DataGap {
+  id           BigInt         @id @default(autoincrement())
+  instrumentId Int            @map("instrument_id")
+  /// 'candle', 'open_interest', 'long_short', 'funding'
+  series       String         @db.VarChar(30)
+  interval     KlineInterval?
+  fromTime     DateTime       @map("from_time") @db.Timestamptz(3)
+  toTime       DateTime       @map("to_time") @db.Timestamptz(3)
+  status       GapStatus      @default(OPEN)
+  reason       String?        @db.VarChar(200)
+  detectedAt   DateTime       @default(now()) @map("detected_at") @db.Timestamptz(3)
+  resolvedAt   DateTime?      @map("resolved_at") @db.Timestamptz(3)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@index([status, instrumentId])
+  @@map("data_gap")
+  @@schema("cryptoradar")
+}
+
+/// Cada execução de coleta (backfill, sincronização, seleção de universo, retenção).
+model IngestionRun {
+  id           BigInt    @id @default(autoincrement())
+  job          String    @db.VarChar(60)
+  status       RunStatus @default(RUNNING)
+  startedAt    DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt   DateTime? @map("finished_at") @db.Timestamptz(3)
+  itemsWritten Int       @default(0) @map("items_written")
+  /// nome da classe de erro (nunca credenciais nem payload bruto)
+  errorCode    String?   @map("error_code") @db.VarChar(80)
+  details      Json?
+
+  @@index([job, startedAt])
+  @@map("ingestion_run")
+  @@schema("cryptoradar")
+}
+
+model WorkerHeartbeat {
+  workerId   String   @id @map("worker_id") @db.VarChar(80)
+  version    String   @db.VarChar(40)
+  startedAt  DateTime @map("started_at") @db.Timestamptz(3)
+  lastBeatAt DateTime @map("last_beat_at") @db.Timestamptz(3)
+  details    Json?
+
+  @@map("worker_heartbeat")
+  @@schema("cryptoradar")
 }

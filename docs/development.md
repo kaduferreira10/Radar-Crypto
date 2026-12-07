@@ -48,6 +48,8 @@ docker compose up -d postgres
 | `pnpm typecheck`            | `tsc --noEmit` na raiz e em cada pacote                    |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier                                          |
 | `pnpm db:generate`          | Regenera o client Prisma                                   |
+| `pnpm db:migrate:local`     | Aplica migrações pendentes no banco **local** de dev       |
+| `pnpm db:migrate:create`    | Gera nova migração (sem aplicar) a partir do schema, local |
 | `pnpm dev:api`              | API com recarga automática (porta `API_PORT`, padrão 3000) |
 | `pnpm dev:worker`           | Worker com recarga automática                              |
 
@@ -55,9 +57,12 @@ docker compose up -d postgres
 
 - Unitários: `*.test.ts` ao lado do código. Dependências externas são injetadas.
 - Integração: `*.integration.test.ts`. Usam **apenas** `TEST_DATABASE_URL`, nunca o banco de dev,
-  e rodam em sequência.
-- Dados de mercado em testes (fases futuras) serão fixtures gravadas de respostas reais da Binance,
-  identificadas como tal; nunca dados inventados apresentados como reais.
+  e rodam em sequência. Antes deles, um _global setup_ aplica as migrações (`migrate deploy`) no
+  banco de teste, recusando qualquer host não local.
+- Dados de mercado em testes: hoje apenas **fixtures sintéticas** declaradas como tal
+  (`packages/binance/src/testing/fixtures.ts`, ativos fictícios). Quando houver acesso à Binance,
+  respostas reais gravadas poderão ser usadas, com origem e data identificadas. Dados inventados
+  nunca são apresentados como reais.
 
 ## Prisma 7 — observações
 
@@ -67,7 +72,9 @@ docker compose up -d postgres
   configurados em `packages/db/src/client.ts`.
 - `prisma.config.ts` carrega o `.env` da raiz. A CLI usa `DIRECT_URL` ou, localmente,
   `DATABASE_URL` (regras em `packages/db/src/cli-url.ts`). `prisma generate` funciona sem banco.
-- **Nenhuma migração existe ainda.** O schema de dados será proposto para aprovação na Fase 1B.
+- Migrações em `packages/db/prisma/migrations`. A inicial (`market_data_init`) é exatamente o SQL
+  aprovado na proposta 0001, com nomes qualificados por `cryptoradar` e os CHECKs escritos à mão.
+  Ao criar uma nova migração com `db:migrate:create`, revise o SQL antes de aplicar.
 - Versões fixadas com `save-exact`: a tag `latest` do npm aponta para o Prisma 8 RC, que não é
   suportado pelo Better Auth.
 

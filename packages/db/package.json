@@ -12,7 +12,9 @@
     "validate": "prisma validate",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check": "tsx --env-file-if-exists=../../.env src/scripts/check-connection.ts",
-    "migrate:status": "prisma migrate status"
+    "migrate:status": "prisma migrate status",
+    "migrate:local": "DIRECT_URL= prisma migrate deploy",
+    "migrate:create": "DIRECT_URL= prisma migrate dev --create-only"
   },
   "dependencies": {
     "@cryptoradar/config": "workspace:*",

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CliDatabaseUrlError, resolveCliDatabaseUrl as resolveWithFs } from './cli-url.ts';
+import {
+  CliDatabaseUrlError,
+  resolveCliDatabaseUrl as resolveWithFs,
+  withMigrationsSchema,
+} from './cli-url.ts';
 
 // O CA de exemplo "existe" para os testes; casos específicos sobrescrevem.
 const resolveCliDatabaseUrl = (env: Record<string, string | undefined>) =>
@@ -13,11 +17,13 @@ const local = 'postgresql://u:p@localhost:5432/cryptoradar_dev';
 describe('resolveCliDatabaseUrl', () => {
   it('usa DIRECT_URL remota com SSL verificado', () => {
     const url = `${remote}${secureParams}`;
-    expect(resolveCliDatabaseUrl({ DIRECT_URL: url, DATABASE_URL: local })).toBe(url);
+    expect(resolveCliDatabaseUrl({ DIRECT_URL: url, DATABASE_URL: local })).toBe(
+      `${url}&schema=cryptoradar`,
+    );
   });
 
   it('em desenvolvimento local usa DATABASE_URL', () => {
-    expect(resolveCliDatabaseUrl({ DATABASE_URL: local })).toBe(local);
+    expect(resolveCliDatabaseUrl({ DATABASE_URL: local })).toBe(`${local}?schema=cryptoradar`);
   });
 
   it('sem nenhuma URL retorna undefined (permite prisma generate)', () => {
@@ -71,5 +77,23 @@ describe('resolveCliDatabaseUrl', () => {
   it('rejeita sslaccept diferente de strict (inclusive variações de caixa)', () => {
     const url = `${remote}?sslmode=require&sslcert=/etc/ca.crt&sslaccept=Strict`;
     expect(() => resolveCliDatabaseUrl({ DIRECT_URL: url })).toThrow(/sslaccept=strict/);
+  });
+});
+
+describe('withMigrationsSchema', () => {
+  it('acrescenta schema=cryptoradar sem re-codificar a URL', () => {
+    const url = 'postgresql://u:SENHA_SECRETA@h:5432/db?sslcert=/abs/ca.crt';
+    expect(withMigrationsSchema(url, 'X')).toBe(`${url}&schema=cryptoradar`);
+    expect(withMigrationsSchema('postgresql://u:p@h/db', 'X')).toBe(
+      'postgresql://u:p@h/db?schema=cryptoradar',
+    );
+  });
+
+  it('mantém se já for cryptoradar e rejeita outro schema (ex.: public)', () => {
+    const ok = 'postgresql://u:p@h/db?schema=cryptoradar';
+    expect(withMigrationsSchema(ok, 'X')).toBe(ok);
+    expect(() => withMigrationsSchema('postgresql://u:p@h/db?schema=public', 'DIRECT_URL')).toThrow(
+      CliDatabaseUrlError,
+    );
   });
 });
