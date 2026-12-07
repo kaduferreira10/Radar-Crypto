@@ -1,0 +1,32 @@
+import { config as loadDotenv } from 'dotenv';
+import { defineConfig } from 'vitest/config';
+
+// Testes de integração leem TEST_DATABASE_URL do .env (nunca usam o banco de dev).
+loadDotenv({ quiet: true });
+
+const sources = '{apps,packages}/*/src/**';
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: [`${sources}/*.test.ts`],
+          exclude: ['**/*.integration.test.ts', '**/node_modules/**'],
+        },
+      },
+      {
+        test: {
+          name: 'integration',
+          environment: 'node',
+          include: [`${sources}/*.integration.test.ts`],
+          // Testes que tocam o banco rodam em sequência para evitar interferência.
+          fileParallelism: false,
+          testTimeout: 15_000,
+        },
+      },
+    ],
+  },
+});

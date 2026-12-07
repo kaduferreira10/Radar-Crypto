@@ -1,0 +1,44 @@
+# Arquitetura
+
+## Visão geral (alvo)
+
+```
+ Binance REST/WS ──► [worker] ──► PostgreSQL ◄── [api (Hono)] ◄── [web (React)]
+                        │ ingestão → indicadores → motor → interpretação IA
+                        └► provedor de IA (adaptador intercambiável)
+```
+
+## Princípios
+
+1. **Somente o worker acessa a Binance.** A API lê exclusivamente do banco: um ponto único de
+   controle de rate limit e rastreabilidade da origem de todo dado exibido.
+2. **Pipeline orientado a candle fechado.** Apenas candles fechados alimentam análises.
+3. **Motor quantitativo puro e versionado.** Mesmas entradas + mesma `engineVersion` ⇒ mesmo
+   resultado.
+4. **Auditabilidade.** Toda execução de análise é registrada, inclusive falhas e execuções parciais.
+5. **IA nunca é fonte de dados.** Ela interpreta valores previamente calculados; a saída é validada.
+6. **Fail fast em configuração.** Variáveis de ambiente são validadas na inicialização sem expor
+   valores nos erros.
+
+## Dependências entre pacotes
+
+```
+apps/api ─┐
+          ├─► packages/config ─► zod
+apps/worker┤
+          ├─► packages/db ─────► @prisma/client + @prisma/adapter-pg
+          └─► packages/logger (sem dependências)
+packages/core ─► zod   (ainda não consumido pelos apps; será na Fase 1B)
+```
+
+Regras:
+
+- `packages/*` nunca importam de `apps/*`.
+- Dependências entre pacotes são declaradas com `workspace:*`.
+- Os pacotes internos exportam código TypeScript (`exports: ./src/index.ts`), executado via `tsx`.
+  A estratégia de build de produção será definida antes do primeiro deploy (ver roadmap).
+
+## Ainda não implementado (planejado)
+
+`packages/binance`, `packages/indicators`, `packages/engine`, `packages/ai`, `packages/auth`,
+`apps/web`. Ver [roadmap](roadmap.md).

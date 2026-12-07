@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+# Client Prisma gerado (reproduzível via `pnpm db:generate`)
+packages/db/src/generated/
+.DS_Store

@@ -1,0 +1,15 @@
+// CryptoRadar — schema Prisma (Prisma ORM 7).
+//
+// Fase 1A: apenas a fundação. Nenhum model foi definido ainda: o modelo de dados
+// de mercado (instrumentos, candles, métricas de futures, auditoria) será
+// apresentado para aprovação na Fase 1B antes da primeira migração.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
