@@ -231,6 +231,32 @@ Verificações feitas:
 
 Quando o `.env` estiver configurado, `pnpm db:status` deve confirmar "Database schema is up to date!".
 
+### 5.8 Registro: migração do histórico de análises no Supabase (2026-12-07)
+
+Aplicada com autorização do responsável ("Pode aplicar a migração no Supabase"), pelo conector Supabase (MCP),
+em **uma única transação**, pelo mesmo rito da 5.7:
+
+1. `SET LOCAL ROLE prisma`, para que o dono continue sendo `prisma`.
+2. Execução do arquivo `20261207182701_analysis_history/migration.sql` sem alterações (proposta 0002).
+3. Registro em `_prisma_migrations` com o checksum
+   `13252a3c5ea105a74132ada5410b695cf03ca51d9f650011e88f3b7bad985cc9` e `applied_steps_count = 1`.
+
+Verificações feitas:
+
+- **Ensaio prévio** num banco local descartável, com as duas migrações aplicadas pelos mesmos scripts. O
+  `prisma migrate status` respondeu "Database schema is up to date!" e o `migrate diff` saiu vazio. O banco e o
+  papel do ensaio foram removidos depois.
+- **Estado do Supabase antes da aplicação:** apenas a migração inicial e 150 itens estruturais, sem mudanças desde
+  a 5.7.
+- **Depois da aplicação,** a impressão digital estrutural do Supabase (agora incluindo triggers, com 214 itens) é
+  **idêntica** à do banco local: `ecd8652c40a6c6f434cb96f7b9f174cb`.
+- **Permissões e acessos:**
+  - 15 tabelas, todas com dono `prisma`; a função `reject_update` também pertence a `prisma`;
+  - nenhuma tabela no `public`;
+  - `anon` sem acesso ao schema, às tabelas e à função;
+  - `prisma` continua `NOLOGIN`, sem superusuário, `bypassrls` ou `createdb`.
+- **Avisos de segurança do Supabase (advisors):** nenhum.
+
 ## 6. Produção
 
 - Segredos ficam no gerenciador de segredos da plataforma de hospedagem, nunca em arquivos versionados.

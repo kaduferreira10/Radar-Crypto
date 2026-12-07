@@ -10,9 +10,12 @@
   },
   "dependencies": {
     "@cryptoradar/config": "workspace:*",
+    "@cryptoradar/core": "workspace:*",
     "@cryptoradar/db": "workspace:*",
+    "@cryptoradar/engine": "workspace:*",
     "@cryptoradar/logger": "workspace:*",
     "@hono/node-server": "2.1.11",
-    "hono": "4.13.23"
+    "hono": "4.13.23",
+    "zod": "4.6.7"
   }
 }

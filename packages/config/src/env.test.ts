@@ -149,3 +149,22 @@ describe('workerEnvSchema (ingestão)', () => {
     );
   });
 });
+
+describe('apiEnvSchema (CORS)', () => {
+  const local = { DATABASE_URL: 'postgresql://user:SENHA_SECRETA@localhost:5432/db' };
+  it('aceita lista de origens e recusa caminho ou valor que não é URL', () => {
+    expect(
+      parseEnv(apiEnvSchema, {
+        ...local,
+        API_CORS_ORIGINS: 'http://localhost:5173, https://radar.example',
+      }).API_CORS_ORIGINS,
+    ).toEqual(['http://localhost:5173', 'https://radar.example']);
+    expect(() =>
+      parseEnv(apiEnvSchema, { ...local, API_CORS_ORIGINS: 'https://radar.example/app' }),
+    ).toThrow(EnvValidationError);
+    expect(() => parseEnv(apiEnvSchema, { ...local, API_CORS_ORIGINS: '*' })).toThrow(
+      EnvValidationError,
+    );
+    expect(parseEnv(apiEnvSchema, local).API_CORS_ORIGINS).toBeUndefined();
+  });
+});

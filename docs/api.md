@@ -1,0 +1,36 @@
+# API pública v1 (somente leitura)
+
+A API é implementada em `apps/api` com Hono. Ela só **lê** o banco, nunca acessa
+a Binance e não tem rotas de escrita. Toda resposta que contém análise leva o
+campo `disclaimer` com `INFORMATIONAL_DISCLAIMER`. O score mede o
+**alinhamento de evidências**, não a probabilidade de alta ou de lucro.
+
+| Rota                                                         | Conteúdo                                                                                                                                                                        |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                                                | Saúde da API e do banco                                                                                                                                                         |
+| `GET /v1/meta`                                               | Versão do motor, hash e configuração completa (pesos e limiares), estratégias e último heartbeat do worker                                                                      |
+| `GET /v1/radar?strategy=…&direction=…`                       | Análise mais recente de cada ativo na estratégia. Vêm primeiro as que têm direção, depois as ordenadas por força (\|score\|). Inclui o último preço de 15m e a variação em 24h. |
+| `GET /v1/assets/:symbol`                                     | Última análise de cada estratégia, com fatores, valores usados, janela de dados e contexto                                                                                      |
+| `GET /v1/assets/:symbol/history?strategy=…&limit=…&before=…` | Histórico de análises, do mais novo para o mais antigo. `limit` vai até 500; `before` serve para paginar.                                                                       |
+| `GET /v1/assets/:symbol/candles?interval=…&limit=…&before=…` | Candles fechados em ordem cronológica, como `[openTime, open, high, low, close, volume]`. `limit` vai até 1000.                                                                 |
+
+## Regras
+
+- **Valores exatos.** Preços e volumes saem como **texto** decimal exato. Zeros à
+  direita são removidos com `trim_scale`, sem alterar o valor.
+- **Ativos públicos.** Só ativos Spot com pelo menos uma análise da versão atual
+  do motor. Os demais respondem 404.
+- **Validação.** Os parâmetros são validados com Zod. Erros respondem 400 com
+  `{ error: { code: 'VALIDATION_ERROR', issues } }`.
+- **Cache.** As respostas usam `Cache-Control: public, max-age=30, stale-while-revalidate=60`,
+  porque os dados só mudam no fechamento de candle.
+- **CORS.** Só para as origens listadas em `API_CORS_ORIGINS`, com os métodos GET e
+  HEAD e sem credenciais. Se a variável não estiver definida, não há cabeçalho CORS.
+- **Consultas.** O SQL é fixo e parametrizado, e as consultas usam os índices de
+  `analysis` e a chave primária de `candle`.
+
+## Pendente antes do lançamento público (Fase 6)
+
+- Limite de requisições por IP. Depende de saber como o proxy de produção informa
+  o IP real do cliente.
+- Monitoramento e alertas.

@@ -28,6 +28,8 @@ const app = createApp({
   logger,
   version: process.env.npm_package_version ?? '0.0.0',
   checkDatabase: () => checkDatabaseHealth(prisma),
+  db: prisma,
+  ...(env.API_CORS_ORIGINS ? { corsOrigins: env.API_CORS_ORIGINS } : {}),
 });
 
 const server = serve({ fetch: app.fetch, port: env.API_PORT }, (info) => {

@@ -1,13 +1,19 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
-import type { DatabaseHealth } from '@cryptoradar/db';
+import type { DatabaseHealth, PrismaClient } from '@cryptoradar/db';
 import type { Logger } from '@cryptoradar/logger';
+import { createV1Routes } from './v1/routes.ts';
 
 export interface AppDependencies {
   logger: Logger;
   checkDatabase: () => Promise<DatabaseHealth>;
   version: string;
   now?: () => Date;
+  /** Banco para as rotas públicas /v1 (omitido nos testes que só usam /health). */
+  db?: PrismaClient;
+  /** Origens com CORS liberado (API_CORS_ORIGINS). Ausente: só mesma origem. */
+  corsOrigins?: readonly string[];
 }
 
 export interface HealthResponse {
@@ -23,6 +29,14 @@ export function createApp(deps: AppDependencies) {
   const app = new Hono();
 
   app.use(secureHeaders());
+  if (deps.corsOrigins && deps.corsOrigins.length > 0) {
+    // Somente leitura: GET e HEAD; sem credenciais (o radar é público).
+    app.use(
+      '/v1/*',
+      cors({ origin: [...deps.corsOrigins], allowMethods: ['GET', 'HEAD'], maxAge: 600 }),
+    );
+  }
+  if (deps.db) app.route('/v1', createV1Routes(deps.db));
 
   app.get('/health', async (c) => {
     const database = await deps.checkDatabase();

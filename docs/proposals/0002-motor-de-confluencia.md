@@ -1,7 +1,7 @@
 # Proposta 0002 — Motor de confluência e histórico de análises
 
 - Status: **aprovada** em 2026-12-07 (E1–E7) e **implementada**; migração `20261207182701_analysis_history`
-  aplicada só no PostgreSQL local (Supabase aguarda autorização)
+  aplicada no PostgreSQL local e no Supabase (registro em `docs/database.md`, seção 5.8)
 - Data: 2026-12-07
 - Pré-requisito já implementado: `packages/indicators` (§2). Funções puras, sem
   efeito no banco.

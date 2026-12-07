@@ -86,6 +86,28 @@ export const apiEnvSchema = z
   .object({
     ...baseShape,
     API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+    /**
+     * Origens autorizadas a chamar a API pelo navegador (CORS), separadas por vírgula.
+     * Ex.: http://localhost:5173. Ausente: nenhum cabeçalho CORS (só mesma origem).
+     */
+    API_CORS_ORIGINS: z
+      .string()
+      .transform((value) =>
+        value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      )
+      .pipe(
+        z
+          .array(
+            z
+              .url()
+              .refine((u) => /^https?:\/\/[^/]+$/.test(u), 'Use só esquema e host, sem caminho'),
+          )
+          .min(1),
+      )
+      .optional(),
   })
   .superRefine(validateDatabaseSecurity);
 
