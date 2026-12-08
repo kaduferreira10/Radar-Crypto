@@ -304,6 +304,11 @@ input[type=email]:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(i
 .gate{grid-column:1/-1;display:grid;gap:14px;justify-items:start;padding:32px;border-radius:14px;border:1px solid color-mix(in oklch,var(--warn) 45%,var(--line));background:radial-gradient(120% 120% at 0% 0%,color-mix(in oklch,var(--warn) 10%,transparent),transparent 60%),color-mix(in oklch,black 18%,var(--card))}
 .gate h3{font-size:clamp(22px,2.4vw,28px)}
 .gate p{color:var(--mute);max-width:52ch}
+.mailgate{border-color:color-mix(in oklch,var(--pri) 45%,var(--line));background:radial-gradient(120% 120% at 0% 0%,color-mix(in oklch,var(--pri) 12%,transparent),transparent 60%),color-mix(in oklch,black 18%,var(--card));gap:10px}
+.mailgate h3{margin-bottom:4px}
+.mailgate label{font-size:14px;color:var(--mute);margin-top:6px}
+#me{width:100%;max-width:420px;min-height:50px;font:16px Inter,sans-serif;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:color-mix(in oklch,black 25%,var(--bg));color:var(--ink)}
+#me:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in oklch,var(--pri) 20%,transparent);outline:none}
 .linkbtn{border:0;background:none;color:var(--mute);font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0}
 @media(max-width:900px){.hero-top{grid-template-columns:minmax(0,1fr);align-items:start}.lab{grid-template-columns:minmax(0,1fr)}.lab-ctl{border-right:0;border-bottom:1px solid var(--line)}.lab-out{min-height:0}}
 @media(max-width:600px){.lab-ctl,.lab-out{padding:16px}#out{grid-template-columns:minmax(0,1fr)}}
@@ -542,8 +547,9 @@ const FREE=3,KEY='cryptoradar:demo:v1',MAX=3;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const by=t=>DATA.find(a=>a.t===t);
-let used=0;try{used=JSON.parse(localStorage.getItem(KEY)||'{}').used||0}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({used}))}catch(e){}};
+/* guarda só a contagem e se o e-mail já foi informado; o endereço fica apenas na memória da aba */
+let used=0,mailOk=false,mail='';try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');used=o.used||0;mailOk=!!o.mailOk}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({used,mailOk}))}catch(e){}};
 const L={sel:['BTC','GOOGL','SOL'],st:'S',busy:false,act:-1};
 const left=()=>Math.max(0,FREE-used);
 const POP=['BTC','ETH','SOL','XRP','DOGE','GOOGL','NVDA','MSTR','INTC'];
@@ -554,7 +560,7 @@ const renderCtl=()=>{
   $('q').disabled=full;$('q').placeholder=full?'Máximo de 3 ativos na prévia':'Buscar: Bitcoin, Nvidia, SOL…';
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.s===L.st)));
   const n=left();$('quota').textContent=n+' de '+FREE+' análises grátis';$('quota').classList.toggle('zero',n===0);
-  $('go-t').textContent=n===0?'Liberar análises sem limite':L.sel.length?'Analisar '+L.sel.length+' ativo'+(L.sel.length>1?'s':''):'Escolha um ativo';
+  $('go-t').textContent=n===0?'Liberar análises sem limite':used>=1&&!mailOk&&L.sel.length?'Continuar com e-mail':L.sel.length?'Analisar '+L.sel.length+' ativo'+(L.sel.length>1?'s':''):'Escolha um ativo';
   $('go').disabled=L.busy||(n>0&&!L.sel.length);
 };
 const card=(t,st)=>{
@@ -572,9 +578,22 @@ const card=(t,st)=>{
 };
 const renderOut=(note)=>{$('out-h').textContent='Resultado · '+SN[L.st];$('out-w').textContent=note;$('out').innerHTML=L.sel.map(t=>card(t,L.st)).join('')};
 const gate=()=>{$('out-h').textContent='Prévia encerrada';$('out-w').textContent='';$('out').innerHTML=`<div class="gate"><h3>Você usou suas ${FREE} análises grátis</h3><p>Gostou do que viu? No CryptoRadar você acompanha as 22 verificações de todas as criptos e ações, nas três estratégias, sem limite e sempre atualizadas.</p><a class="btn pri lg" href="#oferta">Garantir preço de fundador${'<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg>'}</a><button class="linkbtn" type="button" id="reset">Protótipo: zerar o contador de análises</button></div>`;
-  $('reset').addEventListener('click',()=>{used=0;save();renderCtl();renderOut('Contador zerado')})};
+  $('reset').addEventListener('click',()=>{used=0;mailOk=false;save();renderCtl();renderOut('Contador zerado')})};
+const ARRJS='<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg>';
+const askMail=()=>{
+  $('out-h').textContent='Falta pouco';$('out-w').textContent='';
+  $('out').innerHTML=`<form class="gate mailgate" id="mf" novalidate><h3>Libere suas próximas ${left()} análises</h3><p>Sua primeira análise foi por nossa conta. Para continuar, informe seu e-mail: avisamos quando as assinaturas abrirem e reservamos o preço de fundador para você.</p>
+  <label for="me">Seu melhor e-mail</label><input id="me" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+  <p class="err" id="merr" aria-live="polite"></p>
+  <button class="btn pri lg" type="submit">Continuar a análise${ARRJS}</button>
+  <span class="small">Sem spam. Você pode sair da lista quando quiser. Protótipo: nada é enviado nem guardado.</span></form>`;
+  const me=$('me');me.focus({preventScroll:true});
+  $('mf').addEventListener('submit',e=>{e.preventDefault();
+    if(!me.value||!me.checkValidity()){$('merr').textContent='Digite um e-mail válido.';me.focus();return}
+    mail=me.value.trim();mailOk=true;save();const fe=$('email');if(fe&&!fe.value)fe.value=mail;run()})};
 const run=()=>{
   if(left()===0){gate();return}
+  if(used>=1&&!mailOk){askMail();return}
   if(!L.sel.length||L.busy)return;
   used++;save();L.busy=true;renderCtl();
   const total=L.sel.length*22,names=L.sel.map(t=>by(t).n).join(', ');
