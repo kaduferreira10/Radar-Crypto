@@ -269,7 +269,8 @@ transação, `SET LOCAL ROLE prisma`, o arquivo `20261208133949_tokenized_stocks
   à local: `74659f04069ae5cc0616a3ec84544210`. A consulta remove o prefixo `cryptoradar.` dos textos, porque o
   Supabase o escreve nas referências e o banco local (com `search_path` no schema) não.
 - `anon` e `authenticated` continuam sem acesso ao schema e às tabelas.
-- **Advisors:** não consultados; o serviço respondeu "Bad Gateway" nas duas tentativas.
+- **Advisors de segurança:** nenhum aviso (consulta refeita depois, porque o serviço tinha respondido
+  "Bad Gateway" nas duas primeiras tentativas).
 
 ## 6. Produção
 
