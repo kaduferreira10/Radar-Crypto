@@ -13,7 +13,7 @@ import {
 } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
 import type { CandleTuple, HistoryItem } from '../lib/api.ts';
-import { tickDecimals } from '../lib/format.ts';
+import { chartPriceFormatter, tickDecimals } from '../lib/format.ts';
 
 /**
  * Gráficos com TradingView Lightweight Charts. A licença exige atribuição:
@@ -86,10 +86,12 @@ export function CandleChart({
     const intraday = interval === '15m' || interval === '1h' || interval === '4h';
     const chart = createChart(el, baseOptions(intraday));
     const decimals = tickDecimals(tickSize);
-    const priceFormat =
-      decimals !== null && tickSize
-        ? { type: 'price' as const, precision: decimals, minMove: Number(tickSize) }
-        : undefined;
+    // Eixo, cruz e rótulos das linhas no formato brasileiro (47.633,11).
+    const priceFormat = {
+      type: 'custom' as const,
+      formatter: chartPriceFormatter(decimals),
+      minMove: decimals !== null && tickSize ? Number(tickSize) : 0.01,
+    };
 
     // Números só para DESENHAR: os valores exatos continuam em texto na API.
     const times = candles.map((c) => toTime(c[0]));
@@ -100,7 +102,7 @@ export function CandleChart({
       borderVisible: false,
       wickUpColor: COLORS.up,
       wickDownColor: COLORS.down,
-      ...(priceFormat ? { priceFormat } : {}),
+      priceFormat,
     });
     series.setData(
       candles.map((c, i) => ({
@@ -192,7 +194,7 @@ export function ScoreHistoryChart({
       bottomFillColor1: 'rgba(224, 86, 75, 0.02)',
       bottomFillColor2: 'rgba(224, 86, 75, 0.22)',
       lineWidth: 2,
-      priceFormat: { type: 'price', precision: 0, minMove: 1 },
+      priceFormat: { type: 'custom', formatter: chartPriceFormatter(0), minMove: 1 },
       autoscaleInfoProvider: () => ({ priceRange: { minValue: -100, maxValue: 100 } }),
     });
     series.setData(points);

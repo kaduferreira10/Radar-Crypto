@@ -28,6 +28,20 @@ export function tickDecimals(tickSize: string | null): number | null {
 }
 
 /**
+ * Formatador dos eixos e rótulos dos gráficos (pt-BR): ponto de milhar e vírgula
+ * decimal, com as casas do tickSize (2 quando não há tickSize). Só para DESENHO:
+ * os valores exatos continuam em texto na página.
+ */
+export function chartPriceFormatter(decimals: number | null): (price: number) => string {
+  const digits = decimals ?? 2;
+  const fmt = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return (price) => fmt.format(price);
+}
+
+/**
  * Preço decimal (texto exato) formatado em pt-BR. Completa com zeros até as casas
  * do tickSize; nunca corta nem arredonda dígitos significativos.
  */

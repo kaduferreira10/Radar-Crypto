@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chartPriceFormatter,
   candleCloseIso,
   formatAlignment,
   formatChange,
@@ -61,5 +62,17 @@ describe('outros formatos', () => {
     expect(isWorkerStale('2026-06-01T12:06:00.000Z', now)).toBe(false);
     expect(isWorkerStale('2026-06-01T12:04:00.000Z', now)).toBe(true);
     expect(isWorkerStale(null, now)).toBe(true);
+  });
+});
+
+describe('chartPriceFormatter (eixos dos gráficos)', () => {
+  it('usa milhar com ponto, vírgula decimal e as casas do tickSize', () => {
+    expect(chartPriceFormatter(2)(90000)).toBe('90.000,00');
+    expect(chartPriceFormatter(2)(47633.11)).toBe('47.633,11');
+    expect(chartPriceFormatter(5)(0.049)).toBe('0,04900');
+    expect(chartPriceFormatter(0)(-30)).toBe('-30');
+  });
+  it('sem tickSize usa 2 casas', () => {
+    expect(chartPriceFormatter(null)(1234.5)).toBe('1.234,50');
   });
 });
