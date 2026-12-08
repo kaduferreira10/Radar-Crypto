@@ -6,9 +6,10 @@ import {
   type Direction,
   type Strategy,
 } from '@cryptoradar/core';
-import { useQuery } from '@tanstack/react-query';
+import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUp, ArrowUpRight, Star } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { DirectionLabel, StrengthBar } from '../components/direction.tsx';
+import { FavoriteButton } from '../components/favorite.tsx';
 import { DisclaimerNotice } from '../components/notices.tsx';
 import {
   EmptyState,
@@ -17,6 +18,9 @@ import {
   PageHeader,
   SectionTitle,
 } from '../components/page.tsx';
+import { DualTime } from '../components/time.tsx';
+import { Badge } from '../components/ui/badge.tsx';
+import { Button } from '../components/ui/button.tsx';
 import {
   Card,
   CardContent,
@@ -24,10 +28,6 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/card.tsx';
-import { DualTime } from '../components/time.tsx';
-import { Badge } from '../components/ui/badge.tsx';
-import { Button } from '../components/ui/button.tsx';
-import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
 import {
   Table,
   TableBody,
@@ -36,16 +36,19 @@ import {
   TableHeader,
   TableRow,
 } from '../components/ui/table.tsx';
-import { api, type RadarItem } from '../lib/api.ts';
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs.tsx';
+import { marketBreadth, publishesDirection, type Breadth } from '../lib/analytics.ts';
+import type { RadarItem } from '../lib/api.ts';
 import {
   candleCloseIso,
   DIRECTION_LABEL,
   formatChange,
   formatFlag,
-  formatPrice,
   formatLocal,
+  formatPrice,
   formatUtc,
   HORIZON_LABEL,
+  STATUS_LABEL,
   STRATEGY_LABEL,
 } from '../lib/format.ts';
 import {
@@ -57,11 +60,33 @@ import {
   STRATEGY_PARAM,
   strategyFromParam,
 } from '../lib/params.ts';
-import { cn } from '../lib/utils.ts';
-import { FavoriteButton } from '../components/favorite.tsx';
 import { isFavorite, usePreferences } from '../lib/preferences.ts';
-import { Star } from 'lucide-react';
+import { useAllRadars, useRadar } from '../lib/queries.ts';
 import { useIsMobile } from '../lib/use-mobile.ts';
+import { cn } from '../lib/utils.ts';
+
+/** Ordenação da lista (?ordem=). Os sem direção ficam sempre no fim. */
+const SORTS = {
+  alinhamento: 'Alinhamento',
+  variacao: 'Variação 24 h',
+  cobertura: 'Cobertura',
+  nome: 'Nome',
+} as const;
+type SortKey = keyof typeof SORTS;
+
+function sortItems(items: readonly RadarItem[], key: SortKey): RadarItem[] {
+  const change = (i: RadarItem) =>
+    i.price?.change24hPercent != null ? Number(i.price.change24hPercent) : -Infinity;
+  const list = [...items];
+  if (key === 'variacao') list.sort((a, b) => change(b) - change(a));
+  else if (key === 'cobertura') list.sort((a, b) => (b.coverage ?? -1) - (a.coverage ?? -1));
+  else if (key === 'nome') list.sort((a, b) => a.baseAsset.localeCompare(b.baseAsset));
+  // "alinhamento": a ordem da API (maior alinhamento primeiro).
+  return list;
+}
+
+const assetHref = (symbol: string, strategy: Strategy) =>
+  `/ativo/${symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`;
 
 export function RadarPage() {
   const [params, setParams] = useSearchParams();
@@ -71,18 +96,18 @@ export function RadarPage() {
     params.get('estrategia'),
     prefs.defaultStrategy ?? 'SWING_TRADE',
   );
-  const direction = directionFromParam(params.get('direcao'));
   const assetClass = assetClassFromParam(params.get('secao'), prefs.defaultAssetClass ?? 'CRYPTO');
+  const directional = publishesDirection(assetClass);
+  const direction = directional ? directionFromParam(params.get('direcao')) : null;
   const onlyFavorites = params.get('favoritos') === '1';
+  const view = directional && params.get('visao') === 'mapa' ? 'mapa' : 'lista';
+  const sort: SortKey =
+    (params.get('ordem') as SortKey) in SORTS ? (params.get('ordem') as SortKey) : 'alinhamento';
   const mobile = useIsMobile();
   const stocks = assetClass === 'TOKENIZED_STOCK';
 
-  const radar = useQuery({
-    queryKey: ['radar', strategy, assetClass],
-    queryFn: ({ signal }) => api.radar(strategy, assetClass, signal),
-    // Preço = último fechamento de 15m; atualizado a cada 60 s (sem preço "ao vivo", F3).
-    refetchInterval: 60_000,
-  });
+  const radar = useRadar(strategy, assetClass);
+  const all = useAllRadars('CRYPTO', directional);
 
   const update = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
@@ -92,9 +117,13 @@ export function RadarPage() {
   };
 
   const items = radar.data?.items ?? [];
-  const visible = items.filter(
-    (i) =>
-      (!direction || i.direction === direction) && (!onlyFavorites || isFavorite(prefs, i.symbol)),
+  const visible = sortItems(
+    items.filter(
+      (i) =>
+        (!direction || i.direction === direction) &&
+        (!onlyFavorites || isFavorite(prefs, i.symbol)),
+    ),
+    sort,
   );
   // Favoritos desta seção que não estão na seleção vigente (saíram da lista).
   const outside = onlyFavorites
@@ -102,16 +131,17 @@ export function RadarPage() {
         (f) => f.assetClass === assetClass && !items.some((i) => i.symbol === f.symbol),
       )
     : [];
-  const directional = visible.filter((i) => i.direction !== null);
+  const withDirection = directional ? visible.filter((i) => i.direction !== null) : visible;
   // "Sem derivativos" em todas as linhas vira um aviso único no topo.
   const allWithoutDerivatives =
     items.length > 0 && items.every((i) => i.flags.includes('sem_derivativos'));
   const rowProps = {
     strategy,
     assetClass,
+    directional,
     hiddenFlags: allWithoutDerivatives ? ['sem_derivativos'] : [],
   };
-  const undirected = direction ? [] : visible.filter((i) => i.direction === null);
+  const undirected = directional && !direction ? visible.filter((i) => i.direction === null) : [];
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -119,9 +149,9 @@ export function RadarPage() {
         title="Radar"
         description={
           <span className="hidden sm:inline">
-            Quanto as evidências técnicas de cada ativo apontam na mesma direção. O alinhamento vai
-            de 0 a 100 e <strong className="text-foreground">não</strong> é probabilidade de alta
-            nem de lucro.
+            Onde as evidências técnicas de cada ativo estão alinhadas, por quê, e com que cobertura.
+            O alinhamento vai de 0 a 100 e <strong className="text-foreground">não</strong> é
+            probabilidade de alta nem de lucro.
           </span>
         }
       />
@@ -158,65 +188,125 @@ export function RadarPage() {
       {stocks && (
         <>
           <DisclaimerNotice text={radar.data?.assetDisclaimer ?? TOKENIZED_STOCK_DISCLAIMER} />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Negociadas na Binance desde junho de 2026, essas ações ainda têm pouco histórico: a
-            análise Day sai completa, a Swing usa menos indicadores (cobertura menor) e a Position
-            fica com dados insuficientes até acumular velas suficientes.
+          <p className="rounded-xl border border-dashed bg-card/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">Só dados brutos.</strong> Ações tokenizadas
+            representam valores mobiliários; por cautela regulatória, o CryptoRadar não publica
+            direção nem alinhamento delas, só preço, variação, cobertura e os valores de cada
+            indicador. Negociadas na Binance desde junho de 2026, ainda têm pouco histórico: a
+            estratégia Swing usa menos indicadores e a Position fica com dados insuficientes até
+            acumular velas.
           </p>
         </>
       )}
 
-      {radar.data && items.length > 0 && (
-        <MarketOverview items={items} strategy={strategy} horizon={radar.data.horizon} />
+      {directional && radar.data && items.length > 0 && (
+        <MarketOverview
+          items={items}
+          strategy={strategy}
+          horizon={radar.data.horizon}
+          breadths={StrategySchema.options.map((s, i) => ({
+            strategy: s,
+            breadth: all[i]?.data ? marketBreadth(all[i].data.items) : null,
+          }))}
+          onStrategy={(s) => update('estrategia', paramOf(STRATEGY_PARAM, s))}
+        />
       )}
 
       <section aria-labelledby="lista-ativos" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <SectionTitle id="lista-ativos">
-            Ativos{radar.data ? ` (${visible.length})` : ''}
-          </SectionTitle>
-          <div
-            role="group"
-            aria-label="Filtrar por direção"
-            className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-          >
-            <Button
-              size="sm"
-              variant="chip"
-              aria-pressed={direction === null}
-              onClick={() => update('direcao', null)}
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <SectionTitle id="lista-ativos">
+              Ativos{radar.data ? ` (${visible.length})` : ''}
+            </SectionTitle>
+            {directional && (
+              <Tabs
+                value={view}
+                onValueChange={(v) => update('visao', v === 'mapa' ? 'mapa' : null)}
+              >
+                <TabsList aria-label="Visualização" className="h-9">
+                  <TabsTrigger value="lista" className="h-7 text-xs">
+                    Lista
+                  </TabsTrigger>
+                  <TabsTrigger value="mapa" className="h-7 text-xs">
+                    Mapa das 3 estratégias
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
+          </div>
+          {view === 'lista' && (
+            <div
+              role="group"
+              aria-label="Filtros"
+              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
             >
-              Todas
-            </Button>
-            {(['BULLISH', 'BEARISH', 'NEUTRAL'] as const).map((d) => (
+              {directional && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="chip"
+                    aria-pressed={direction === null}
+                    onClick={() => update('direcao', null)}
+                  >
+                    Todas
+                  </Button>
+                  {(['BULLISH', 'BEARISH', 'NEUTRAL'] as const).map((d) => (
+                    <Button
+                      key={d}
+                      size="sm"
+                      variant="chip"
+                      aria-pressed={direction === d}
+                      onClick={() => update('direcao', paramOf(DIRECTION_PARAM, d))}
+                    >
+                      {DIRECTION_LABEL[d]}
+                    </Button>
+                  ))}
+                </>
+              )}
               <Button
-                key={d}
                 size="sm"
                 variant="chip"
-                aria-pressed={direction === d}
-                onClick={() => update('direcao', paramOf(DIRECTION_PARAM, d))}
+                aria-pressed={onlyFavorites}
+                onClick={() => update('favoritos', onlyFavorites ? null : '1')}
               >
-                {DIRECTION_LABEL[d]}
+                <Star aria-hidden className={cn('size-3.5', onlyFavorites && 'fill-current')} />
+                Favoritos
               </Button>
-            ))}
-            <Button
-              size="sm"
-              variant="chip"
-              aria-pressed={onlyFavorites}
-              onClick={() => update('favoritos', onlyFavorites ? null : '1')}
-            >
-              <Star aria-hidden className={cn('size-3.5', onlyFavorites && 'fill-current')} />
-              Favoritos
-            </Button>
-          </div>
+            </div>
+          )}
         </div>
 
-        {radar.data && (
-          <p className="text-xs text-muted-foreground">
-            {STRATEGY_LABEL[strategy]}: {HORIZON_LABEL[radar.data.horizon]} · motor v
-            {radar.data.engineVersion} · {items.length} ativos
-            {allWithoutDerivatives && ' · sem dados de derivativos (análises só com Spot)'}
-          </p>
+        {radar.data && view === 'lista' && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              {STRATEGY_LABEL[strategy]}: {HORIZON_LABEL[radar.data.horizon]} · motor v
+              {radar.data.engineVersion} · {items.length} ativos
+              {allWithoutDerivatives && (
+                <>
+                  {' · '}
+                  <Badge variant="warning">Sem derivativos: análises só com Spot</Badge>
+                </>
+              )}
+            </p>
+            {mobile && visible.length > 1 && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                Ordenar por
+                <select
+                  value={sort}
+                  onChange={(e) =>
+                    update('ordem', e.target.value === 'alinhamento' ? null : e.target.value)
+                  }
+                  className="h-8 rounded-lg border border-input bg-card px-2 text-xs text-foreground"
+                >
+                  {Object.entries(SORTS).map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
         )}
 
         {radar.isPending && <LoadingState label="Carregando radar…" rows={mobile ? 4 : 6} />}
@@ -225,7 +315,14 @@ export function RadarPage() {
             Não foi possível carregar o radar ({radar.error.message}).
           </ErrorState>
         )}
-        {radar.data && visible.length === 0 && (
+        {view === 'mapa' && radar.data && (
+          <StrategyHeatmap
+            radars={all.map((r) => r.data?.items ?? null)}
+            order={visible}
+            current={strategy}
+          />
+        )}
+        {view === 'lista' && radar.data && visible.length === 0 && (
           <EmptyState>
             {items.length === 0 && stocks
               ? 'Nenhuma ação tokenizada selecionada ainda.'
@@ -234,10 +331,10 @@ export function RadarPage() {
                 : 'Nenhum ativo com esse filtro.'}
           </EmptyState>
         )}
-        {visible.length > 0 && mobile && (
+        {view === 'lista' && visible.length > 0 && mobile && (
           <div className="flex flex-col gap-2">
             <ul aria-label="Ativos" className="flex flex-col gap-2">
-              {directional.map((item) => (
+              {withDirection.map((item) => (
                 <RadarCard key={item.symbol} item={item} {...rowProps} />
               ))}
             </ul>
@@ -253,23 +350,42 @@ export function RadarPage() {
             )}
           </div>
         )}
-        {visible.length > 0 && !mobile && (
+        {view === 'lista' && visible.length > 0 && !mobile && (
           <Card className="overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead>Ativo</TableHead>
-                  <TableHead>Direção</TableHead>
-                  <TableHead>Alinhamento</TableHead>
-                  <TableHead title="Parte do peso dos fatores que tinha dados">Cobertura</TableHead>
+                  <SortHead label="Ativo" sortKey="nome" sort={sort} onSort={update} />
+                  {directional && <TableHead>Direção</TableHead>}
+                  {directional && (
+                    <SortHead
+                      label="Alinhamento"
+                      sortKey="alinhamento"
+                      sort={sort}
+                      onSort={update}
+                    />
+                  )}
+                  <SortHead
+                    label="Cobertura"
+                    sortKey="cobertura"
+                    sort={sort}
+                    onSort={update}
+                    title="Parte do peso dos fatores que tinha dados"
+                  />
                   <TableHead className="text-right">Preço (fech. 15m)</TableHead>
-                  <TableHead className="text-right">24 h</TableHead>
+                  <SortHead
+                    label="24 h"
+                    sortKey="variacao"
+                    sort={sort}
+                    onSort={update}
+                    className="text-right"
+                  />
                   <TableHead>Análise</TableHead>
                   <TableHead>Alertas</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {directional.map((item) => (
+                {withDirection.map((item) => (
                   <RadarRow key={item.symbol} item={item} {...rowProps} />
                 ))}
                 {undirected.length > 0 && (
@@ -314,6 +430,48 @@ export function RadarPage() {
   );
 }
 
+function SortHead({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  className,
+  title,
+}: {
+  label: string;
+  sortKey: SortKey;
+  sort: SortKey;
+  onSort: (key: string, value: string | null) => void;
+  className?: string;
+  title?: string;
+}) {
+  const active = sort === sortKey;
+  return (
+    <TableHead
+      className={className}
+      title={title}
+      aria-sort={active ? (sortKey === 'nome' ? 'ascending' : 'descending') : 'none'}
+    >
+      <button
+        type="button"
+        onClick={() => onSort('ordem', sortKey === 'alinhamento' ? null : sortKey)}
+        className={cn(
+          'inline-flex items-center gap-1 rounded uppercase hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          active && 'text-foreground',
+        )}
+      >
+        {label}
+        {active &&
+          (sortKey === 'nome' ? (
+            <ArrowUp aria-hidden className="size-3" />
+          ) : (
+            <ArrowDown aria-hidden className="size-3" />
+          ))}
+      </button>
+    </TableHead>
+  );
+}
+
 const DIRECTION_ORDER = ['BULLISH', 'NEUTRAL', 'BEARISH'] as const;
 const FILL: Record<(typeof DIRECTION_ORDER)[number] | 'NONE', string> = {
   BULLISH: 'bg-bullish-fill',
@@ -323,36 +481,67 @@ const FILL: Record<(typeof DIRECTION_ORDER)[number] | 'NONE', string> = {
 };
 
 /**
- * Panorama da estratégia: só contagens e ordenações dos dados já publicados
- * (nada é recalculado). Os destaques são os maiores alinhamentos, não recomendações.
+ * Panorama: regime de mercado (amplitude nas três estratégias), contagem da
+ * estratégia aberta e os maiores alinhamentos. Só contagens e ordenações dos
+ * dados já publicados (nada é recalculado); destaques não são recomendações.
  */
 function MarketOverview({
   items,
   strategy,
   horizon,
+  breadths,
+  onStrategy,
 }: {
   items: readonly RadarItem[];
   strategy: Strategy;
   horizon: keyof typeof HORIZON_LABEL;
+  breadths: readonly { strategy: Strategy; breadth: Breadth | null }[];
+  onStrategy: (s: Strategy) => void;
 }) {
-  const counts = {
-    BULLISH: items.filter((i) => i.direction === 'BULLISH').length,
-    NEUTRAL: items.filter((i) => i.direction === 'NEUTRAL').length,
-    BEARISH: items.filter((i) => i.direction === 'BEARISH').length,
-    NONE: items.filter((i) => i.direction === null).length,
-  };
-  const withChange = items.filter((i) => i.price?.change24hPercent != null);
-  const up = withChange.filter((i) => Number(i.price!.change24hPercent) > 0).length;
-  const down = withChange.filter((i) => Number(i.price!.change24hPercent) < 0).length;
+  const current = marketBreadth(items);
   const top = (d: Direction) =>
     items
       .filter((i) => i.direction === d && i.strength !== null)
       .sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0))
       .slice(0, 3);
-  const segments = [...DIRECTION_ORDER, 'NONE' as const].filter((k) => counts[k] > 0);
 
   return (
     <section aria-label="Panorama" className="grid gap-3 lg:grid-cols-5">
+      <Card className="lg:col-span-5">
+        <CardHeader className="pb-1 sm:pb-2">
+          <CardTitle>Regime de mercado</CardTitle>
+          <CardDescription>
+            Amplitude técnica do universo acompanhado: quantos ativos estão com evidências alinhadas
+            para cada lado. Regime = 60% ou mais dos ativos com direção numa mesma leitura.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="grid gap-2 sm:grid-cols-3">
+            {breadths.map(({ strategy: s, breadth }) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  aria-pressed={s === strategy}
+                  onClick={() => onStrategy(s)}
+                  className={cn(
+                    'flex w-full flex-col gap-2 rounded-lg border p-3 text-left transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    s === strategy && 'border-primary bg-accent/40',
+                  )}
+                >
+                  <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">{STRATEGY_LABEL[s]}</span>
+                    {breadth ? `${breadth.total} ativos` : 'carregando…'}
+                  </span>
+                  <span className={cn('text-sm font-semibold', breadthColor(breadth))}>
+                    {breadth?.label ?? '—'}
+                  </span>
+                  <BreadthBar breadth={breadth} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Panorama · {STRATEGY_LABEL[strategy]}</CardTitle>
@@ -361,15 +550,6 @@ function MarketOverview({
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <div aria-hidden className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
-            {segments.map((k) => (
-              <div
-                key={k}
-                className={FILL[k]}
-                style={{ width: `${(counts[k] / items.length) * 100}%` }}
-              />
-            ))}
-          </div>
           <dl className="grid grid-cols-4 gap-2 text-center sm:text-left">
             {(
               [
@@ -385,23 +565,41 @@ function MarketOverview({
                   {label}
                 </dt>
                 <dd className={cn('text-lg font-semibold tabular-nums sm:text-xl', color)}>
-                  {counts[k]}
+                  {current.counts[k]}
                 </dd>
               </div>
             ))}
           </dl>
-          {withChange.length > 0 && (
-            <p className="border-t pt-3 text-xs text-muted-foreground">
-              Preço nas últimas 24 h: <span className="font-medium text-bullish">{up} subiram</span>{' '}
-              · <span className="font-medium text-bearish">{down} caíram</span> · de{' '}
-              {withChange.length} com cotação.
-            </p>
-          )}
+          <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-xs">
+            <div>
+              <dt className="text-muted-foreground">Variação mediana em 24 h</dt>
+              <dd
+                className={cn(
+                  'text-sm font-semibold tabular-nums',
+                  changeClass(
+                    current.medianChange24h === null ? null : String(current.medianChange24h),
+                  ),
+                )}
+              >
+                {current.medianChange24h === null
+                  ? '—'
+                  : formatChange(current.medianChange24h.toFixed(2))}
+              </dd>
+            </div>
+            <div title="Desvio-padrão dos scores publicados: quanto maior, mais os ativos contam histórias diferentes.">
+              <dt className="text-muted-foreground">Dispersão dos scores</dt>
+              <dd className="text-sm font-semibold tabular-nums">
+                {current.scoreDispersion === null
+                  ? '—'
+                  : current.scoreDispersion.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+              </dd>
+            </div>
+          </dl>
         </CardContent>
       </Card>
       <Card className="lg:col-span-3">
         <CardHeader>
-          <CardTitle>Alinhamento mais forte</CardTitle>
+          <CardTitle>Maior alinhamento agora</CardTitle>
           <CardDescription>
             Os ativos cujas evidências mais concordam entre si em cada direção. Não é recomendação.
           </CardDescription>
@@ -413,6 +611,35 @@ function MarketOverview({
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+function breadthColor(b: Breadth | null) {
+  if (!b) return 'text-muted-foreground';
+  if (b.label === 'Amplitude de alta') return 'text-bullish';
+  if (b.label === 'Amplitude de baixa') return 'text-bearish';
+  return 'text-foreground';
+}
+
+function BreadthBar({ breadth }: { breadth: Breadth | null }) {
+  if (!breadth || breadth.total === 0) return <span className="h-2 rounded-full bg-secondary" />;
+  const segments = [...DIRECTION_ORDER, 'NONE' as const].filter((k) => breadth.counts[k] > 0);
+  return (
+    <span className="flex flex-col gap-1">
+      <span aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+        {segments.map((k) => (
+          <span
+            key={k}
+            className={FILL[k]}
+            style={{ width: `${(breadth.counts[k] / breadth.total) * 100}%` }}
+          />
+        ))}
+      </span>
+      <span className="text-[11px] text-muted-foreground tabular-nums">
+        {breadth.counts.BULLISH} alta · {breadth.counts.NEUTRAL} neutros · {breadth.counts.BEARISH}{' '}
+        baixa{breadth.counts.NONE > 0 ? ` · ${breadth.counts.NONE} sem direção` : ''}
+      </span>
+    </span>
   );
 }
 
@@ -438,7 +665,7 @@ function Highlights({
           {items.map((i) => (
             <li key={i.symbol}>
               <Link
-                to={`/ativo/${i.symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`}
+                to={assetHref(i.symbol, strategy)}
                 className="flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors hover:bg-secondary/50"
               >
                 <span className="font-medium">{i.baseAsset}</span>
@@ -457,6 +684,130 @@ function Highlights({
   );
 }
 
+/** Intensidade da célula do mapa pela força do alinhamento (cor + número + seta). */
+function cellClass(item: RadarItem | undefined) {
+  if (!item || item.direction === null || item.strength === null) return 'text-muted-foreground';
+  if (item.direction === 'NEUTRAL') return 'bg-secondary text-foreground';
+  const s = item.strength;
+  const step = s >= 75 ? 4 : s >= 60 ? 3 : s >= 45 ? 2 : 1;
+  const bull = [
+    '',
+    'bg-bullish-fill/15',
+    'bg-bullish-fill/30',
+    'bg-bullish-fill/45',
+    'bg-bullish-fill/60',
+  ];
+  const bear = [
+    '',
+    'bg-bearish-fill/15',
+    'bg-bearish-fill/30',
+    'bg-bearish-fill/45',
+    'bg-bearish-fill/60',
+  ];
+  return cn('text-foreground', item.direction === 'BULLISH' ? bull[step] : bear[step]);
+}
+
+const ARROW = { BULLISH: ArrowUpRight, BEARISH: ArrowDownRight, NEUTRAL: ArrowRight } as const;
+
+/** Mapa ativo × estratégia: as três leituras lado a lado, sem 150 cliques. */
+function StrategyHeatmap({
+  radars,
+  order,
+  current,
+}: {
+  radars: readonly (readonly RadarItem[] | null)[];
+  order: readonly RadarItem[];
+  current: Strategy;
+}) {
+  const bySymbol = radars.map((items) => new Map((items ?? []).map((i) => [i.symbol, i])));
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs text-muted-foreground">
+        <span>Score com sinal (−100 a +100). Mais forte = cor mais intensa. Toque para abrir.</span>
+        <span className="flex items-center gap-3">
+          <Legend className="bg-bullish-fill/45">Alta</Legend>
+          <Legend className="bg-secondary">Neutro</Legend>
+          <Legend className="bg-bearish-fill/45">Baixa</Legend>
+        </span>
+      </div>
+      <div className="relative w-full overflow-x-auto">
+        <table aria-label="Mapa ativo × estratégia" className="w-full text-sm">
+          <thead className="bg-secondary/50 text-[11px] tracking-wide text-muted-foreground uppercase">
+            <tr className="border-b">
+              <th className="sticky left-0 z-10 bg-secondary px-4 py-2.5 text-left font-medium">
+                Ativo
+              </th>
+              {StrategySchema.options.map((s) => (
+                <th
+                  key={s}
+                  className={cn(
+                    'min-w-24 px-2 py-2.5 text-center font-medium',
+                    s === current && 'text-foreground',
+                  )}
+                >
+                  {STRATEGY_LABEL[s]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {order.map((row) => (
+              <tr key={row.symbol} className="border-b last:border-0">
+                <th
+                  scope="row"
+                  className="sticky left-0 z-10 bg-card px-4 py-1.5 text-left font-medium"
+                >
+                  {row.baseAsset}
+                </th>
+                {StrategySchema.options.map((s, i) => {
+                  const item = bySymbol[i]?.get(row.symbol);
+                  const Icon = item?.direction ? ARROW[item.direction] : null;
+                  return (
+                    <td key={s} className="p-1">
+                      {radars[i] === null ? (
+                        <span className="block h-9 animate-pulse rounded-md bg-secondary" />
+                      ) : (
+                        <Link
+                          to={assetHref(row.symbol, s)}
+                          aria-label={`${row.baseAsset} ${STRATEGY_LABEL[s]}: ${
+                            item?.direction
+                              ? `${DIRECTION_LABEL[item.direction]}, alinhamento ${item.strength}/100`
+                              : item
+                                ? `sem direção (${STATUS_LABEL[item.status]})`
+                                : 'sem análise'
+                          }`}
+                          className={cn(
+                            'flex h-9 items-center justify-center gap-1 rounded-md text-xs font-medium tabular-nums transition-shadow hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            cellClass(item),
+                          )}
+                        >
+                          {Icon && <Icon aria-hidden className="size-3.5" />}
+                          {item?.direction && item.score !== null
+                            ? `${item.score > 0 ? '+' : ''}${item.score}`
+                            : '—'}
+                        </Link>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+function Legend({ className, children }: { className: string; children: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden className={cn('size-3 rounded-sm border', className)} />
+      {children}
+    </span>
+  );
+}
+
 const UNDIRECTED_NOTE =
   'Sem direção publicada: os dados estão desatualizados ou as evidências não cobrem o mínimo de 60%.';
 
@@ -464,6 +815,8 @@ interface RowProps {
   item: RadarItem;
   strategy: Strategy;
   assetClass: AssetClass;
+  /** false para ações tokenizadas: só dados brutos, sem direção nem alinhamento. */
+  directional: boolean;
   /** Alertas mostrados uma vez no topo em vez de em cada linha. */
   hiddenFlags: readonly string[];
 }
@@ -491,23 +844,20 @@ function changeClass(change: string | null) {
 }
 
 /** Celular: um cartão por ativo, com o essencial em cima e os detalhes embaixo. */
-function RadarCard({ item, strategy, assetClass, hiddenFlags }: RowProps) {
+function RadarCard({ item, strategy, assetClass, directional, hiddenFlags }: RowProps) {
   const change = item.price?.change24hPercent ?? null;
   return (
     <li
       className={cn(
         'rounded-xl border bg-card p-3.5 shadow-xs',
-        item.direction === null && 'opacity-75',
+        directional && item.direction === null && 'opacity-75',
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-1">
           <FavoriteButton symbol={item.symbol} label={item.baseAsset} assetClass={assetClass} />
           <div>
-            <Link
-              to={`/ativo/${item.symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`}
-              className="font-medium hover:underline"
-            >
+            <Link to={assetHref(item.symbol, strategy)} className="font-medium hover:underline">
               {item.baseAsset}
             </Link>
             <div className="text-xs text-muted-foreground">{item.symbol}</div>
@@ -520,13 +870,18 @@ function RadarCard({ item, strategy, assetClass, hiddenFlags }: RowProps) {
           <div className={cn('text-xs', changeClass(change))}>{formatChange(change)}</div>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-        <DirectionLabel direction={item.direction} status={item.status} />
-        <StrengthBar strength={item.strength} direction={item.direction} />
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Cobertura {item.coverage === null ? '—' : `${item.coverage}%`} · análise{' '}
-        {formatUtc(item.asOf)} · {formatLocal(item.asOf)}
+      {directional && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+          <DirectionLabel direction={item.direction} status={item.status} />
+          <StrengthBar strength={item.strength} direction={item.direction} score={item.score} />
+        </div>
+      )}
+      <p
+        className={cn('text-xs text-muted-foreground', directional ? 'mt-2' : 'mt-3 border-t pt-3')}
+      >
+        Cobertura {item.coverage === null ? '—' : `${item.coverage}%`}
+        {!directional && ` · ${STATUS_LABEL[item.status]}`} · análise {formatUtc(item.asOf)} ·{' '}
+        {formatLocal(item.asOf)}
       </p>
       <div className="mt-2 empty:hidden">
         <Flags flags={item.flags} hidden={hiddenFlags} />
@@ -535,32 +890,36 @@ function RadarCard({ item, strategy, assetClass, hiddenFlags }: RowProps) {
   );
 }
 
-function RadarRow({ item, strategy, assetClass, hiddenFlags }: RowProps) {
+function RadarRow({ item, strategy, assetClass, directional, hiddenFlags }: RowProps) {
   const change = item.price?.change24hPercent ?? null;
   return (
-    <TableRow className={cn(item.direction === null && 'opacity-70')}>
+    <TableRow className={cn(directional && item.direction === null && 'opacity-70')}>
       <TableCell>
         <div className="flex items-center gap-1">
           <FavoriteButton symbol={item.symbol} label={item.baseAsset} assetClass={assetClass} />
           <div>
-            <Link
-              to={`/ativo/${item.symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`}
-              className="font-medium hover:underline"
-            >
+            <Link to={assetHref(item.symbol, strategy)} className="font-medium hover:underline">
               {item.baseAsset}
             </Link>
             <div className="text-xs text-muted-foreground">{item.symbol}</div>
           </div>
         </div>
       </TableCell>
-      <TableCell>
-        <DirectionLabel direction={item.direction} status={item.status} />
-      </TableCell>
-      <TableCell>
-        <StrengthBar strength={item.strength} direction={item.direction} />
-      </TableCell>
+      {directional && (
+        <TableCell>
+          <DirectionLabel direction={item.direction} status={item.status} />
+        </TableCell>
+      )}
+      {directional && (
+        <TableCell>
+          <StrengthBar strength={item.strength} direction={item.direction} score={item.score} />
+        </TableCell>
+      )}
       <TableCell className="whitespace-nowrap tabular-nums">
         {item.coverage === null ? '—' : `${item.coverage}%`}
+        {!directional && (
+          <div className="text-xs text-muted-foreground">{STATUS_LABEL[item.status]}</div>
+        )}
       </TableCell>
       <TableCell className="text-right tabular-nums">
         {item.price ? (
