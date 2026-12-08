@@ -6,11 +6,12 @@ SPA estática em React 19 + Vite 8 + Tailwind 4, tema escuro, em PT-BR. Implemen
 
 ## Páginas
 
-| Rota             | Conteúdo                                                                                                                                                                                                                                                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo. Seções Criptomoedas e Ações tokenizadas (`?secao=acoes`), separadas, com o aviso próprio das ações. |
-| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria, histórico do score e o cartão "Resumo em linguagem simples" (regras fixas, sem IA).                                                                                    |
-| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`.                                                                                                                                                                                                                                       |
+| Rota             | Conteúdo                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo. Seções Criptomoedas e Ações tokenizadas (`?secao=acoes`), separadas, com o aviso próprio das ações. Estrela de favorito em cada linha, filtro "Favoritos" (`?favoritos=1`) e bloco "Fora da seleção atual". |
+| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria, histórico do score e o cartão "Resumo em linguagem simples" (regras fixas, sem IA).                                                                                                                                                                                            |
+| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`.                                                                                                                                                                                                                                                                                                                                               |
+| `/preferencias`  | Estratégia e seção com que o radar abre, lista de favoritos, exportar/importar em arquivo e "apagar tudo deste navegador".                                                                                                                                                                                                                                                                                                      |
 
 ## Regras de apresentação (F4)
 
@@ -85,3 +86,20 @@ pnpm --filter @cryptoradar/web exec tsx scripts/snapshot.ts http://localhost:399
 - Uma faixa no topo informa que é uma foto, o horário em que foi tirada e que não
   se atualiza. A navegação fica em memória (sem URLs próprias).
 - Os dados vêm do banco local (só Spot neste ambiente, sem derivativos).
+
+## Favoritos e preferências (proposta 0010, etapa 5A)
+
+- Guardados **só no navegador** (`localStorage`, chave `cryptoradar:prefs:v1`),
+  em `src/lib/preferences.ts`. Sem conta, sem cookie, sem chamada à API: nada
+  sai do aparelho.
+- Formato validado com Zod ao ler; dado corrompido ou desconhecido é ignorado
+  e o site volta ao padrão. Favoritos repetidos são removidos; limite de 200.
+- Cada favorito guarda o símbolo e a seção (`CRYPTO` ou `TOKENIZED_STOCK`), para
+  o bloco "Fora da seleção atual" mostrar só os da aba aberta.
+- O endereço manda: `?estrategia=` e `?secao=` valem mais que a preferência.
+- Navegador que não deixa guardar (navegação restrita, cota cheia): tudo
+  funciona só na memória da aba, e a página de preferências avisa.
+- Exportação em JSON (`app: "CryptoRadar"`, `kind: "favoritos"`, `version: 1`);
+  a importação junta aos atuais sem repetir e recusa arquivo de outro formato
+  ou com mais de 100 KB.
+- Sem alertas nem notificações (fora do escopo de propósito).

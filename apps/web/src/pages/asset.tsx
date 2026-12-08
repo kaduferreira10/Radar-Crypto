@@ -5,6 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { CandleChart, ScoreHistoryChart } from '../components/charts.tsx';
 import { DirectionLabel, StrengthBar } from '../components/direction.tsx';
 import { DisclaimerNotice, useMeta } from '../components/notices.tsx';
+import { FavoriteButton } from '../components/favorite.tsx';
 import { SummaryCard } from '../components/summary.tsx';
 import { DualTime } from '../components/time.tsx';
 import { Badge } from '../components/ui/badge.tsx';
@@ -193,10 +194,17 @@ function AssetHeader({ asset }: { asset: Asset }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold">
-          {asset.baseAsset}
-          <span className="text-muted-foreground">/{asset.quoteAsset}</span>
-        </h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-2xl font-semibold">
+            {asset.baseAsset}
+            <span className="text-muted-foreground">/{asset.quoteAsset}</span>
+          </h1>
+          <FavoriteButton
+            symbol={asset.symbol}
+            label={asset.baseAsset}
+            assetClass={asset.assetClass}
+          />
+        </div>
         <p className="text-xs text-muted-foreground">Binance Spot · motor v{asset.engineVersion}</p>
       </div>
       {asset.price && (

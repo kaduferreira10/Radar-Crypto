@@ -1,5 +1,6 @@
 import { TOKENIZED_STOCK_DISCLAIMER } from '@cryptoradar/core';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { PREFERENCES_KEY } from '../lib/preferences.ts';
 import { describe, expect, it, vi } from 'vitest';
 import {
   stubApi,
@@ -74,5 +75,10 @@ describe('Ativo', () => {
     renderAt('/ativo/AAAUSDT?estrategia=day');
     expect(await screen.findByText(TOKENIZED_STOCK_DISCLAIMER)).toBeTruthy();
     expect(screen.getAllByLabelText('Aviso informativo')).toHaveLength(2);
+    // Favorito guardado com a seção da ação (proposta 0010).
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar AAA como favorito' }));
+    expect(JSON.parse(window.localStorage.getItem(PREFERENCES_KEY)!)).toMatchObject({
+      favorites: [{ symbol: 'AAAUSDT', assetClass: 'TOKENIZED_STOCK' }],
+    });
   });
 });

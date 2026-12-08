@@ -42,12 +42,21 @@ import {
   strategyFromParam,
 } from '../lib/params.ts';
 import { cn } from '../lib/utils.ts';
+import { FavoriteButton } from '../components/favorite.tsx';
+import { isFavorite, usePreferences } from '../lib/preferences.ts';
+import { Star } from 'lucide-react';
 
 export function RadarPage() {
   const [params, setParams] = useSearchParams();
-  const strategy = strategyFromParam(params.get('estrategia'));
+  const prefs = usePreferences();
+  // O endereço manda; sem parâmetro, vale a preferência guardada no navegador.
+  const strategy = strategyFromParam(
+    params.get('estrategia'),
+    prefs.defaultStrategy ?? 'SWING_TRADE',
+  );
   const direction = directionFromParam(params.get('direcao'));
-  const assetClass = assetClassFromParam(params.get('secao'));
+  const assetClass = assetClassFromParam(params.get('secao'), prefs.defaultAssetClass ?? 'CRYPTO');
+  const onlyFavorites = params.get('favoritos') === '1';
   const stocks = assetClass === 'TOKENIZED_STOCK';
 
   const radar = useQuery({
@@ -65,7 +74,16 @@ export function RadarPage() {
   };
 
   const items = radar.data?.items ?? [];
-  const visible = direction ? items.filter((i) => i.direction === direction) : items;
+  const visible = items.filter(
+    (i) =>
+      (!direction || i.direction === direction) && (!onlyFavorites || isFavorite(prefs, i.symbol)),
+  );
+  // Favoritos desta seção que não estão na seleção vigente (saíram da lista).
+  const outside = onlyFavorites
+    ? prefs.favorites.filter(
+        (f) => f.assetClass === assetClass && !items.some((i) => i.symbol === f.symbol),
+      )
+    : [];
   const directional = visible.filter((i) => i.direction !== null);
   const undirected = direction ? [] : visible.filter((i) => i.direction === null);
 
@@ -83,9 +101,7 @@ export function RadarPage() {
       {/* Seções separadas: ações tokenizadas nunca entram no ranking de cripto. */}
       <Tabs
         value={assetClass}
-        onValueChange={(v) =>
-          update('secao', v === 'CRYPTO' ? null : paramOf(ASSET_CLASS_PARAM, v as AssetClass))
-        }
+        onValueChange={(v) => update('secao', paramOf(ASSET_CLASS_PARAM, v as AssetClass))}
       >
         <TabsList aria-label="Seção">
           <TabsTrigger value="CRYPTO">Criptomoedas</TabsTrigger>
@@ -136,6 +152,15 @@ export function RadarPage() {
               {DIRECTION_LABEL[d]}
             </Button>
           ))}
+          <Button
+            size="sm"
+            variant={onlyFavorites ? 'default' : 'outline'}
+            aria-pressed={onlyFavorites}
+            onClick={() => update('favoritos', onlyFavorites ? null : '1')}
+          >
+            <Star aria-hidden className={cn('size-3.5', onlyFavorites && 'fill-current')} />
+            Favoritos
+          </Button>
         </div>
       </div>
 
@@ -156,7 +181,9 @@ export function RadarPage() {
         <p className="text-muted-foreground">
           {items.length === 0 && stocks
             ? 'Nenhuma ação tokenizada selecionada ainda.'
-            : 'Nenhum ativo com esse filtro.'}
+            : onlyFavorites && !prefs.favorites.some((f) => f.assetClass === assetClass)
+              ? 'Nenhum favorito nesta seção. Toque na estrela ao lado de um ativo para marcar.'
+              : 'Nenhum ativo com esse filtro.'}
         </p>
       )}
       {visible.length > 0 && (
@@ -175,7 +202,7 @@ export function RadarPage() {
           </TableHeader>
           <TableBody>
             {directional.map((item) => (
-              <RadarRow key={item.symbol} item={item} strategy={strategy} />
+              <RadarRow key={item.symbol} item={item} strategy={strategy} assetClass={assetClass} />
             ))}
             {undirected.length > 0 && (
               <TableRow className="hover:bg-transparent">
@@ -186,27 +213,60 @@ export function RadarPage() {
               </TableRow>
             )}
             {undirected.map((item) => (
-              <RadarRow key={item.symbol} item={item} strategy={strategy} />
+              <RadarRow key={item.symbol} item={item} strategy={strategy} assetClass={assetClass} />
             ))}
           </TableBody>
         </Table>
+      )}
+
+      {radar.data && outside.length > 0 && (
+        <section aria-label="Favoritos fora da seleção atual" className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium">Fora da seleção atual</h2>
+          <p className="text-xs text-muted-foreground">
+            Favoritos que saíram da lista acompanhada. Não recebem análises novas, mas a página e o
+            histórico continuam disponíveis.
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {outside.map((f) => (
+              <li key={f.symbol} className="flex items-center gap-1 rounded-md border px-2 py-1">
+                <FavoriteButton symbol={f.symbol} label={f.symbol} assetClass={f.assetClass} />
+                <Link to={`/ativo/${f.symbol}`} className="text-sm hover:underline">
+                  {f.symbol}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );
 }
 
-function RadarRow({ item, strategy }: { item: RadarItem; strategy: Strategy }) {
+function RadarRow({
+  item,
+  strategy,
+  assetClass,
+}: {
+  item: RadarItem;
+  strategy: Strategy;
+  assetClass: AssetClass;
+}) {
   const change = item.price?.change24hPercent ?? null;
   return (
     <TableRow className={cn(item.direction === null && 'opacity-70')}>
       <TableCell>
-        <Link
-          to={`/ativo/${item.symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`}
-          className="font-medium hover:underline"
-        >
-          {item.baseAsset}
-        </Link>
-        <div className="text-xs text-muted-foreground">{item.symbol}</div>
+        <div className="flex items-center gap-1">
+          <FavoriteButton symbol={item.symbol} label={item.baseAsset} assetClass={assetClass} />
+          <div>
+            <Link
+              to={`/ativo/${item.symbol}?estrategia=${paramOf(STRATEGY_PARAM, strategy)}`}
+              className="font-medium hover:underline"
+            >
+              {item.baseAsset}
+            </Link>
+            <div className="text-xs text-muted-foreground">{item.symbol}</div>
+          </div>
+        </div>
       </TableCell>
       <TableCell>
         <DirectionLabel direction={item.direction} status={item.status} />

@@ -16,9 +16,12 @@ export function paramOf<T extends string>(map: Record<string, T>, value: T): str
   return Object.entries(map).find(([, v]) => v === value)?.[0] ?? '';
 }
 
-/** Estratégia padrão: Swing (horizonte semanal). */
-export function strategyFromParam(value: string | null): Strategy {
-  return (value && STRATEGY_PARAM[value]) || 'SWING_TRADE';
+/** Sem parâmetro: a preferência do visitante ou, sem ela, Swing (horizonte semanal). */
+export function strategyFromParam(
+  value: string | null,
+  fallback: Strategy = 'SWING_TRADE',
+): Strategy {
+  return (value && STRATEGY_PARAM[value]) || fallback;
 }
 
 export function directionFromParam(value: string | null): Direction | null {
@@ -31,6 +34,9 @@ export const ASSET_CLASS_PARAM: Record<string, AssetClass> = {
   acoes: 'TOKENIZED_STOCK',
 };
 
-export function assetClassFromParam(value: string | null): AssetClass {
-  return (value && ASSET_CLASS_PARAM[value]) || 'CRYPTO';
+export function assetClassFromParam(
+  value: string | null,
+  fallback: AssetClass = 'CRYPTO',
+): AssetClass {
+  return (value && ASSET_CLASS_PARAM[value]) || fallback;
 }

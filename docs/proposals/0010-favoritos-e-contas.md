@@ -1,6 +1,8 @@
 # Proposta 0010 — Favoritos, preferências e contas de usuário (Fase 5)
 
-- Status: **aguardando aprovação**
+- Status: **aprovada (F1 a F5) em 2026-12-08; etapa 5A implementada**
+  ([docs/web.md](../web.md#favoritos-e-preferências-proposta-0010-etapa-5a)).
+  Etapa 5B adiada até a decisão de hospedagem.
 - Data: 2026-12-08
 - Nada foi implementado. A etapa recomendada agora (5A) **não muda o banco**,
   não instala nada e não tem custo.

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { TOKENIZED_STOCK_DISCLAIMER } from '@cryptoradar/core';
+import { PREFERENCES_KEY } from '../lib/preferences.ts';
 import { stubApi, syntheticMeta, syntheticRadar } from '../testing/fixtures.ts';
 import { renderAt } from '../testing/render.tsx';
 
@@ -88,6 +89,67 @@ describe('Radar', () => {
     fireEvent.mouseDown(screen.getByRole('tab', { name: 'Criptomoedas' }), { button: 0 });
     await waitFor(() => expect(calls).toContain('/v1/radar?strategy=SWING_TRADE'));
     expect(screen.queryByText(TOKENIZED_STOCK_DISCLAIMER)).toBeNull();
+  });
+
+  it('favoritos: estrela, filtro e favoritos que saíram da seleção (proposta 0010)', async () => {
+    // Favorito antigo SINTÉTICO que não está mais no radar.
+    window.localStorage.setItem(
+      PREFERENCES_KEY,
+      JSON.stringify({
+        version: 1,
+        favorites: [{ symbol: 'ZZZUSDT', assetClass: 'CRYPTO' }],
+        defaultStrategy: null,
+        defaultAssetClass: null,
+      }),
+    );
+    stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    await screen.findByText('AAAUSDT');
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar AAA como favorito' }));
+    expect(
+      screen.getByRole('button', { name: 'Tirar AAA dos favoritos' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favoritos' }));
+    await waitFor(() => expect(screen.queryByText('BBBUSDT')).toBeNull());
+    expect(screen.getByText('AAAUSDT')).toBeTruthy();
+    const outside = screen.getByRole('region', { name: 'Favoritos fora da seleção atual' });
+    expect(within(outside).getByRole('link', { name: 'ZZZUSDT' }).getAttribute('href')).toBe(
+      '/ativo/ZZZUSDT',
+    );
+    expect(JSON.parse(window.localStorage.getItem(PREFERENCES_KEY)!)).toMatchObject({
+      favorites: [
+        { symbol: 'ZZZUSDT', assetClass: 'CRYPTO' },
+        { symbol: 'AAAUSDT', assetClass: 'CRYPTO' },
+      ],
+    });
+  });
+
+  it('abre na estratégia e na seção preferidas, mas o endereço manda', async () => {
+    window.localStorage.setItem(
+      PREFERENCES_KEY,
+      JSON.stringify({
+        version: 1,
+        favorites: [],
+        defaultStrategy: 'DAY_TRADE',
+        defaultAssetClass: 'TOKENIZED_STOCK',
+      }),
+    );
+    const calls = stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    await waitFor(() =>
+      expect(calls).toContain('/v1/radar?strategy=DAY_TRADE&assetClass=TOKENIZED_STOCK'),
+    );
+    // Trocar para Criptomoedas funciona mesmo com a preferência em ações.
+    await screen.findByText('AAAUSDT');
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Criptomoedas' }), { button: 0 });
+    await waitFor(() => expect(calls).toContain('/v1/radar?strategy=DAY_TRADE'));
   });
 
   it('mostra a faixa de dados desatualizados quando o worker parou', async () => {
