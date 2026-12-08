@@ -14,6 +14,19 @@ const MethodologyPage = lazy(() =>
 const PreferencesPage = lazy(() =>
   import('./pages/preferences.tsx').then((m) => ({ default: m.PreferencesPage })),
 );
+const ChangesPage = lazy(() =>
+  import('./pages/changes.tsx').then((m) => ({ default: m.ChangesPage })),
+);
+const ComparePage = lazy(() =>
+  import('./pages/compare.tsx').then((m) => ({ default: m.ComparePage })),
+);
+const CalibrationPage = lazy(() =>
+  import('./pages/calibration.tsx').then((m) => ({ default: m.CalibrationPage })),
+);
+const OpenDataPage = lazy(() =>
+  import('./pages/open-data.tsx').then((m) => ({ default: m.OpenDataPage })),
+);
+const MorePage = lazy(() => import('./pages/more.tsx').then((m) => ({ default: m.MorePage })));
 const AdminPage = lazy(() => import('./pages/admin.tsx').then((m) => ({ default: m.AdminPage })));
 const loading = (
   <p role="status" className="text-sm text-muted-foreground">
@@ -43,6 +56,46 @@ export function AppRoutes() {
           element={
             <Suspense fallback={loading}>
               <AssetPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="mudancas"
+          element={
+            <Suspense fallback={loading}>
+              <ChangesPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="comparar"
+          element={
+            <Suspense fallback={loading}>
+              <ComparePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="calibracao"
+          element={
+            <Suspense fallback={loading}>
+              <CalibrationPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="dados"
+          element={
+            <Suspense fallback={loading}>
+              <OpenDataPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="mais"
+          element={
+            <Suspense fallback={loading}>
+              <MorePage />
             </Suspense>
           }
         />
