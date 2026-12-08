@@ -1,13 +1,15 @@
 # Brazilian regulatory constraints for a free automated technical-analysis website (crypto + tokenized stocks), as of 2026-12-08
 
-> **Method note (read first):** In this session, page fetching was blocked by the network sandbox for every host tried (conteudo.cvm.gov.br, gov.br, planalto.gov.br, anbima.com.br, capitalaberto.com.br, chambers.com, seudinheiro.com). All findings below come from **search-engine result snippets/summaries**, not from reading the full primary texts. Article numbers and quotations should be checked against the primary PDFs linked before relying on them. Items marked **[background]** are from the researcher's prior knowledge of the texts and were *not* re-verified in this session. This is **not legal advice**; "Text" = what a rule/official document says; "Interpretation" = law-firm, self-regulator, or researcher reading.
+> **Method note (read first):** In this session, page fetching was blocked by the network sandbox for every host tried (conteudo.cvm.gov.br, gov.br, planalto.gov.br, anbima.com.br, capitalaberto.com.br, chambers.com, seudinheiro.com). All findings below come from **search-engine result snippets/summaries**, not from reading the full primary texts. Article numbers and quotations should be checked against the primary PDFs linked before relying on them. Items marked **[background]** are from the researcher's prior knowledge of the texts and were _not_ re-verified in this session. This is **not legal advice**; "Text" = what a rule/official document says; "Interpretation" = law-firm, self-regulator, or researcher reading.
 
 ## 1. CVM Resolução 20/2021 (securities analyst): do automated ratings/signals require a credentialed analyst, and does it reach crypto?
 
 ### Takeaway
-Resolução CVM 20 regulates anyone who, **in a professional capacity**, publishes "relatórios de análise" (any text, study or analysis about **specific securities/issuers** that can influence investment decisions); credentialing is via APIMEC (CNPI). It applies only to **valores mobiliários**: plain cryptocurrencies like BTC are generally *not* securities (per CVM Parecer 40), so crypto-only technical analysis is largely outside Res. 20, but **tokenized stocks are very likely securities**, so analysis/signals on them is squarely in scope if done "professionally".
+
+Resolução CVM 20 regulates anyone who, **in a professional capacity**, publishes "relatórios de análise" (any text, study or analysis about **specific securities/issuers** that can influence investment decisions); credentialing is via APIMEC (CNPI). It applies only to **valores mobiliários**: plain cryptocurrencies like BTC are generally _not_ securities (per CVM Parecer 40), so crypto-only technical analysis is largely outside Res. 20, but **tokenized stocks are very likely securities**, so analysis/signals on them is squarely in scope if done "professionally".
 
 ### Cited Findings
+
 - **Text:** "relatório de análise" means "quaisquer textos, relatórios de acompanhamento, estudos ou análises sobre valores mobiliários específicos ou sobre emissores de valores mobiliários determinados que possam auxiliar ou influenciar investidores no processo de tomada de decisão de investimento" (art. 1, §1). — [Resolução CVM 20 consolidada (CVM PDF)](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/001/resol020consolid.pdf); [LegisWeb copy](https://www.legisweb.com.br/legislacao/?id=410017)
 - **Text (as summarized):** an analyst is the natural or legal person who, "em caráter profissional, elabora relatórios de análise destinados à publicação, divulgação ou distribuição a terceiros, ainda que restrita a clientes." — [APIMEC – Resolução CVM 20](https://www.apimecbrasil.com.br/resolucao-cvm-no-20-de-25-de-fevereiro-de-2021/); [okai.com.br summary](https://okai.com.br/cvm/documentos/2021-02-25/resolucao-cvm-20)
 - The consolidated version was amended by Resoluções CVM 179/23 and 216/24; Res. 20 revoked Instrução CVM 598 and Deliberação 633; credit-rating agencies are excluded; arts. 28–31 require conflict-of-interest disclosures in reports. — [Res. 20 consolidated PDF](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/001/resol020consolid.pdf); [English translation (CVM)](https://www.gov.br/cvm/en/foreign-investors/regulation-files/resol020Traduo_v.SDM22032023.pdf)
@@ -21,13 +23,15 @@ Resolução CVM 20 regulates anyone who, **in a professional capacity**, publish
 - CVM has a Tokenization Working Group (GTT) meeting market entities in 2026. — [gov.br/cvm news 2026](https://www.gov.br/cvm/pt-br/assuntos/noticias/2026/grupo-de-trabalho-de-tokenizacao-gtt-se-reune-com-associacoes-entidades-e-autorreguladores-do-mercado-de-capitais)
 
 ### Inferences
-- **Crypto (≈50 Binance Spot pairs):** most are payment/utility tokens; under Parecer 40 they are likely *not* securities, so Res. 20 credentialing likely does not apply to CryptoRadar's crypto coverage. Caveat: some listed tokens could be classed as investment contracts (e.g., yield/revenue-share tokens), so coverage list matters.
+
+- **Crypto (≈50 Binance Spot pairs):** most are payment/utility tokens; under Parecer 40 they are likely _not_ securities, so Res. 20 credentialing likely does not apply to CryptoRadar's crypto coverage. Caveat: some listed tokens could be classed as investment contracts (e.g., yield/revenue-share tokens), so coverage list matters.
 - **Tokenized stocks (~10):** a token representing a share of a (usually foreign) company almost certainly "digitally represents" a security (Parecer 40 first prong). Analysis on them that is "professional" and can influence decisions is within Res. 20's definition. This is the **single biggest regulatory exposure** in the product.
 - "Professional character" is the gate. A free site does not automatically escape: the 2019/2020 CVM guidance focuses on habituality and the nature of the content; ads, affiliate links, premium tiers or lead generation would strengthen the "professional" reading (see §3).
 - An **automated** score is not obviously exempt: Res. 20 regulates content, not authorship method, and APIMEC's AI letter keeps the human analyst responsible. There is no explicit carve-out for algorithmic output in what was found.
 - Directional labels (Alta/Baixa/Neutro) on a **specific** security, published systematically, arguably "can influence the decision" — a conservative reading would treat them as close to a rating. Buy/sell signals and entry/exit points are explicitly treated as analysis (Ofício 02/2019).
 
 ### Gaps
+
 - Could not read Res. 20's full text to confirm any explicit exclusions (e.g., purely educational content, raw data/indicators) or article-level text on mandatory report contents (analyst statement, price-target methodology, recommendation history). Check the consolidated PDF directly.
 - No CVM document found that specifically addresses **tokenized stocks of foreign issuers** (e.g., xStocks/Backed tokens on Binance) offered to Brazilians; no CVM alert on xStocks surfaced.
 - Could not confirm whether CVM has ever sanctioned a purely automated technical-analysis website.
@@ -35,9 +39,11 @@ Resolução CVM 20 regulates anyone who, **in a professional capacity**, publish
 ## 2. Lei 14.478/2022 and BCB Resoluções 519/520/521 (2025): do they touch analysis/content providers?
 
 ### Takeaway
+
 No direct reach found. The crypto framework regulates **VASPs** (legal entities executing exchange, transfer, custody, etc. on behalf of third parties), authorized by the Banco Central; a site that only publishes analysis and executes nothing for users is not a VASP. Indirect relevance: affiliate/brokerage integrations and fraud provisions.
 
 ### Cited Findings
+
 - **Text:** Lei 14.478 (21 Dec 2022) art. 5 defines a VASP as "a pessoa jurídica que executa, em nome de terceiros, pelo menos um dos serviços de ativos virtuais". — [Planalto – Lei 14.478](https://planalto.gov.br/ccivil_03/_Ato2019-2022/2022/Lei/L14478.htm); [Senado](https://legis.senado.leg.br/norma/36622620)
 - **[background]** The art. 5 services are: (I) exchange between virtual assets and national/foreign currency; (II) exchange between virtual assets; (III) transfer; (IV) custody or administration; (V) participation in financial services related to an issuer's offer/sale. Art. 3 defines "ativo virtual" and excludes, among others, assets representing securities (valores mobiliários) — so tokenized securities stay under CVM. The law also added art. 171-A to the Código Penal (fraud using virtual assets/securities). — [Planalto – Lei 14.478](https://planalto.gov.br/ccivil_03/_Ato2019-2022/2022/Lei/L14478.htm)
 - Law entered into force in June 2023. — [Câmara notícias](https://www.camara.leg.br/noticias/931195-entra-em-vigor-lei-que-regulamenta-setor-de-criptomoedas-no-brasil/)
@@ -46,18 +52,22 @@ No direct reach found. The crypto framework regulates **VASPs** (legal entities 
 - **Possible change:** Res. BCB 589 amended Res. 520, with parts effective 1 Oct 2026 and others 1 Jan 2027 (per search summary; not verified in primary text). A 2026 BCB vote proposed classifying SPSAVs as "Tipo 3" under Res. 436. — [BCB Voto 108/2026](https://normativos.bcb.gov.br/Votos/BCB/2026108/Voto_do_BC_108_2026.pdf); [BCB Voto 82/2026](https://normativos.bcb.gov.br/Votos/BCB/202682/Voto_do_BC_82_2026.pdf)
 
 ### Inferences
+
 - A pure publisher that never holds user funds, routes orders, or intermediates trades is outside the VASP perimeter. Risk appears if CryptoRadar adds **"trade now" buttons, order routing, or revenue-sharing referral deals** with exchanges — especially with offshore exchanges not authorized by BCB after the transition period (marketing for an unauthorized VASP could raise reputational and possibly consumer-law issues).
 - Because Lei 14.478 excludes securities from "ativo virtual", **tokenized stocks are CVM territory, not BCB**, reinforcing §1.
 
 ### Gaps
+
 - Could not read Res. 519/520/521 in full to confirm whether they contain any rule on **publicity/marketing by third parties** or on **recommendations** by VASPs; could not verify Res. 589 details or the end of the transition/authorization window.
 
 ## 3. CVM positions/enforcement on finfluencers, signal groups, robots, copytrade, and automated advice (Res. 19 vs Res. 20)
 
 ### Takeaway
-CVM staff consistently look at **habituality, remuneration and the language used** — disclaimers alone do not exempt. Copytrade/signal-replication was expressly classified as securities analysis in July 2025. Consultoria (Res. 19) is *personalized* advice; using robots does not reduce the consultant's duties. A dedicated influencer/analyst rule revision is on CVM's agenda but **not issued as of the latest sources found**.
+
+CVM staff consistently look at **habituality, remuneration and the language used** — disclaimers alone do not exempt. Copytrade/signal-replication was expressly classified as securities analysis in July 2025. Consultoria (Res. 19) is _personalized_ advice; using robots does not reduce the consultant's duties. A dedicated influencer/analyst rule revision is on CVM's agenda but **not issued as of the latest sources found**.
 
 ### Cited Findings
+
 - **Ofício-Circular 13/2020/CVM/SIN (11 Nov 2020):** clarifies when social-media posts about securities are the regulated analyst activity; turns on "caráter profissional"; recurring activity indicates professionalism; the language used is a key parameter (assertive/inducing speech); a disclaimer like "não se trata de recomendação de investimento" does **not** rule out characterization; purely educational content teaching concepts, without recommendations, is not CVM-regulated. — [CVM PDF oc-sin-1320](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/oficios-circulares/sin/anexos/oc-sin-1320.pdf); [Ancord copy](https://www.ancord.org.br/wp-content/uploads/2020/11/Oficio-Circular-n-132020CVMSIN.pdf); [Ancord news](https://ancord.org.br/cvm-esclarece-duvidas-sobre-atuacao-de-influenciadores-de-investimentos/); [ContNews](https://www.portalcontnews.com.br/area-tecnica-da-cvm-esclarece-duvidas-sobre-atuacao-de-influenciadores-que-recomendam-investimentos/); [MGF Advogados (law firm)](https://mgfadvogados.com.br/cvm-e-influenciadores-digitais/)
 - **Ofício-Circular 3/2025/CVM/SIN (1 Jul 2025) – copytrade:** copytrade offered for remuneration (joining/monthly/annual fees) and habitually is professional securities analysis requiring prior credentialing under Res. 20; reasoning: replicating trades is an **implicit recommendation**; requires risk disclosures (losses, volatility, no guarantee of future returns); analysts' own operations inside copytrade must be in a simulated environment respecting blackout periods; non-compliance may be sanctioned. — [CVM news](https://www.gov.br/cvm/pt-br/assuntos/noticias/2025/area-tecnica-da-cvm-orienta-sobre-prestacao-de-servicos-de-copytrade); [APIMEC](https://www.apimecbrasil.com.br/noticia/cvm-publica-orientacoes-sobre-a-oferta-do-servico-de-copytrade/); [Bocater (law firm)](https://www.bocater.com.br/boletim-bocater/cvm-orienta-o-mercado-sobre-os-servicos-de-copytrade/); [Capital Aberto](https://legislacaoemercados.capitalaberto.com.br/cvm-alerta-mercado-sobre-copytrade/); [Migalhas](https://www.migalhas.com.br/depeso/439010/cvm-aborda-sobre-copytrade-e-alerta-dos-riscos-aos-investidores)
 - CVM's 2023 regulatory impact analysis (AIR) on influencers and Consulta Pública SDM 04/23; CVM study notes finfluencers as such are not regulated by CVM; ANBIMA asked CVM to delimit opinion vs recommendation; consultation comments indicate brand promotion without naming a specific security would not be regulated. — [CVM AIR influenciadores (2023)](https://www.gov.br/cvm/pt-br/centrais-de-conteudo/publicacoes/estudos/20230418-air-influenciadores.pdf/@@download/file); [ANBIMA](https://www.anbima.com.br/pt_br/imprensa/anbima-sugere-que-cvm-delimite-as-diferencas-entre-opiniao-e-recomendacao-em-publicacoes-de-influenciadores.htm); [SDM 04/23 – APIMEC comment](https://conteudo.cvm.gov.br/export/sites/cvm/audiencias_publicas/ap_sdm/anexos/2023/sdm0423_APIMEC.pdf)
@@ -68,20 +78,24 @@ CVM staff consistently look at **habituality, remuneration and the language used
 - **Enforcement trend:** CVM stop orders nearly tripled from 2024 to 2025 (headline); crypto-related stop orders have targeted unauthorized offers of securities/derivatives (Bybit derivatives; OnilX 2026, later limited to security-like offers). No stop order specifically against a "sinais de trade" site was found. — [CVM news 2026 – stop orders](https://www.gov.br/cvm/pt-br/assuntos/noticias/2026/numero-de-stop-orders-quase-triplica-de-2024-para-2025/); [InfoMoney – Bybit](https://www.infomoney.com.br/mercados/cvm-ordena-suspensao-de-servicos-da-exchange-cripto-bybit-no-brasil/); [Band – OnilX](https://www.band.com.br/band-parana/noticias/cvm-limita-stop-order-e-atende-parcialmente-onilx-202604101638)
 
 ### Inferences
-- **Consultoria vs análise:** Res. 19 consultoria is advice tailored to a client's profile; CryptoRadar's one-to-many, non-personalized output fits the *analysis* category (Res. 20), not consultoria. Personalization features (portfolio input → "what you should do", risk-profile-based suggestions) would push toward Res. 19 for securities.
+
+- **Consultoria vs análise:** Res. 19 consultoria is advice tailored to a client's profile; CryptoRadar's one-to-many, non-personalized output fits the _analysis_ category (Res. 20), not consultoria. Personalization features (portfolio input → "what you should do", risk-profile-based suggestions) would push toward Res. 19 for securities.
 - The copytrade letter's logic ("implicit recommendation" when output directly drives trades) is the closest CVM analogue to **automated buy/sell signals and direction-change alerts**. It concerns securities; for pure crypto it is persuasive but not directly binding.
 - CryptoRadar's current disclaimer helps but, per Ofício 13/2020, is not a shield; substance and wording matter more.
 
 ### Gaps
-- No CVM text found that addresses **free, ad-free, algorithmic** websites specifically, nor whether "free" negates professional character (CVM criteria mention remuneration *and* habituality; their weighting in a free product is unclear).
+
+- No CVM text found that addresses **free, ad-free, algorithmic** websites specifically, nor whether "free" negates professional character (CVM criteria mention remuneration _and_ habituality; their weighting in a free product is unclear).
 - Status of the influencer/analyst-rule consultation in late 2026 unverified.
 
 ## 4. Consumer protection (CDC), advertising rules, and past-performance disclosure
 
 ### Takeaway
-CDC arts. 36–37 prohibit misleading advertising; CONAR's influencer guide (new edition 13 May 2026) bars promises of returns, guarantees of future results, and unqualified simulations in investment advertising. For securities analysts, Res. 20 requires conflict disclosures; no specific CVM rule on how a *non-regulated* crypto site must present signal track records was found.
+
+CDC arts. 36–37 prohibit misleading advertising; CONAR's influencer guide (new edition 13 May 2026) bars promises of returns, guarantees of future results, and unqualified simulations in investment advertising. For securities analysts, Res. 20 requires conflict disclosures; no specific CVM rule on how a _non-regulated_ crypto site must present signal track records was found.
 
 ### Cited Findings
+
 - CDC art. 37 prohibits misleading/abusive advertising; influencers can bear liability for promoted products. — [Conjur – influencers e CDC](https://www.conjur.com.br/2023-abr-05/responsabilidade-influencers-indicam-produtos-otica-cdc//?print=1); [Migalhas article on influencers](https://www.migalhas.com.br/arquivos/2025/5/AB939875BCE6D4_Artigo_Influenciadores_Revisad.pdf)
 - CONAR influencer guide: investment advertising may not promise returns ("Não pode haver na publicidade promessa de rentabilidade ou oferta de garantia de resultados futuros"), nor compare products of different nature or present simulations without caveats; ABA (advertisers' association) told CVM the guide applies even to "mensagens ativadas". — [BMA Review 86 (law firm)](https://www.bmalaw.com.br/conteudo/compliance-investigacoes-e-direito-sancionador/bma-review/bma-review-86/bma-review-86-publicidade-digital-autorregulacao-de-publicidade-por-influenciadores-digitais-a-atuacao-de-anbima-e-conar/pdf); [ABA comment to CVM SDM 04/23](https://conteudo.cvm.gov.br/export/sites/cvm/audiencias_publicas/ap_sdm/anexos/2023/sdm0423_ABA.pdf)
 - New edition of CONAR's influencer guide published 13 May 2026. — [Migalhas – Guia CONAR 2026](https://www.migalhas.com.br/depeso/456124/guia-conar-2026-o-que-todo-influenciador-precisa-saber-agora)
@@ -90,19 +104,23 @@ CDC arts. 36–37 prohibit misleading advertising; CONAR's influencer guide (new
 - Res. 20 arts. 28–31: conflict-of-interest statements must appear in reports and wherever the analyst comments on them. — [Res. 20 consolidated](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/001/resol020consolid.pdf)
 
 ### Inferences
+
 - A **signal performance history** is the feature most exposed to CDC/CONAR: cherry-picked windows, hit-rate without losses, hypothetical (backtested) returns presented as real, or headline "% de acerto" could be read as implied promise of returns. Safer: full, unfiltered, timestamped log; include losing calls; state "resultados passados não garantem resultados futuros"; separate backtest from live; no "retorno" figures in marketing.
 - If CryptoRadar monetizes later (ads, affiliates), the site's own promotional copy becomes "publicidade" under CDC/CONAR.
 
 ### Gaps
+
 - Could not find the exact CVM/ANBIMA rule text on past-performance presentation applicable to analysts (ANBIMA's fund advertising rules exist but were not retrieved and apply to ANBIMA members, not to CryptoRadar).
-- No CONAR decision specifically about a crypto *analysis* site was found.
+- No CONAR decision specifically about a crypto _analysis_ site was found.
 
 ## 5. Practical implications: feature-by-feature risk and safer framings (interpretation)
 
 ### Takeaway
+
 Current product (descriptive confluence score + direction, no recommendations, disclaimer, free) is in the **lowest-risk band for crypto**, but **tokenized stocks are the weak point**. Risk escalates sharply with buy/sell signals, entry/exit levels, push alerts tied to direction changes, and marketed track records — especially on tokenized stocks — and with any monetization.
 
 ### Cited Findings
+
 - Entry/exit points = analysis reserved to credentialed analysts (securities). — [Legismap on Ofício 02/2019](https://legismap.com.br/conteudos/artigos-e-noticias/esclarecimentos-sobre-atividade-de-analista-de-valores-mobiliarios)
 - Copytrade/signal replication = implicit recommendation, requires credentialing (securities). — [CVM news – copytrade](https://www.gov.br/cvm/pt-br/assuntos/noticias/2025/area-tecnica-da-cvm-orienta-sobre-prestacao-de-servicos-de-copytrade)
 - Disclaimers don't neutralize; language and habituality matter; education without recommendation is outside CVM. — [Ofício 13/2020 PDF](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/oficios-circulares/sin/anexos/oc-sin-1320.pdf)
@@ -110,23 +128,25 @@ Current product (descriptive confluence score + direction, no recommendations, d
 - Robo/algorithmic advice carries full consultant duties (Res. 19). — [okai – Res. 19](https://okai.com.br/documento/2021-02-25/resolucao-cvm-19)
 
 ### Inferences (researcher's risk matrix — not legal advice)
-| Feature | Crypto (non-security) | Tokenized stocks (likely securities) | Safer framing |
-|---|---|---|---|
-| Current score + Alta/Baixa/Neutro | Low | Medium (systematic directional view on a specific security may be read as analysis) | Describe as "leitura de indicadores"/"viés técnico"; show components; consider excluding tokenized stocks or showing only raw indicators for them |
-| Explicit buy/sell signals ("Compra/Venda") | Medium (CDC/CONAR, reputational; CVM if a token is a security) | **High** — core of Res. 20 / Ofício 02/2019 / copytrade logic | Avoid; or partner with/hire a CNPI-credentialed analyst and comply with Res. 20 for securities |
-| Entry/exit/stop/targets | Medium | **High** | Show support/resistance levels as descriptive data, not "entre aqui" |
-| Alerts on direction change | Low–Medium (wording: "mudança de leitura técnica" vs "sinal de compra") | High (functions like a signal) | Neutral, user-configured alerts on indicator thresholds the user chose (user-defined triggers) |
-| "Oportunidades"/rankings | Medium (ranking "melhores para comprar" is recommendation language) | High | Rank by objective metric ("maior variação 7d", "maior confluência de indicadores") with neutral labels |
-| Signal performance history / % acerto | Medium–High (CDC/CONAR: implied promise of return, selective presentation) | High (analyst-performance claims) | Full unfiltered log; include losers; no return projections; clear "passado não garante futuro"; separate backtest |
-| AI explanations | Low if explanatory of indicators; rises if AI outputs "você deveria comprar" | Medium–High | Constrain prompts to describe indicators; block imperative/recommendation language; log outputs |
-| Risk/return metrics (volatility, drawdown, Sharpe) | Low (factual data) | Low–Medium | Historical, factual, standardized; no forecasts of returns |
-| Personalization (portfolio, profile-based suggestions) | Medium | **High** (consultoria, Res. 19, + suitability) | Avoid |
-| Monetization (ads, affiliates, paid tier) | Raises "professional" reading and CDC exposure | Raises Res. 20 exposure markedly | If added, reassess with counsel; avoid exchange referral deals tied to signals |
+
+| Feature                                                | Crypto (non-security)                                                        | Tokenized stocks (likely securities)                                                | Safer framing                                                                                                                                     |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current score + Alta/Baixa/Neutro                      | Low                                                                          | Medium (systematic directional view on a specific security may be read as analysis) | Describe as "leitura de indicadores"/"viés técnico"; show components; consider excluding tokenized stocks or showing only raw indicators for them |
+| Explicit buy/sell signals ("Compra/Venda")             | Medium (CDC/CONAR, reputational; CVM if a token is a security)               | **High** — core of Res. 20 / Ofício 02/2019 / copytrade logic                       | Avoid; or partner with/hire a CNPI-credentialed analyst and comply with Res. 20 for securities                                                    |
+| Entry/exit/stop/targets                                | Medium                                                                       | **High**                                                                            | Show support/resistance levels as descriptive data, not "entre aqui"                                                                              |
+| Alerts on direction change                             | Low–Medium (wording: "mudança de leitura técnica" vs "sinal de compra")      | High (functions like a signal)                                                      | Neutral, user-configured alerts on indicator thresholds the user chose (user-defined triggers)                                                    |
+| "Oportunidades"/rankings                               | Medium (ranking "melhores para comprar" is recommendation language)          | High                                                                                | Rank by objective metric ("maior variação 7d", "maior confluência de indicadores") with neutral labels                                            |
+| Signal performance history / % acerto                  | Medium–High (CDC/CONAR: implied promise of return, selective presentation)   | High (analyst-performance claims)                                                   | Full unfiltered log; include losers; no return projections; clear "passado não garante futuro"; separate backtest                                 |
+| AI explanations                                        | Low if explanatory of indicators; rises if AI outputs "você deveria comprar" | Medium–High                                                                         | Constrain prompts to describe indicators; block imperative/recommendation language; log outputs                                                   |
+| Risk/return metrics (volatility, drawdown, Sharpe)     | Low (factual data)                                                           | Low–Medium                                                                          | Historical, factual, standardized; no forecasts of returns                                                                                        |
+| Personalization (portfolio, profile-based suggestions) | Medium                                                                       | **High** (consultoria, Res. 19, + suitability)                                      | Avoid                                                                                                                                             |
+| Monetization (ads, affiliates, paid tier)              | Raises "professional" reading and CDC exposure                               | Raises Res. 20 exposure markedly                                                    | If added, reassess with counsel; avoid exchange referral deals tied to signals                                                                    |
 
 - **Biggest single lever:** remove or restrict tokenized-stock coverage to descriptive data, or obtain a credentialed analyst (APIMEC/CNPI) to sign/oversee that portion.
 - **Watch item:** CVM's influencer/analyst-rule modernization (Agenda 2026) could change the perimeter (e.g., address digital/automated content) — monitor CVM consultations in 2027.
 
 ### Gaps
+
 - Whether "free + automated + no human analyst" changes CVM's professional-character assessment has no direct precedent found.
 - Legal status of Binance-listed tokenized stocks for Brazilian residents (offering of foreign securities without CVM registration) not verified; relevant to reputational risk of featuring them at all.
 - Primary texts could not be fetched in this session; a lawyer should verify article numbering and current consolidated wording (Res. 20 as amended by Res. 179/23 and 216/24; BCB 520 as amended by BCB 589).
