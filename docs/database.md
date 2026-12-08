@@ -257,6 +257,20 @@ Verificações feitas:
   - `prisma` continua `NOLOGIN`, sem superusuário, `bypassrls` ou `createdb`.
 - **Avisos de segurança do Supabase (advisors):** nenhum.
 
+### 5.9 Registro: ações tokenizadas no Supabase (2026-12-08)
+
+Aplicada com autorização do responsável ("Autorizo aplicar a migração no Supabase"), pelo mesmo rito: uma
+transação, `SET LOCAL ROLE prisma`, o arquivo `20261208133949_tokenized_stocks/migration.sql` sem alterações
+(proposta 0008) e o registro em `_prisma_migrations` com o checksum
+`f0fb14e1d9b65c983b73490016ba7a585eb05dcd42beb30496d84fc7c05f9f57`.
+
+- **Antes:** quatro migrações aplicadas (até `universe_spot_only`), como esperado.
+- **Depois:** impressão digital estrutural (colunas, restrições, índices, enums e triggers; 303 itens) **idêntica**
+  à local: `74659f04069ae5cc0616a3ec84544210`. A consulta remove o prefixo `cryptoradar.` dos textos, porque o
+  Supabase o escreve nas referências e o banco local (com `search_path` no schema) não.
+- `anon` e `authenticated` continuam sem acesso ao schema e às tabelas.
+- **Advisors:** não consultados; o serviço respondeu "Bad Gateway" nas duas tentativas.
+
 ## 6. Produção
 
 - Segredos ficam no gerenciador de segredos da plataforma de hospedagem, nunca em arquivos versionados.

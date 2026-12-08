@@ -2,8 +2,8 @@
 
 - Status: **aprovada (S1 a S5) e implementada** em 2026-12-08
 - Data: 2026-12-08
-- Migração `20261208133949_tokenized_stocks` aplicada só no PostgreSQL local.
-  **Supabase: pendente**, só com autorização separada.
+- Migração `20261208133949_tokenized_stocks` aplicada no PostgreSQL local e,
+  com autorização, no Supabase em 2026-12-08 (estrutura idêntica à local).
 - Regras em [docs/universe.md](../universe.md#ações-tokenizadas-seção-separada).
 
 ## 1. O que são
