@@ -216,6 +216,32 @@ describe('API pública v1', () => {
     expect((await get('/v1/radar?strategy=SWING_TRADE&assetClass=ACOES')).res.status).toBe(400);
   });
 
+  it('com seleção vigente, o radar lista só os ativos selecionados', async () => {
+    // AAA selecionado; BBB e SSSB fora (ex.: saíram na troca semanal). As análises
+    // antigas continuam no histórico e no detalhe, mas não aparecem no radar.
+    const aaa = await db.instrument.findFirstOrThrow({ where: { symbol: 'AAAUSDT' } });
+    const snapshot = await db.universeSnapshot.create({
+      data: {
+        asOf: new Date(Date.UTC(2026, 11, 7)),
+        criteria: { version: 'teste' },
+        exclusions: [],
+        eligibleCount: 1,
+        isActive: true,
+        members: { create: [{ rank: 1, spotInstrumentId: aaa.id, medianQuoteVolume: '1' }] },
+      },
+    });
+    try {
+      const crypto = await get('/v1/radar?strategy=SWING_TRADE');
+      expect(crypto.body.items.map((i) => i.symbol)).toEqual(['AAAUSDT']);
+      const stocks = await get('/v1/radar?strategy=SWING_TRADE&assetClass=TOKENIZED_STOCK');
+      expect(stocks.body.items).toEqual([]);
+      expect((await get('/v1/assets/BBBUSDT')).res.status).toBe(200);
+    } finally {
+      await db.universeMember.deleteMany({ where: { snapshotId: snapshot.id } });
+      await db.universeSnapshot.delete({ where: { id: snapshot.id } });
+    }
+  });
+
   it('filtra por direção e valida parâmetros', async () => {
     expect((await get('/v1/radar?strategy=SWING_TRADE&direction=BEARISH')).body.items).toEqual([]);
     const bad = await get('/v1/radar?strategy=HODL');

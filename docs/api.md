@@ -18,6 +18,10 @@ Rotas do painel do administrador (`/auth/*`, `/admin/*`): ver [docs/admin.md](ad
 
 ## Regras
 
+- **Só a seleção vigente.** O radar lista apenas ativos que estão numa seleção
+  vigente (`universe_snapshot.is_active`). Quem saiu da lista não aparece mais
+  no radar, mas o detalhe e o histórico continuam acessíveis para auditoria.
+  Sem nenhuma seleção (modo de símbolos fixos), lista todos.
 - **Ações tokenizadas.** Radar, detalhe do ativo e histórico trazem `assetDisclaimer`:
   o aviso próprio das ações tokenizadas (`TOKENIZED_STOCK_DISCLAIMER`) ou `null` para
   criptomoedas. Radar e detalhe trazem também `assetClass`.

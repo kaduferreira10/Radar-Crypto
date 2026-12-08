@@ -39,6 +39,16 @@ export function latestAnalyses(
     JOIN "cryptoradar"."instrument" i ON i."id" = a."spot_instrument_id"
     WHERE a."strategy" = ${strategy}::"cryptoradar"."Strategy" AND a."engine_version" = ${engineVersion}
       AND i."asset_class" = ${assetClass}::"cryptoradar"."AssetClass"
+      -- Só quem está numa seleção vigente: quem saiu da lista não fica no radar
+      -- com a última análise antiga. Sem nenhuma seleção (símbolos fixos), lista todos.
+      AND (
+        NOT EXISTS (SELECT 1 FROM "cryptoradar"."universe_snapshot" s WHERE s."is_active")
+        OR EXISTS (
+          SELECT 1 FROM "cryptoradar"."universe_member" m
+          JOIN "cryptoradar"."universe_snapshot" s ON s."id" = m."snapshot_id"
+          WHERE s."is_active" AND m."spot_instrument_id" = i."id"
+        )
+      )
     ORDER BY a."spot_instrument_id", a."as_of" DESC`;
 }
 
