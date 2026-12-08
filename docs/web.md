@@ -100,6 +100,9 @@ Tokens em `src/index.css` (variáveis CSS lidas pelo Tailwind via `@theme`):
 - Abaixo de 768 px (`useIsMobile`): o radar vira lista de cartões e os fatores do
   ativo viram cartões com os valores em "Ver valores usados" (nada é omitido,
   só recolhido). Renderiza-se só um layout, não os dois escondidos por CSS.
+- No celular, as listas do "Resumo em linguagem simples" (a favor, contra,
+  neutros, limitações) ficam recolhidas com a contagem; o texto principal fica
+  sempre visível.
 - Navegação: no topo a partir de 768 px; no celular, barra inferior fixa.
 - Abas de seção e estratégia ocupam a largura toda no celular; filtros rolam na
   horizontal.

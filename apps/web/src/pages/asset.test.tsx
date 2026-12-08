@@ -100,6 +100,13 @@ describe('Ativo', () => {
       expect(screen.getAllByText('Ver valores usados').length).toBeGreaterThan(0);
       expect(screen.getByText('Indisponível')).toBeTruthy();
       expect(screen.getByText('110,10')).toBeTruthy();
+      // Resumo: texto principal visível, listas recolhidas com a contagem.
+      expect(
+        screen.getByText('Swing (horizonte semanal): resumo sintético de teste.'),
+      ).toBeTruthy();
+      const favor = screen.getByLabelText('A favor da direção');
+      expect(favor.tagName).toBe('DETAILS');
+      expect(favor.hasAttribute('open')).toBe(false);
     } finally {
       window.matchMedia = original;
     }
