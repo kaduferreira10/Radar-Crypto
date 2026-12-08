@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { describeDatabaseUrl } from '@cryptoradar/config';
-import { INFORMATIONAL_DISCLAIMER } from '@cryptoradar/core';
+import { INFORMATIONAL_DISCLAIMER, TOKENIZED_STOCK_DISCLAIMER } from '@cryptoradar/core';
 import { createPrismaClient } from '@cryptoradar/db';
 import { configHash, ENGINE_CONFIG } from '@cryptoradar/engine';
 import { createLogger } from '@cryptoradar/logger';
@@ -27,6 +27,7 @@ interface Item {
 }
 interface Body {
   disclaimer?: string;
+  assetDisclaimer?: string | null;
   tickSize?: string | null;
   horizon?: string;
   items: Item[] & unknown[][];
@@ -145,6 +146,28 @@ beforeAll(async () => {
       },
     ],
   });
+  // Ação tokenizada SINTÉTICA (SSSB): aparece só na sua seção.
+  const stock = await db.instrument.create({
+    data: {
+      market: 'SPOT',
+      symbol: 'SSSBUSDT',
+      baseAsset: 'SSSB',
+      quoteAsset: 'USDT',
+      status: 'TRADING',
+      lastSyncedAt: new Date(T),
+      assetClass: 'TOKENIZED_STOCK',
+    },
+  });
+  await db.analysis.create({
+    data: {
+      ...base,
+      spotInstrumentId: stock.id,
+      asOf: new Date(T),
+      status: 'INSUFFICIENT_DATA',
+      score: 5,
+      coverage: 40,
+    },
+  });
   await db.workerHeartbeat.create({
     data: { workerId: 'w', version: '0', startedAt: new Date(T), lastBeatAt: new Date(T) },
   });
@@ -174,6 +197,23 @@ describe('API pública v1', () => {
       price: null,
       tickSize: null,
     });
+  });
+
+  it('ações tokenizadas: seção separada, com aviso próprio', async () => {
+    const crypto = await get('/v1/radar?strategy=SWING_TRADE&assetClass=CRYPTO');
+    expect(crypto.body.items.map((i) => i.symbol)).toEqual(['AAAUSDT', 'BBBUSDT']);
+    expect(crypto.body.assetDisclaimer).toBeNull();
+    const stocks = await get('/v1/radar?strategy=SWING_TRADE&assetClass=TOKENIZED_STOCK');
+    expect(stocks.body.items.map((i) => i.symbol)).toEqual(['SSSBUSDT']);
+    expect(stocks.body.assetDisclaimer).toBe(TOKENIZED_STOCK_DISCLAIMER);
+    expect(stocks.body.disclaimer).toBe(INFORMATIONAL_DISCLAIMER);
+    const detail = await get('/v1/assets/SSSBUSDT');
+    expect(detail.body).toMatchObject({
+      assetClass: 'TOKENIZED_STOCK',
+      assetDisclaimer: TOKENIZED_STOCK_DISCLAIMER,
+    });
+    expect((await get('/v1/assets/AAAUSDT')).body.assetDisclaimer).toBeNull();
+    expect((await get('/v1/radar?strategy=SWING_TRADE&assetClass=ACOES')).res.status).toBe(400);
   });
 
   it('filtra por direção e valida parâmetros', async () => {

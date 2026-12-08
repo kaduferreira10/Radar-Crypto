@@ -10,3 +10,4 @@ export * from './ws/streams.ts';
 export * from './ws/connection.ts';
 export * from './universe/select.ts';
 export * from './universe/collect.ts';
+export * from './universe/tokenized-stocks.ts';

@@ -5,19 +5,22 @@ a Binance e não tem rotas de escrita. Toda resposta que contém análise leva o
 campo `disclaimer` com `INFORMATIONAL_DISCLAIMER`. O score mede o
 **alinhamento de evidências**, não a probabilidade de alta ou de lucro.
 
-| Rota                                                         | Conteúdo                                                                                                                                                                        |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /health`                                                | Saúde da API e do banco                                                                                                                                                         |
-| `GET /v1/meta`                                               | Versão do motor, hash e configuração completa (pesos e limiares), estratégias e último heartbeat do worker                                                                      |
-| `GET /v1/radar?strategy=…&direction=…`                       | Análise mais recente de cada ativo na estratégia. Vêm primeiro as que têm direção, depois as ordenadas por força (\|score\|). Inclui o último preço de 15m e a variação em 24h. |
-| `GET /v1/assets/:symbol`                                     | Última análise de cada estratégia, com fatores, valores usados, janela de dados e contexto                                                                                      |
-| `GET /v1/assets/:symbol/history?strategy=…&limit=…&before=…` | Histórico de análises, do mais novo para o mais antigo. `limit` vai até 500; `before` serve para paginar.                                                                       |
-| `GET /v1/assets/:symbol/candles?interval=…&limit=…&before=…` | Candles fechados em ordem cronológica, como `[openTime, open, high, low, close, volume]`. `limit` vai até 1000.                                                                 |
+| Rota                                                         | Conteúdo                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health`                                                | Saúde da API e do banco                                                                                                                                                                                                                                                  |
+| `GET /v1/meta`                                               | Versão do motor, hash e configuração completa (pesos e limiares), estratégias e último heartbeat do worker                                                                                                                                                               |
+| `GET /v1/radar?strategy=…&direction=…&assetClass=…`          | Análise mais recente de cada ativo na estratégia. `assetClass` = `CRYPTO` (padrão) ou `TOKENIZED_STOCK`; as duas seções nunca se misturam. Vêm primeiro as que têm direção, depois as ordenadas por força (\|score\|). Inclui o último preço de 15m e a variação em 24h. |
+| `GET /v1/assets/:symbol`                                     | Última análise de cada estratégia, com fatores, valores usados, janela de dados e contexto                                                                                                                                                                               |
+| `GET /v1/assets/:symbol/history?strategy=…&limit=…&before=…` | Histórico de análises, do mais novo para o mais antigo. `limit` vai até 500; `before` serve para paginar.                                                                                                                                                                |
+| `GET /v1/assets/:symbol/candles?interval=…&limit=…&before=…` | Candles fechados em ordem cronológica, como `[openTime, open, high, low, close, volume]`. `limit` vai até 1000.                                                                                                                                                          |
 
 Rotas do painel do administrador (`/auth/*`, `/admin/*`): ver [docs/admin.md](admin.md).
 
 ## Regras
 
+- **Ações tokenizadas.** Radar, detalhe do ativo e histórico trazem `assetDisclaimer`:
+  o aviso próprio das ações tokenizadas (`TOKENIZED_STOCK_DISCLAIMER`) ou `null` para
+  criptomoedas. Radar e detalhe trazem também `assetClass`.
 - **Valores exatos.** Preços e volumes saem como **texto** decimal exato. Zeros à
   direita são removidos com `trim_scale`, sem alterar o valor.
 - **tickSize.** O radar e o detalhe do ativo trazem `tickSize` (texto exato, sem

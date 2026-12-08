@@ -37,7 +37,12 @@ const StatusSchema = z.object({
 });
 export type AdminStatus = z.infer<typeof StatusSchema>;
 
+export type UniverseSegment = 'CRYPTO' | 'TOKENIZED_STOCK';
+
 const UniverseSchema = z.object({
+  segment: z.enum(['CRYPTO', 'TOKENIZED_STOCK']),
+  /** Pares novos que parecem ações tokenizadas e ainda não foram classificados. */
+  pendingClassification: z.array(z.string()),
   active: z
     .object({
       snapshotId: z.number(),
@@ -177,7 +182,8 @@ export const adminApi = {
   signOut: () => request('POST', '/auth/sign-out', null, {}),
   me: () => request('GET', '/admin/me', MeSchema),
   status: () => request('GET', '/admin/status', StatusSchema),
-  universe: () => request('GET', '/admin/universe', UniverseSchema),
+  universe: (segment: UniverseSegment) =>
+    request('GET', `/admin/universe?segment=${segment}`, UniverseSchema),
   settings: () => request('GET', '/admin/settings', SettingsSchema),
   saveInterpretation: (value: InterpretationValue) =>
     request('PUT', '/admin/settings/interpretation', z.object({ changed: z.boolean() }), value),

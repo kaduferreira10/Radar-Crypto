@@ -14,8 +14,9 @@
 
 ## Prazos marcados
 
-- **Até junho de 2027:** decidir as ações tokenizadas
-  ([docs/universe.md](universe.md#decisões-tomadas-após-a-simulação)). A partir
-  de julho de 2027 elas cumprem a regra de 365 dias de histórico.
+- ~~Até junho de 2027: decidir as ações tokenizadas~~ — decidido: seção
+  separada ([proposta 0008](proposals/0008-acoes-tokenizadas.md)), implementada;
+  migração `tokenized_stocks` aplicada só no local (Supabase pendente de
+  autorização).
 - **Seleção só com Spot** ([proposta 0007](proposals/0007-universo-spot.md)):
   etapas 1 a 3 feitas (critérios v2.1.0); migração aplicada no Supabase.

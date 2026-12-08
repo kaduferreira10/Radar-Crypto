@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
+  DEFAULT_STOCK_UNIVERSE_CRITERIA,
   DEFAULT_UNIVERSE_CRITERIA,
   type UniverseMember,
   type UniverseResult,
@@ -11,7 +12,11 @@ import {
   knownFirstDailyOpenTimes,
   saveUniverseSnapshot,
 } from './repositories/universe.ts';
-import { refreshUniverse, UNIVERSE_REFRESH_JOB } from './services/universe-refresh.ts';
+import {
+  refreshUniverse,
+  UNIVERSE_REFRESH_JOB,
+  UNIVERSE_REFRESH_JOBS,
+} from './services/universe-refresh.ts';
 import { createFakeSpotMarket, type FakeCoin } from './testing/fake-spot-market.ts';
 
 // Dados SINTÉTICOS (ativos fictícios AAA, BBB e CCC; valores inventados).
@@ -235,5 +240,95 @@ describe('refreshUniverse (seleção só com Spot + travas + gravação)', () =>
     expect(failed.details).toMatchObject({
       problems: ['3 de 3 moedas sairiam de uma vez (máximo 50%)'],
     });
+  });
+});
+
+describe('ações tokenizadas: seção separada (proposta 0008)', () => {
+  // SINTÉTICO: XXXB e YYYB fazem o papel de bStocks; AAA, BBB e CCC de criptos.
+  const NOW = Date.UTC(2026, 0, 5, 0, 30);
+  const stocks = {
+    XXXB: { name: 'Ação X', kind: 'STOCK', listedOn: '2025-01-01', source: 'teste' },
+    YYYB: { name: 'Ação Y', kind: 'STOCK', listedOn: '2025-01-01', source: 'teste' },
+  } as const;
+  const crypto = {
+    ...DEFAULT_UNIVERSE_CRITERIA,
+    targetSize: 3,
+    retainUntilRank: 3,
+    tokenizedStocks: stocks,
+  };
+  const stock = {
+    ...DEFAULT_STOCK_UNIVERSE_CRITERIA,
+    targetSize: 2,
+    retainUntilRank: 2,
+    tokenizedStocks: stocks,
+  };
+  const limits = { minEligible: 2, maxRemovedRatio: 0.5 };
+
+  beforeEach(async () => {
+    await db.$executeRawUnsafe(`TRUNCATE cryptoradar.universe_member, cryptoradar.universe_snapshot,
+      cryptoradar.ingestion_run, cryptoradar.instrument RESTART IDENTITY CASCADE`);
+  });
+
+  it('cada seção tem a sua seleção vigente; ações nunca entram nas criptos', async () => {
+    const spot = createFakeSpotMarket({
+      coins: ['AAA', 'BBB', 'CCC', 'XXXB', 'YYYB'].map((base) => ({
+        base,
+        dailyQuoteVolume: base.endsWith('B') && base.length === 4 ? '9000000' : '3000000',
+      })),
+      now: () => NOW,
+    });
+    const c = await refreshUniverse({ db, spot, now: NOW, criteria: crypto, limits });
+    const s = await refreshUniverse({ db, spot, now: NOW, criteria: stock, limits });
+    expect(c.pairs.map((p) => p.spot.symbol)).toEqual(['AAAUSDT', 'BBBUSDT', 'CCCUSDT']);
+    expect(s.pairs.map((p) => p.spot.symbol)).toEqual(['XXXBUSDT', 'YYYBUSDT']);
+    expect((await activeUniverse(db, 'CRYPTO'))?.snapshotId).toBe(c.snapshotId);
+    expect((await activeUniverse(db, 'TOKENIZED_STOCK'))?.snapshotId).toBe(s.snapshotId);
+
+    const snapshots = await db.universeSnapshot.findMany({ orderBy: { id: 'asc' } });
+    expect(snapshots.map((x) => [x.segment, x.isActive])).toEqual([
+      ['CRYPTO', true],
+      ['TOKENIZED_STOCK', true],
+    ]);
+    expect(snapshots[0]!.exclusions).toEqual(
+      expect.arrayContaining([
+        { spotSymbol: 'XXXBUSDT', reason: 'TOKENIZED_STOCK' },
+        { spotSymbol: 'YYYBUSDT', reason: 'TOKENIZED_STOCK' },
+      ]),
+    );
+    const classes = await db.instrument.findMany({ orderBy: { symbol: 'asc' } });
+    expect(classes.map((i) => [i.symbol, i.assetClass])).toEqual([
+      ['AAAUSDT', 'CRYPTO'],
+      ['BBBUSDT', 'CRYPTO'],
+      ['CCCUSDT', 'CRYPTO'],
+      ['XXXBUSDT', 'TOKENIZED_STOCK'],
+      ['YYYBUSDT', 'TOKENIZED_STOCK'],
+    ]);
+    expect((await db.ingestionRun.findMany({ orderBy: { id: 'asc' } })).map((r) => r.job)).toEqual([
+      UNIVERSE_REFRESH_JOBS.CRYPTO,
+      UNIVERSE_REFRESH_JOBS.TOKENIZED_STOCK,
+    ]);
+
+    // Nova seleção de ações não mexe na vigente das criptos.
+    await refreshUniverse({ db, spot, now: NOW + 7 * 86_400_000, criteria: stock, limits }).catch(
+      () => undefined,
+    );
+    expect((await activeUniverse(db, 'CRYPTO'))?.snapshotId).toBe(c.snapshotId);
+  });
+
+  it('o banco aceita só uma seleção vigente por seção', async () => {
+    const make = (segment: 'CRYPTO' | 'TOKENIZED_STOCK') =>
+      db.universeSnapshot.create({
+        data: {
+          asOf: new Date(NOW),
+          criteria: {},
+          exclusions: [],
+          eligibleCount: 0,
+          isActive: true,
+          segment,
+        },
+      });
+    await make('CRYPTO');
+    await make('TOKENIZED_STOCK');
+    await expect(make('TOKENIZED_STOCK')).rejects.toThrow();
   });
 });

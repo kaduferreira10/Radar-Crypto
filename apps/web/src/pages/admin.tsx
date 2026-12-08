@@ -265,7 +265,14 @@ function LoginForm() {
 function Panel({ name, email }: { name: string; email: string }) {
   const client = useQueryClient();
   const status = useQuery({ queryKey: ['admin', 'status'], queryFn: adminApi.status });
-  const universe = useQuery({ queryKey: ['admin', 'universe'], queryFn: adminApi.universe });
+  const universe = useQuery({
+    queryKey: ['admin', 'universe', 'CRYPTO'],
+    queryFn: () => adminApi.universe('CRYPTO'),
+  });
+  const stockUniverse = useQuery({
+    queryKey: ['admin', 'universe', 'TOKENIZED_STOCK'],
+    queryFn: () => adminApi.universe('TOKENIZED_STOCK'),
+  });
   const settings = useQuery({ queryKey: ['admin', 'settings'], queryFn: adminApi.settings });
   const changes = useQuery({ queryKey: ['admin', 'changes'], queryFn: adminApi.changes });
   const logout = useMutation({
@@ -295,6 +302,11 @@ function Panel({ name, email }: { name: string; email: string }) {
         <UniverseCard universe={universe.data} />
       ) : (
         <ErrorText error={universe.error} />
+      )}
+      {stockUniverse.data ? (
+        <UniverseCard universe={stockUniverse.data} />
+      ) : (
+        <ErrorText error={stockUniverse.error} />
       )}
       {settings.data ? (
         <InterpretationCard
@@ -415,32 +427,52 @@ const REMOVAL_REASON: Record<string, string> = {
   LOW_TRADES: 'poucos negócios por dia',
   BELOW_CUTOFF: 'saiu das primeiras posições',
   NOT_LISTED: 'não está mais listada',
+  TOKENIZED_STOCK: 'é ação tokenizada (fica na outra seção)',
+  PENDING_CLASSIFICATION: 'par novo aguardando classificação',
+  OUT_OF_SCOPE: 'fora da lista de ações',
 };
+
+/** Textos que mudam entre as duas seções. */
+const SEGMENT_TEXT = {
+  CRYPTO: { title: 'Moedas acompanhadas', unit: 'moedas', selected: 'Selecionadas em:' },
+  TOKENIZED_STOCK: {
+    title: 'Ações tokenizadas acompanhadas',
+    unit: 'ações',
+    selected: 'Selecionadas em:',
+  },
+} as const;
 
 function usdMillions(value: string) {
   return `US$ ${(Number(value) / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
 }
 
 function UniverseCard({ universe }: { universe: AdminUniverse }) {
-  const { active, lastAttempt } = universe;
+  const { active, lastAttempt, segment } = universe;
   const failed = lastAttempt && lastAttempt.status === 'FAILED';
+  const text = SEGMENT_TEXT[segment];
+  const stocks = segment === 'TOKENIZED_STOCK';
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Moedas acompanhadas</CardTitle>
+        <CardTitle>{text.title}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
         {active ? (
           <>
             <p>
-              <span className="font-medium">{active.members.length} moedas</span>, escolhidas por
-              volume no Spot entre {active.eligibleCount} que passaram nos critérios
+              <span className="font-medium">
+                {active.members.length} {text.unit}
+              </span>
+              , escolhidas por volume no Spot entre {active.eligibleCount} que passaram nos
+              critérios
               {active.criteriaVersion ? ` (v${active.criteriaVersion})` : ''}.{' '}
-              {active.method === 'SPOT_ONLY'
-                ? 'Futures indisponível nesta seleção: análises só com Spot.'
-                : `${active.members.filter((m) => m.perpetual).length} com dados de Futures.`}
+              {stocks
+                ? 'Seção separada: não entram no ranking de criptomoedas.'
+                : active.method === 'SPOT_ONLY'
+                  ? 'Futures indisponível nesta seleção: análises só com Spot.'
+                  : `${active.members.filter((m) => m.perpetual).length} com dados de Futures.`}
             </p>
-            <DualTime iso={active.selectedAt} prefix="Selecionadas em:" />
+            <DualTime iso={active.selectedAt} prefix={text.selected} />
             {active.changes &&
               (active.changes.added.length > 0 || active.changes.removed.length > 0) && (
                 <div className="flex flex-col gap-1">
@@ -477,8 +509,15 @@ function UniverseCard({ universe }: { universe: AdminUniverse }) {
           </>
         ) : (
           <p className="text-muted-foreground">
-            Nenhuma seleção ainda. O worker escolhe as moedas assim que conseguir consultar a
+            Nenhuma seleção ainda. O worker escolhe as {text.unit} assim que conseguir consultar a
             Binance.
+          </p>
+        )}
+        {stocks && universe.pendingClassification.length > 0 && (
+          <p className="text-warning">
+            Pares novos que parecem ações tokenizadas e ainda não estão na lista oficial:{' '}
+            {universe.pendingClassification.join(', ')}. Ficam fora das duas seções até a lista ser
+            revisada.
           </p>
         )}
         {failed && (

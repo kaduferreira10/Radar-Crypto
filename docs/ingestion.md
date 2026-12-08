@@ -27,16 +27,16 @@ em `packages/binance`.
    backfill pular o histórico.
 6. **Jobs periódicos.**
 
-| Job                 | Frequência                     | O que faz                                                                                                     |
-| ------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `catch-up`          | 5 min e a cada reconexão do WS | Busca no REST os candles fechados desde o último gravado. Se a série está em dia, não faz nenhuma requisição. |
-| `gap-repair`        | 1 h                            | Procura buracos na série gravada (`data_gap` OPEN) e tenta preencher pela Binance.                            |
-| `futures-metrics`   | 1 h (só com Futures)           | Coleta funding, open interest (1h) e long/short em dois tipos: contas globais e posições dos top traders.     |
-| `liquidation-flush` | 1 min (só com Futures)         | Grava os agregados de liquidação por hora e lado.                                                             |
-| `storage-check`     | 1 h                            | Mede o tamanho do banco e alerta em 70% (warn) e 85% (error) do limite.                                       |
-| `retention`         | 24 h                           | Expurga, em lotes de 5.000 linhas, os dados fora da janela de retenção.                                       |
-| `analysis`          | 1 min                          | Roda o ciclo devido de cada estratégia, só para os ativos que ainda não têm análise daquele gatilho.          |
-| `universe-refresh`  | verifica a cada 5 min          | Seleção inicial e atualização semanal (segundas, 00:30 UTC). Ver "Troca da lista" abaixo.                     |
+| Job                 | Frequência                     | O que faz                                                                                                                                              |
+| ------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `catch-up`          | 5 min e a cada reconexão do WS | Busca no REST os candles fechados desde o último gravado. Se a série está em dia, não faz nenhuma requisição.                                          |
+| `gap-repair`        | 1 h                            | Procura buracos na série gravada (`data_gap` OPEN) e tenta preencher pela Binance.                                                                     |
+| `futures-metrics`   | 1 h (só com Futures)           | Coleta funding, open interest (1h) e long/short em dois tipos: contas globais e posições dos top traders.                                              |
+| `liquidation-flush` | 1 min (só com Futures)         | Grava os agregados de liquidação por hora e lado.                                                                                                      |
+| `storage-check`     | 1 h                            | Mede o tamanho do banco e alerta em 70% (warn) e 85% (error) do limite.                                                                                |
+| `retention`         | 24 h                           | Expurga, em lotes de 5.000 linhas, os dados fora da janela de retenção.                                                                                |
+| `analysis`          | 1 min                          | Roda o ciclo devido de cada estratégia, só para os ativos que ainda não têm análise daquele gatilho.                                                   |
+| `universe-refresh`  | verifica a cada 5 min          | Seleção inicial e atualização semanal (segundas, 00:30 UTC). Seleciona as duas seções (criptomoedas e ações tokenizadas). Ver "Troca da lista" abaixo. |
 
 ### Troca da lista sem parar a coleta
 

@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { TOKENIZED_STOCK_DISCLAIMER } from '@cryptoradar/core';
 import { stubApi, syntheticMeta, syntheticRadar } from '../testing/fixtures.ts';
 import { renderAt } from '../testing/render.tsx';
 
@@ -61,6 +62,32 @@ describe('Radar', () => {
     const day = screen.getByRole('tab', { name: 'Day' });
     fireEvent.mouseDown(day, { button: 0 });
     await waitFor(() => expect(calls).toContain('/v1/radar?strategy=DAY_TRADE'));
+  });
+
+  it('ações tokenizadas ficam numa seção separada, com aviso próprio', async () => {
+    const calls = stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({
+        body: {
+          ...syntheticRadar(),
+          assetClass: 'TOKENIZED_STOCK',
+          assetDisclaimer: TOKENIZED_STOCK_DISCLAIMER,
+          items: [],
+        },
+      }),
+    });
+    renderAt('/?secao=acoes');
+    expect(await screen.findByText('Nenhuma ação tokenizada selecionada ainda.')).toBeTruthy();
+    expect(calls).toContain('/v1/radar?strategy=SWING_TRADE&assetClass=TOKENIZED_STOCK');
+    expect(screen.getByText(TOKENIZED_STOCK_DISCLAIMER)).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: 'Ações tokenizadas' }).getAttribute('aria-selected'),
+    ).toBe('true');
+
+    // Volta para cripto: pede o radar sem o parâmetro (o padrão da API).
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Criptomoedas' }), { button: 0 });
+    await waitFor(() => expect(calls).toContain('/v1/radar?strategy=SWING_TRADE'));
+    expect(screen.queryByText(TOKENIZED_STOCK_DISCLAIMER)).toBeNull();
   });
 
   it('mostra a faixa de dados desatualizados quando o worker parou', async () => {

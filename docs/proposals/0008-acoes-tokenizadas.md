@@ -1,9 +1,10 @@
 # Proposta 0008 — Ações tokenizadas (bStocks)
 
-- Status: **aguardando aprovação**
+- Status: **aprovada (S1 a S5) e implementada** em 2026-12-08
 - Data: 2026-12-08
-- Nada foi implementado. Há mudança no banco (seção 5), por isso precisa de
-  aprovação antes.
+- Migração `20261208133949_tokenized_stocks` aplicada só no PostgreSQL local.
+  **Supabase: pendente**, só com autorização separada.
+- Regras em [docs/universe.md](../universe.md#ações-tokenizadas-seção-separada).
 
 ## 1. O que são
 

@@ -1,4 +1,10 @@
-import { INFORMATIONAL_DISCLAIMER, StrategySchema, type Strategy } from '@cryptoradar/core';
+import {
+  INFORMATIONAL_DISCLAIMER,
+  StrategySchema,
+  TOKENIZED_STOCK_DISCLAIMER,
+  type AssetClass,
+  type Strategy,
+} from '@cryptoradar/core';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { DirectionLabel, StrengthBar } from '../components/direction.tsx';
@@ -27,6 +33,8 @@ import {
   STRATEGY_LABEL,
 } from '../lib/format.ts';
 import {
+  assetClassFromParam,
+  ASSET_CLASS_PARAM,
   directionFromParam,
   DIRECTION_PARAM,
   paramOf,
@@ -39,10 +47,12 @@ export function RadarPage() {
   const [params, setParams] = useSearchParams();
   const strategy = strategyFromParam(params.get('estrategia'));
   const direction = directionFromParam(params.get('direcao'));
+  const assetClass = assetClassFromParam(params.get('secao'));
+  const stocks = assetClass === 'TOKENIZED_STOCK';
 
   const radar = useQuery({
-    queryKey: ['radar', strategy],
-    queryFn: ({ signal }) => api.radar(strategy, signal),
+    queryKey: ['radar', strategy, assetClass],
+    queryFn: ({ signal }) => api.radar(strategy, assetClass, signal),
     // Preço = último fechamento de 15m; atualizado a cada 60 s (sem preço "ao vivo", F3).
     refetchInterval: 60_000,
   });
@@ -69,6 +79,29 @@ export function RadarPage() {
         </p>
       </div>
       <DisclaimerNotice text={radar.data?.disclaimer ?? INFORMATIONAL_DISCLAIMER} />
+
+      {/* Seções separadas: ações tokenizadas nunca entram no ranking de cripto. */}
+      <Tabs
+        value={assetClass}
+        onValueChange={(v) =>
+          update('secao', v === 'CRYPTO' ? null : paramOf(ASSET_CLASS_PARAM, v as AssetClass))
+        }
+      >
+        <TabsList aria-label="Seção">
+          <TabsTrigger value="CRYPTO">Criptomoedas</TabsTrigger>
+          <TabsTrigger value="TOKENIZED_STOCK">Ações tokenizadas</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {stocks && (
+        <>
+          <DisclaimerNotice text={radar.data?.assetDisclaimer ?? TOKENIZED_STOCK_DISCLAIMER} />
+          <p className="text-xs text-muted-foreground">
+            Negociadas na Binance desde junho de 2026, essas ações ainda têm pouco histórico: a
+            análise Day costuma estar completa, mas Swing e Position podem aparecer como parciais ou
+            com dados insuficientes até acumular velas suficientes.
+          </p>
+        </>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs
@@ -120,7 +153,11 @@ export function RadarPage() {
         </p>
       )}
       {radar.data && visible.length === 0 && (
-        <p className="text-muted-foreground">Nenhum ativo com esse filtro.</p>
+        <p className="text-muted-foreground">
+          {items.length === 0 && stocks
+            ? 'Nenhuma ação tokenizada selecionada ainda.'
+            : 'Nenhum ativo com esse filtro.'}
+        </p>
       )}
       {visible.length > 0 && (
         <Table>

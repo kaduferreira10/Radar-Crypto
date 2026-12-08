@@ -58,24 +58,29 @@ de hospedagem.
 
 ## Rotas da API
 
-| Rota                        | Acesso  | Conteúdo                                   |
-| --------------------------- | ------- | ------------------------------------------ |
-| `GET /admin/setup`          | público | Se o primeiro acesso está pendente         |
-| `POST /admin/setup`         | público | Cria a conta (código, nome, e-mail, senha) |
-| `POST /auth/sign-in/email`  | público | Login (biblioteca)                         |
-| `POST /auth/sign-out`       | sessão  | Sair                                       |
-| `GET /admin/me`             | sessão  | Nome e e-mail                              |
-| `GET /admin/status`         | sessão  | Saúde do sistema                           |
-| `GET /admin/universe`       | sessão  | Moedas acompanhadas (ver abaixo)           |
-| `GET /admin/settings`       | sessão  | Configuração atual e disponibilidade da IA |
-| `PUT /admin/settings/:key`  | sessão  | Altera e registra no histórico             |
-| `GET /admin/changes?limit=` | sessão  | Histórico, do mais novo para o mais antigo |
+| Rota                           | Acesso  | Conteúdo                                   |
+| ------------------------------ | ------- | ------------------------------------------ |
+| `GET /admin/setup`             | público | Se o primeiro acesso está pendente         |
+| `POST /admin/setup`            | público | Cria a conta (código, nome, e-mail, senha) |
+| `POST /auth/sign-in/email`     | público | Login (biblioteca)                         |
+| `POST /auth/sign-out`          | sessão  | Sair                                       |
+| `GET /admin/me`                | sessão  | Nome e e-mail                              |
+| `GET /admin/status`            | sessão  | Saúde do sistema                           |
+| `GET /admin/universe?segment=` | sessão  | Seleção vigente de uma seção (ver abaixo)  |
+| `GET /admin/settings`          | sessão  | Configuração atual e disponibilidade da IA |
+| `PUT /admin/settings/:key`     | sessão  | Altera e registra no histórico             |
+| `GET /admin/changes?limit=`    | sessão  | Histórico, do mais novo para o mais antigo |
 
 O cartão **Moedas acompanhadas** (`GET /admin/universe`) mostra a seleção
 vigente (quantas moedas, quantas passaram nos critérios, versão dos critérios,
 se Futures estava disponível), quem entrou e quem saiu na última seleção com o
 motivo, a lista com o volume mediano diário, a última tentativa de atualização
 (com os motivos, se foi recusada) e a próxima atualização agendada.
+
+O cartão **Ações tokenizadas acompanhadas** (`?segment=TOKENIZED_STOCK`) mostra
+o mesmo para a seção de ações e avisa quando aparece um par novo com cara de
+ação tokenizada que ainda não está na lista oficial (`pendingClassification`):
+ele fica fora das duas seções até a lista ser revisada.
 
 ## Banco
 

@@ -1,4 +1,9 @@
-import { diffUniverse, type UniverseChanges, type UniverseResult } from '@cryptoradar/binance';
+import {
+  diffUniverse,
+  type UniverseChanges,
+  type UniverseResult,
+  type UniverseSegment,
+} from '@cryptoradar/binance';
 import type { PrismaClient } from '@cryptoradar/db';
 
 export interface ActiveUniverseMember {
@@ -42,8 +47,9 @@ export async function saveUniverseSnapshot(
   });
   return db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${UNIVERSE_LOCK_KEY})`;
+    const segment = result.criteria.segment;
     const previous = await tx.universeSnapshot.findFirst({
-      where: { isActive: true },
+      where: { isActive: true, segment },
       select: { members: { select: { spot: { select: { symbol: true } } } } },
     });
     const changes = diffUniverse(previous?.members.map((m) => m.spot.symbol) ?? [], result);
@@ -53,7 +59,10 @@ export async function saveUniverseSnapshot(
         data: { firstDailyOpenTime: new Date(m.firstDailyOpenTime) },
       });
     }
-    await tx.universeSnapshot.updateMany({ where: { isActive: true }, data: { isActive: false } });
+    await tx.universeSnapshot.updateMany({
+      where: { isActive: true, segment },
+      data: { isActive: false },
+    });
     const snapshot = await tx.universeSnapshot.create({
       data: {
         asOf: new Date(result.asOf),
@@ -61,6 +70,7 @@ export async function saveUniverseSnapshot(
         exclusions: JSON.parse(JSON.stringify(result.excluded)),
         eligibleCount: result.eligibleCount,
         method: result.method,
+        segment,
         changes: JSON.parse(JSON.stringify(changes)),
         isActive: true,
         members: {
@@ -87,12 +97,13 @@ export async function knownFirstDailyOpenTimes(db: PrismaClient): Promise<Record
 
 export async function activeUniverse(
   db: PrismaClient,
+  segment: UniverseSegment = 'CRYPTO',
 ): Promise<
   | { snapshotId: number; asOf: number; createdAt: number; members: ActiveUniverseMember[] }
   | undefined
 > {
   const snapshot = await db.universeSnapshot.findFirst({
-    where: { isActive: true },
+    where: { isActive: true, segment },
     include: {
       members: {
         orderBy: { rank: 'asc' },

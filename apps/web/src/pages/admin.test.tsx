@@ -25,7 +25,7 @@ function stub(routes: Record<string, Handler>) {
         ...(init?.credentials ? { credentials: init.credentials } : {}),
         ...(typeof init?.body === 'string' ? { body: JSON.parse(init.body) as unknown } : {}),
       });
-      const handler = routes[url.pathname];
+      const handler = routes[url.pathname + url.search] ?? routes[url.pathname];
       const res = handler
         ? handler(init)
         : { status: 404, body: { error: { code: 'NOT_FOUND', message: 'x' } } };
@@ -78,6 +78,8 @@ const STATUS = {
   aiUsage: null,
 };
 const UNIVERSE = {
+  segment: 'CRYPTO',
+  pendingClassification: ['XYZBUSDT'],
   active: {
     snapshotId: 2,
     selectedAt: now,
@@ -113,6 +115,13 @@ const UNIVERSE = {
     errorCode: 'UniverseChangeRejectedError',
     problems: ['apenas 12 elegíveis (mínimo 30)'],
   },
+  nextScheduledAt: now,
+};
+const STOCK_UNIVERSE = {
+  segment: 'TOKENIZED_STOCK',
+  pendingClassification: ['XYZBUSDT'],
+  active: null,
+  lastAttempt: null,
   nextScheduledAt: now,
 };
 const VALUE = {
@@ -202,7 +211,8 @@ describe('Painel do administrador', () => {
       '/admin/setup': () => ({ body: { needed: false, codeConfigured: false } }),
       '/admin/me': () => ({ body: ME }),
       '/admin/status': () => ({ body: STATUS }),
-      '/admin/universe': () => ({ body: UNIVERSE }),
+      '/admin/universe?segment=CRYPTO': () => ({ body: UNIVERSE }),
+      '/admin/universe?segment=TOKENIZED_STOCK': () => ({ body: STOCK_UNIVERSE }),
       '/admin/settings': () => ({ body: SETTINGS }),
       '/admin/changes': () => ({ body: { items: [] } }),
       '/admin/settings/interpretation': () => ({ body: { changed: true } }),
@@ -220,6 +230,10 @@ describe('Painel do administrador', () => {
     expect(screen.getByText('Saiu CCCUSDT: volume abaixo do mínimo')).toBeTruthy();
     expect(screen.getByText(/US\$ 2,5 mi\/dia/)).toBeTruthy();
     expect(screen.getByText(/apenas 12 elegíveis.*A lista atual continua valendo/)).toBeTruthy();
+    // Ações tokenizadas: cartão próprio e aviso de par novo sem classificação (só nele).
+    expect(await screen.findByText('Ações tokenizadas acompanhadas')).toBeTruthy();
+    expect(screen.getByText(/O worker escolhe as ações/)).toBeTruthy();
+    expect(screen.getAllByText(/ainda não estão na lista oficial: XYZBUSDT/)).toHaveLength(1);
     expect(await screen.findByText(/Indisponível: A proposta 0004/)).toBeTruthy();
     const radios = screen.getAllByRole('radio');
     expect((radios[1] as HTMLInputElement).disabled).toBe(true);

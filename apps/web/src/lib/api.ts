@@ -1,8 +1,10 @@
 import {
+  ASSET_CLASSES,
   DirectionSchema,
   HorizonSchema,
   IntervalSchema,
   StrategySchema,
+  type AssetClass,
   type Interval,
   type Strategy,
 } from '@cryptoradar/core';
@@ -25,6 +27,8 @@ const PriceSchema = z
   .nullable();
 export type Price = z.infer<typeof PriceSchema>;
 
+const AssetClassSchema = z.enum(ASSET_CLASSES);
+
 const RadarItemSchema = z.object({
   symbol: z.string(),
   baseAsset: z.string(),
@@ -45,6 +49,9 @@ const RadarSchema = z.object({
   strategy: StrategySchema,
   horizon: HorizonSchema,
   engineVersion: z.string(),
+  // Defaults: fotos antigas da demonstração não têm estes campos (eram só cripto).
+  assetClass: AssetClassSchema.default('CRYPTO'),
+  assetDisclaimer: z.string().nullable().default(null),
   items: z.array(RadarItemSchema),
 });
 export type Radar = z.infer<typeof RadarSchema>;
@@ -91,6 +98,8 @@ const AssetSchema = z.object({
   symbol: z.string(),
   baseAsset: z.string(),
   quoteAsset: z.string(),
+  assetClass: AssetClassSchema.default('CRYPTO'),
+  assetDisclaimer: z.string().nullable().default(null),
   tickSize: Decimal.nullable(),
   engineVersion: z.string(),
   price: PriceSchema,
@@ -186,8 +195,15 @@ export const api = {
   /** Só no modo demonstração: quando a foto dos dados foi tirada. */
   snapshotInfo: (signal?: AbortSignal) =>
     getJson('/v1/snapshot-info', z.object({ takenAt: IsoDate, symbols: z.number() }), signal),
-  radar: (strategy: Strategy, signal?: AbortSignal) =>
-    getJson(`/v1/radar?strategy=${strategy}`, RadarSchema, signal),
+  // Cripto sem o parâmetro (padrão da API): mantém o mesmo arquivo na foto da demonstração.
+  radar: (strategy: Strategy, assetClass: AssetClass = 'CRYPTO', signal?: AbortSignal) =>
+    getJson(
+      assetClass === 'CRYPTO'
+        ? `/v1/radar?strategy=${strategy}`
+        : `/v1/radar?strategy=${strategy}&assetClass=${assetClass}`,
+      RadarSchema,
+      signal,
+    ),
   asset: (symbol: string, signal?: AbortSignal) =>
     getJson(`/v1/assets/${encodeURIComponent(symbol)}`, AssetSchema, signal),
   history: (symbol: string, strategy: Strategy, limit: number, signal?: AbortSignal) =>

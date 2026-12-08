@@ -9,6 +9,7 @@ import {
 import type { Kline } from '../kline.ts';
 import {
   assessUniverseChange,
+  DEFAULT_STOCK_UNIVERSE_CRITERIA,
   DEFAULT_UNIVERSE_CRITERIA,
   diffUniverse,
   isLeveragedToken,
@@ -305,5 +306,84 @@ describe('mudanças e travas de sanidade', () => {
     });
     expect(big.ok).toBe(false);
     expect(big.problems[0]).toMatch(/2 de 3 moedas sairiam/);
+  });
+});
+
+describe('ações tokenizadas (proposta 0008)', () => {
+  const SINCE = ASOF - 400 * DAY_MS;
+  const stocks = {
+    XXXB: { name: 'Ação X', kind: 'STOCK', listedOn: '2025-01-01', source: 'teste' },
+    ETFB: { name: 'ETF Y', kind: 'ETF', listedOn: '2025-01-01', source: 'teste' },
+    LEVB: { name: 'ETF 3x', kind: 'LEVERAGED_ETF', listedOn: '2025-01-01', source: 'teste' },
+    REVB: { name: null, kind: 'NEEDS_REVIEW', listedOn: '2025-01-01', source: 'teste' },
+  } as const;
+  const input = () => {
+    const i = inputWith({
+      AAA: '900',
+      XXXB: '800',
+      ETFB: '700',
+      LEVB: '600',
+      REVB: '500',
+      NEWB: '400',
+    });
+    // bStocks e o par desconhecido foram listados depois do lançamento (há ~200 dias).
+    for (const n of ['XXXB', 'ETFB', 'LEVB', 'REVB', 'NEWB']) {
+      (i.firstDailyOpenTime as Record<string, number>)[`${n}USDT`] = ASOF - 200 * DAY_MS;
+    }
+    return i;
+  };
+  const criteria = (base: UniverseCriteria): UniverseCriteria => ({
+    ...base,
+    minMedianQuoteVolume: '0',
+    minMedianTrades: 0,
+    tokenizedStocks: stocks,
+    stockListingsSince: SINCE,
+  });
+
+  it('criptomoedas: bStocks ficam de fora; par novo terminado em B fica pendente de revisão', () => {
+    const r = selectUniverse(input(), criteria(DEFAULT_UNIVERSE_CRITERIA));
+    expect(r.members.map((m) => m.spotSymbol)).toEqual(['AAAUSDT']);
+    expect(reasons(r)).toEqual({
+      XXXBUSDT: 'TOKENIZED_STOCK',
+      ETFBUSDT: 'TOKENIZED_STOCK',
+      LEVBUSDT: 'TOKENIZED_STOCK',
+      REVBUSDT: 'TOKENIZED_STOCK',
+      NEWBUSDT: 'PENDING_CLASSIFICATION',
+    });
+  });
+
+  it('par revisado como cripto volta a concorrer normalmente', () => {
+    const r = selectUniverse(input(), {
+      ...criteria(DEFAULT_UNIVERSE_CRITERIA),
+      reviewedCryptoBaseAssets: ['NEWB'],
+      minHistoryDays: 30,
+    });
+    expect(r.members.map((m) => m.spotSymbol)).toEqual(['AAAUSDT', 'NEWBUSDT']);
+  });
+
+  it('ações: só ação/ETF da lista; alavancado e não conferido ficam de fora com motivo', () => {
+    const r = selectUniverse(input(), criteria(DEFAULT_STOCK_UNIVERSE_CRITERIA));
+    expect(r.members.map((m) => m.spotSymbol)).toEqual(['XXXBUSDT', 'ETFBUSDT']);
+    // Fora da lista (AAA, NEWB) nem aparece: não é desta seção.
+    expect(reasons(r)).toEqual({ LEVBUSDT: 'LEVERAGED_TOKEN', REVBUSDT: 'PENDING_CLASSIFICATION' });
+  });
+
+  it('ações exigem 90 dias de histórico', () => {
+    const i = input();
+    (i.firstDailyOpenTime as Record<string, number>)['ETFBUSDT'] = ASOF - 60 * DAY_MS;
+    const r = selectUniverse(i, criteria(DEFAULT_STOCK_UNIVERSE_CRITERIA));
+    expect(reasons(r)['ETFBUSDT']).toBe('INSUFFICIENT_HISTORY');
+  });
+
+  it('a lista real tem fonte para cada item e nenhuma cripto conhecida', () => {
+    for (const [base, info] of Object.entries(DEFAULT_UNIVERSE_CRITERIA.tokenizedStocks)) {
+      expect(base.endsWith('B')).toBe(true);
+      expect(info.source).toMatch(/^https:\/\//);
+      expect(info.listedOn).toMatch(/^2026-\d\d-\d\d$/);
+      expect(info.kind === 'NEEDS_REVIEW' || info.name !== null).toBe(true);
+    }
+    for (const crypto of ['BNB', 'ARB', 'QNT', 'BTC']) {
+      expect(DEFAULT_UNIVERSE_CRITERIA.tokenizedStocks[crypto]).toBeUndefined();
+    }
   });
 });

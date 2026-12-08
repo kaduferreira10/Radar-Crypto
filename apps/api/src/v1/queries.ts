@@ -1,4 +1,4 @@
-import type { Interval, Strategy } from '@cryptoradar/core';
+import type { AssetClass, Interval, Strategy } from '@cryptoradar/core';
 import { Prisma, type PrismaClient } from '@cryptoradar/db';
 
 /**
@@ -23,8 +23,13 @@ export interface RadarRow {
   tick_size: string | null;
 }
 
-/** Análise mais recente de cada ativo na estratégia, para a versão do motor. */
-export function latestAnalyses(db: PrismaClient, strategy: Strategy, engineVersion: string) {
+/** Análise mais recente de cada ativo da classe na estratégia, para a versão do motor. */
+export function latestAnalyses(
+  db: PrismaClient,
+  strategy: Strategy,
+  engineVersion: string,
+  assetClass: AssetClass,
+) {
   return db.$queryRaw<RadarRow[]>`
     SELECT DISTINCT ON (a."spot_instrument_id")
       a."spot_instrument_id" AS instrument_id, i."symbol", i."base_asset", a."as_of",
@@ -33,6 +38,7 @@ export function latestAnalyses(db: PrismaClient, strategy: Strategy, engineVersi
     FROM "cryptoradar"."analysis" a
     JOIN "cryptoradar"."instrument" i ON i."id" = a."spot_instrument_id"
     WHERE a."strategy" = ${strategy}::"cryptoradar"."Strategy" AND a."engine_version" = ${engineVersion}
+      AND i."asset_class" = ${assetClass}::"cryptoradar"."AssetClass"
     ORDER BY a."spot_instrument_id", a."as_of" DESC`;
 }
 
@@ -68,7 +74,14 @@ export function latestPrices(db: PrismaClient, instrumentIds: readonly number[])
 export async function findPublicAsset(db: PrismaClient, symbol: string, engineVersion: string) {
   const instrument = await db.instrument.findUnique({
     where: { market_symbol: { market: 'SPOT', symbol } },
-    select: { id: true, symbol: true, baseAsset: true, quoteAsset: true, tickSize: true },
+    select: {
+      id: true,
+      symbol: true,
+      baseAsset: true,
+      quoteAsset: true,
+      tickSize: true,
+      assetClass: true,
+    },
   });
   if (!instrument) return null;
   const any = await db.analysis.findFirst({

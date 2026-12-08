@@ -2,6 +2,12 @@ import { compareNonNegativeDecimals } from '../decimal.ts';
 import type { Kline } from '../kline.ts';
 import type { SpotSymbol } from '../rest/spot.ts';
 import type { UsdmSymbol } from '../rest/usdm.ts';
+import {
+  BSTOCKS_LAUNCH_TIME,
+  REVIEWED_CRYPTO_BASE_ASSETS,
+  TOKENIZED_STOCKS,
+  type TokenizedStock,
+} from './tokenized-stocks.ts';
 
 /**
  * Seleção do universo de moedas acompanhadas (proposta 0007, critérios v2).
@@ -59,9 +65,13 @@ export const LEVERAGED_SUFFIX_PAIRS: readonly (readonly [string, string])[] = [
   ['BULL', 'BEAR'],
 ];
 
+/** Seção do radar: as criptomoedas ou as ações tokenizadas (proposta 0008). */
+export type UniverseSegment = 'CRYPTO' | 'TOKENIZED_STOCK';
+
 export interface UniverseCriteria {
   /** Versão dos critérios; muda a cada alteração de regra ou valor. */
   version: string;
+  segment: UniverseSegment;
   quoteAsset: string;
   targetSize: number;
   /** Janela (dias) do volume e dos negócios medianos. */
@@ -93,10 +103,20 @@ export interface UniverseCriteria {
    * (ex.: contratos com multiplicador). Vazio por padrão: sem adivinhar.
    */
   perpetualAliases: Readonly<Record<string, string>>;
+  /** Lista explícita de bStocks (tokenized-stocks.ts). */
+  tokenizedStocks: Readonly<Record<string, TokenizedStock>>;
+  /**
+   * Pares com base terminada em "B" listados a partir deste instante e fora das
+   * listas ficam PENDING_CLASSIFICATION (podem ser bStocks ainda não conferidos).
+   */
+  stockListingsSince: number;
+  /** Bases terminadas em "B", listadas depois do lançamento, já conferidas como cripto. */
+  reviewedCryptoBaseAssets: readonly string[];
 }
 
 export const DEFAULT_UNIVERSE_CRITERIA: UniverseCriteria = {
-  version: '2.1.0',
+  version: '2.2.0',
+  segment: 'CRYPTO',
   quoteAsset: 'USDT',
   targetSize: 50,
   volumeWindowDays: 30,
@@ -110,6 +130,23 @@ export const DEFAULT_UNIVERSE_CRITERIA: UniverseCriteria = {
   requirePerpetual: false,
   minPerpetualAgeDays: 90,
   perpetualAliases: {},
+  tokenizedStocks: TOKENIZED_STOCKS,
+  stockListingsSince: BSTOCKS_LAUNCH_TIME,
+  reviewedCryptoBaseAssets: REVIEWED_CRYPTO_BASE_ASSETS,
+};
+
+/**
+ * Seção "Ações tokenizadas" (proposta 0008, critérios v1.0.0): só bStocks da
+ * lista explícita (ação ou ETF comum), até 10, com 90 dias de histórico e os
+ * mesmos mínimos de liquidez das criptomoedas. Sem Futures.
+ */
+export const DEFAULT_STOCK_UNIVERSE_CRITERIA: UniverseCriteria = {
+  ...DEFAULT_UNIVERSE_CRITERIA,
+  version: '1.0.0',
+  segment: 'TOKENIZED_STOCK',
+  targetSize: 10,
+  retainUntilRank: 12,
+  minHistoryDays: 90,
 };
 
 export type ExclusionReason =
@@ -127,7 +164,11 @@ export type ExclusionReason =
   | 'PEGGED_PRICE'
   | 'LOW_VOLUME'
   | 'LOW_TRADES'
-  | 'BELOW_CUTOFF';
+  | 'BELOW_CUTOFF'
+  /** bStock (lista explícita): fica fora do ranking das criptomoedas. */
+  | 'TOKENIZED_STOCK'
+  /** Pode ser bStock ainda não conferido (ou bStock cujo produto falta conferir). */
+  | 'PENDING_CLASSIFICATION';
 
 export interface UniverseInput {
   /** Instante de referência (epoch ms): início do dia UTC atual. */
@@ -260,12 +301,42 @@ export function cheapExclusion(
     return 'SPOT_NOT_TRADING';
   }
   const base = spot.baseAsset.toUpperCase();
+  const stock = criteria.tokenizedStocks[base];
+  if (criteria.segment === 'CRYPTO') {
+    if (stock) return 'TOKENIZED_STOCK';
+  } else {
+    if (!stock) return 'OUT_OF_SCOPE';
+    if (stock.kind === 'LEVERAGED_ETF') return 'LEVERAGED_TOKEN';
+    if (stock.kind === 'NEEDS_REVIEW') return 'PENDING_CLASSIFICATION';
+    return null;
+  }
   if (criteria.excludedBaseAssets.some((a) => a.toUpperCase() === base)) {
     return 'EXCLUDED_BASE_ASSET';
   }
   if (criteria.wrappedBaseAssets.some((a) => a.toUpperCase() === base)) return 'WRAPPED_ASSET';
   if (isLeveragedToken(base, listed)) return 'LEVERAGED_TOKEN';
   return null;
+}
+
+/**
+ * Par que pode ser um bStock ainda fora da lista: base terminada em "B",
+ * primeiro candle a partir do lançamento dos bStocks e não conferido como
+ * cripto. Fica fora das criptomoedas até alguém revisar (aviso no painel).
+ */
+export function isUnclassifiedStockCandidate(
+  baseAsset: string,
+  firstDailyOpenTime: number,
+  criteria: UniverseCriteria,
+): boolean {
+  const base = baseAsset.toUpperCase();
+  return (
+    criteria.segment === 'CRYPTO' &&
+    base.length >= 3 &&
+    base.endsWith('B') &&
+    firstDailyOpenTime >= criteria.stockListingsSince &&
+    criteria.tokenizedStocks[base] === undefined &&
+    !criteria.reviewedCryptoBaseAssets.some((a) => a.toUpperCase() === base)
+  );
 }
 
 /** Preço preso a 1 USDT, medido nos candles da janela (classificação, não valor gravado). */
@@ -345,6 +416,10 @@ export function selectUniverse(
     const klines = input.dailyKlines[spot.symbol];
     if (firstOpen === undefined || klines === undefined) {
       exclude('MISSING_DAILY_KLINES');
+      continue;
+    }
+    if (isUnclassifiedStockCandidate(spot.baseAsset, firstOpen, criteria)) {
+      exclude('PENDING_CLASSIFICATION');
       continue;
     }
     if (input.asOf - firstOpen < criteria.minHistoryDays * DAY_MS) {
@@ -464,6 +539,12 @@ export interface UniverseSanityLimits {
 
 export const DEFAULT_SANITY_LIMITS: UniverseSanityLimits = {
   minEligible: 30,
+  maxRemovedRatio: 0.5,
+};
+
+/** Ações tokenizadas: lista menor, mínimo de 5 elegíveis. */
+export const DEFAULT_STOCK_SANITY_LIMITS: UniverseSanityLimits = {
+  minEligible: 5,
   maxRemovedRatio: 0.5,
 };
 

@@ -1,7 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import {
+  ASSET_CLASSES,
   INFORMATIONAL_DISCLAIMER,
+  TOKENIZED_STOCK_DISCLAIMER,
   IntervalSchema,
   StrategySchema,
   type Direction,
@@ -14,6 +16,8 @@ import * as q from './queries.ts';
 
 const SymbolSchema = z.string().regex(/^[A-Z0-9]{2,40}$/, 'símbolo inválido (ex.: BTCUSDT)');
 const DirectionFilter = z.enum(['BULLISH', 'BEARISH', 'NEUTRAL']);
+/** Seção do radar; sem o parâmetro, as criptomoedas (compatível com a v1 original). */
+const AssetClassFilter = z.enum(ASSET_CLASSES).default('CRYPTO');
 
 /** Cabeçalho de cache: dados mudam no fechamento de candle; 30 s de frescor basta. */
 const CACHE_SHORT = 'public, max-age=30, stale-while-revalidate=60';
@@ -110,11 +114,15 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
 
   app.get('/radar', async (c) => {
     const parsed = z
-      .object({ strategy: StrategySchema, direction: DirectionFilter.optional() })
+      .object({
+        strategy: StrategySchema,
+        direction: DirectionFilter.optional(),
+        assetClass: AssetClassFilter,
+      })
       .safeParse(c.req.query());
     if (!parsed.success) return invalid(c, parsed.error);
-    const { strategy, direction } = parsed.data;
-    const rows = await q.latestAnalyses(db, strategy, engineVersion);
+    const { strategy, direction, assetClass } = parsed.data;
+    const rows = await q.latestAnalyses(db, strategy, engineVersion, assetClass);
     const prices = new Map(
       (
         await q.latestPrices(
@@ -159,6 +167,8 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
     c.header('Cache-Control', CACHE_SHORT);
     return c.json({
       disclaimer: INFORMATIONAL_DISCLAIMER,
+      assetClass,
+      assetDisclaimer: assetClass === 'TOKENIZED_STOCK' ? TOKENIZED_STOCK_DISCLAIMER : null,
       strategy,
       horizon: ENGINE_CONFIG.strategies[strategy].horizon,
       engineVersion,
@@ -195,6 +205,8 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
     c.header('Cache-Control', CACHE_SHORT);
     return c.json({
       disclaimer: INFORMATIONAL_DISCLAIMER,
+      assetClass: asset.assetClass,
+      assetDisclaimer: asset.assetClass === 'TOKENIZED_STOCK' ? TOKENIZED_STOCK_DISCLAIMER : null,
       symbol: asset.symbol,
       baseAsset: asset.baseAsset,
       quoteAsset: asset.quoteAsset,
@@ -236,6 +248,7 @@ export function createV1Routes(db: PrismaClient, options: { engineVersion?: stri
     c.header('Cache-Control', CACHE_SHORT);
     return c.json({
       disclaimer: INFORMATIONAL_DISCLAIMER,
+      assetDisclaimer: asset.assetClass === 'TOKENIZED_STOCK' ? TOKENIZED_STOCK_DISCLAIMER : null,
       symbol: asset.symbol,
       strategy,
       engineVersion,

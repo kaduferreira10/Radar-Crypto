@@ -2,11 +2,13 @@ import {
   assessUniverseChange,
   collectUniverse,
   DEFAULT_SANITY_LIMITS,
+  DEFAULT_STOCK_SANITY_LIMITS,
   DEFAULT_UNIVERSE_CRITERIA,
   type SpotMarketClient,
   type UniverseChanges,
   type UniverseCriteria,
   type UniverseSanityLimits,
+  type UniverseSegment,
   type UsdmMarketClient,
 } from '@cryptoradar/binance';
 import type { PrismaClient } from '@cryptoradar/db';
@@ -18,8 +20,13 @@ import {
   saveUniverseSnapshot,
 } from '../repositories/universe.ts';
 
-/** Nome do job em ingestion_run (lido também pelo painel do administrador). */
-export const UNIVERSE_REFRESH_JOB = 'universe:refresh';
+/** Nome do job em ingestion_run por seção (lido também pelo painel do administrador). */
+export const UNIVERSE_REFRESH_JOBS = {
+  CRYPTO: 'universe:refresh',
+  TOKENIZED_STOCK: 'universe:refresh:stocks',
+} as const satisfies Record<UniverseSegment, string>;
+/** Seleção das criptomoedas (nome mantido por compatibilidade). */
+export const UNIVERSE_REFRESH_JOB = UNIVERSE_REFRESH_JOBS.CRYPTO;
 
 /** Seleção recusada pelas travas de sanidade: a vigente continua valendo. */
 export class UniverseChangeRejectedError extends IngestionRunError {
@@ -55,18 +62,23 @@ export async function refreshUniverse(options: {
 }): Promise<UniverseRefreshResult> {
   const { db, spot, usdm } = options;
   const criteria = options.criteria ?? DEFAULT_UNIVERSE_CRITERIA;
-  const limits = options.limits ?? DEFAULT_SANITY_LIMITS;
-  return withIngestionRun(db, UNIVERSE_REFRESH_JOB, async () => {
-    const previous = (await activeUniverse(db))?.members.map((m) => m.spot.symbol) ?? [];
+  const limits =
+    options.limits ??
+    (criteria.segment === 'CRYPTO' ? DEFAULT_SANITY_LIMITS : DEFAULT_STOCK_SANITY_LIMITS);
+  const segment = criteria.segment;
+  return withIngestionRun(db, UNIVERSE_REFRESH_JOBS[segment], async () => {
+    const previous = (await activeUniverse(db, segment))?.members.map((m) => m.spot.symbol) ?? [];
     const selection = await collectUniverse({
       spot,
-      usdm,
+      // Ações tokenizadas não usam Futures (proposta 0008, S5).
+      usdm: segment === 'CRYPTO' ? usdm : undefined,
       now: options.now,
       criteria,
       previousMembers: previous,
       knownFirstDailyOpenTime: await knownFirstDailyOpenTimes(db),
     });
     const summary = {
+      segment,
       criteriaVersion: criteria.version,
       method: selection.method,
       eligible: selection.eligibleCount,
@@ -96,6 +108,7 @@ export async function refreshUniverse(options: {
       spotInfo.symbols,
       new Set(selection.members.map((m) => m.spotSymbol)),
       syncedAt,
+      segment,
     );
     const perpetuals = new Set(selection.members.flatMap((m) => m.usdmSymbol ?? []));
     const usdmSynced =

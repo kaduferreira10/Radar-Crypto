@@ -23,6 +23,8 @@ export async function syncInstruments(
   symbols: readonly (SpotSymbol | UsdmSymbol)[],
   wanted: ReadonlySet<string>,
   now: Date,
+  /** Só ao sincronizar a partir de uma seleção; omitido, mantém a classe gravada. */
+  assetClass?: 'CRYPTO' | 'TOKENIZED_STOCK',
 ): Promise<{ instruments: InstrumentRef[]; missing: string[] }> {
   const bySymbol = new Map(symbols.map((s) => [s.symbol, s]));
   const instruments: InstrumentRef[] = [];
@@ -44,6 +46,7 @@ export async function syncInstruments(
       tickSize: filterValue(filters, 'PRICE_FILTER', 'tickSize'),
       stepSize: filterValue(filters, 'LOT_SIZE', 'stepSize'),
       lastSyncedAt: now,
+      ...(assetClass ? { assetClass } : {}),
     };
     const row = await db.instrument.upsert({
       where: { market_symbol: { market, symbol } },

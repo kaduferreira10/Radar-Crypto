@@ -1,5 +1,9 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_UNIVERSE_CRITERIA, type StreamConnectionOptions } from '@cryptoradar/binance';
+import {
+  DEFAULT_STOCK_UNIVERSE_CRITERIA,
+  DEFAULT_UNIVERSE_CRITERIA,
+  type StreamConnectionOptions,
+} from '@cryptoradar/binance';
 import { describeDatabaseUrl } from '@cryptoradar/config';
 import { createPrismaClient } from '@cryptoradar/db';
 import { activeUniverse, type RetentionPolicy } from '@cryptoradar/ingestion';
@@ -29,8 +33,15 @@ const RETENTION: RetentionPolicy = {
   auditDays: 2,
 };
 
+// STKB faz o papel de uma ação tokenizada (lista explícita só dos testes).
+const STOCKS = {
+  STKB: { name: 'Ação fictícia', kind: 'STOCK', listedOn: '2025-01-01', source: 'teste' },
+} as const;
 const coins = (spec: Record<string, string>): FakeCoin[] =>
-  Object.entries(spec).map(([base, dailyQuoteVolume]) => ({ base, dailyQuoteVolume }));
+  Object.entries({ ...spec, STKB: '5000000' }).map(([base, dailyQuoteVolume]) => ({
+    base,
+    dailyQuoteVolume,
+  }));
 
 let clock = MONDAY;
 let runtime: IngestionRuntime | undefined;
@@ -66,8 +77,20 @@ function setup(spec: Record<string, string>) {
       futuresEnabled: false,
       storageLimitBytes: 10 * 1024 ** 3,
       retention: RETENTION,
-      universeCriteria: { ...DEFAULT_UNIVERSE_CRITERIA, targetSize: 3, retainUntilRank: 3 },
+      universeCriteria: {
+        ...DEFAULT_UNIVERSE_CRITERIA,
+        targetSize: 3,
+        retainUntilRank: 3,
+        tokenizedStocks: STOCKS,
+      },
       universeLimits: { minEligible: 2, maxRemovedRatio: 0.5 },
+      stockUniverseCriteria: {
+        ...DEFAULT_STOCK_UNIVERSE_CRITERIA,
+        targetSize: 2,
+        retainUntilRank: 2,
+        tokenizedStocks: STOCKS,
+      },
+      stockUniverseLimits: { minEligible: 1, maxRemovedRatio: 1 },
     },
     now: () => clock,
     createConnection: (options: StreamConnectionOptions) => {
@@ -102,7 +125,7 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
   it('sem universo e com Futures desligado: seleciona pelo Spot, coleta e analisa', async () => {
     const { openStreams } = setup({ AAA: '9000000', BBB: '8000000', CCC: '7000000', DDD: '1000' });
     await runtime!.start();
-    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(3), {
+    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(4), {
       timeout: 10_000,
       interval: 100,
     });
@@ -112,8 +135,15 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
       ['BBBUSDT', null],
       ['CCCUSDT', null],
     ]);
-    const snapshot = await db.universeSnapshot.findFirstOrThrow({ where: { isActive: true } });
+    const snapshot = await db.universeSnapshot.findFirstOrThrow({
+      where: { isActive: true, segment: 'CRYPTO' },
+    });
     expect(snapshot.method).toBe('SPOT_ONLY');
+    // A ação tokenizada tem a sua seleção, é coletada e analisada, fora das criptos.
+    expect(
+      (await activeUniverse(db, 'TOKENIZED_STOCK'))?.members.map((m) => m.spot.symbol),
+    ).toEqual(['STKBUSDT']);
+    expect(openStreams()).toContain('stkbusdt@kline_1h');
     expect(openStreams()).toContain('aaausdt@kline_1h');
     expect(openStreams()).not.toContain('dddusdt');
     expect(await db.candle.count({ where: { instrument: { symbol: 'CCCUSDT' } } })).toBeGreaterThan(
@@ -124,7 +154,7 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
   it('troca semanal: nova moeda é coletada e analisada na hora; quem sai deixa de ser coletado', async () => {
     const { spot, openStreams } = setup({ AAA: '9000000', BBB: '8000000', CCC: '7000000' });
     await runtime!.start();
-    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(3), {
+    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(4), {
       timeout: 10_000,
       interval: 100,
     });
@@ -132,14 +162,17 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
     // Na mesma semana não há nova seleção.
     clock += DAY;
     await runtime!.runJob('universe-refresh', { wait: true });
-    expect(await db.universeSnapshot.count()).toBe(1);
+    expect(await db.universeSnapshot.count({ where: { segment: 'CRYPTO' } })).toBe(1);
 
     // Semana seguinte: CCC perde liquidez e DDD aparece com volume alto.
     spot.coins = coins({ AAA: '9000000', BBB: '8000000', CCC: '1000', DDD: '20000000' });
     clock = MONDAY + 7 * DAY;
     await runtime!.runJob('universe-refresh', { wait: true });
 
-    const snapshots = await db.universeSnapshot.findMany({ orderBy: { id: 'asc' } });
+    const snapshots = await db.universeSnapshot.findMany({
+      where: { segment: 'CRYPTO' },
+      orderBy: { id: 'asc' },
+    });
     expect(snapshots).toHaveLength(2);
     expect(snapshots[1]!.changes).toEqual({
       added: ['DDDUSDT'],
@@ -163,7 +196,7 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
   it('seleção recusada pelas travas mantém a lista e a coleta atuais', async () => {
     const { spot, openStreams } = setup({ AAA: '9000000', BBB: '8000000', CCC: '7000000' });
     await runtime!.start();
-    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(3), {
+    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(4), {
       timeout: 10_000,
       interval: 100,
     });
@@ -171,8 +204,8 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
     spot.coins = coins({ XXX: '9000000', YYY: '9000000', ZZZ: '9000000' });
     clock = MONDAY + 7 * DAY;
     await runtime!.runJob('universe-refresh', { wait: true });
-    expect(await db.universeSnapshot.count()).toBe(1);
-    expect(openStreams()).toBe(before);
+    expect(await db.universeSnapshot.count({ where: { segment: 'CRYPTO' } })).toBe(1);
+    expect(openStreams().split(' ').sort()).toEqual(before.split(' ').sort());
     expect(
       await db.ingestionRun.findFirst({ where: { job: 'universe:refresh', status: 'FAILED' } }),
     ).toMatchObject({ errorCode: 'UniverseChangeRejectedError' });
@@ -185,7 +218,7 @@ describe('worker: universo só com Spot (proposta 0007, etapa 3)', () => {
   it('com universo vigente, inicia sem depender da Binance responder', async () => {
     const first = setup({ AAA: '9000000', BBB: '8000000', CCC: '7000000' });
     await runtime!.start();
-    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(3), {
+    await vi.waitFor(async () => expect(await analyzedSymbols()).toHaveLength(4), {
       timeout: 10_000,
       interval: 100,
     });

@@ -38,8 +38,14 @@ const SetupBody = z
   })
   .strict();
 
-/** Job da seleção do universo em ingestion_run (gravado pelo worker). */
-const UNIVERSE_REFRESH_JOB = 'universe:refresh';
+/** Jobs da seleção do universo em ingestion_run, por seção (gravados pelo worker). */
+const UNIVERSE_REFRESH_JOBS = {
+  CRYPTO: 'universe:refresh',
+  TOKENIZED_STOCK: 'universe:refresh:stocks',
+} as const;
+const UniverseQuery = z.object({
+  segment: z.enum(['CRYPTO', 'TOKENIZED_STOCK']).default('CRYPTO'),
+});
 
 const ChangesQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) });
 
@@ -216,9 +222,12 @@ export function createAdminRoutes(deps: AdminDependencies) {
 
   // Moedas acompanhadas: seleção vigente, última tentativa e próxima atualização.
   app.get('/universe', async (c) => {
-    const [snapshot, attempt] = await Promise.all([
+    const query = UniverseQuery.safeParse(c.req.query());
+    if (!query.success) return error(c, 400, 'VALIDATION_ERROR', 'Seção inválida');
+    const { segment } = query.data;
+    const [snapshot, pendingSources, attempt] = await Promise.all([
       deps.db.universeSnapshot.findFirst({
-        where: { isActive: true },
+        where: { isActive: true, segment },
         include: {
           members: {
             orderBy: { rank: 'asc' },
@@ -231,15 +240,37 @@ export function createAdminRoutes(deps: AdminDependencies) {
           },
         },
       }),
+      // Pares que podem ser bStocks ainda não conferidos (proposta 0008, S2).
+      deps.db.universeSnapshot.findMany({
+        where: { isActive: true },
+        select: { exclusions: true },
+      }),
       deps.db.ingestionRun.findFirst({
-        where: { job: UNIVERSE_REFRESH_JOB },
+        where: { job: UNIVERSE_REFRESH_JOBS[segment] },
         orderBy: { startedAt: 'desc' },
         select: { status: true, startedAt: true, finishedAt: true, errorCode: true, details: true },
       }),
     ]);
+    const pendingClassification = [
+      ...new Set(
+        pendingSources.flatMap((p) =>
+          Array.isArray(p.exclusions)
+            ? p.exclusions.flatMap((e) => {
+                const item = e as { spotSymbol?: unknown; reason?: unknown };
+                return item.reason === 'PENDING_CLASSIFICATION' &&
+                  typeof item.spotSymbol === 'string'
+                  ? [item.spotSymbol]
+                  : [];
+              })
+            : [],
+        ),
+      ),
+    ].sort();
     const criteria = snapshot?.criteria as { version?: unknown } | undefined;
     const details = attempt?.details as { problems?: unknown } | null | undefined;
     return c.json({
+      segment,
+      pendingClassification,
       active: snapshot
         ? {
             snapshotId: snapshot.id,

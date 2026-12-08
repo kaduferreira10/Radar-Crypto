@@ -14,7 +14,10 @@ import {
   type StreamConnectionOptions,
   type UniverseCriteria,
   type UniverseSanityLimits,
+  type UniverseSegment,
   type UsdmMarketClient,
+  DEFAULT_STOCK_UNIVERSE_CRITERIA,
+  DEFAULT_UNIVERSE_CRITERIA,
 } from '@cryptoradar/binance';
 import { lastUniverseRefreshAt, REQUIRED_INTERVALS, type Market } from '@cryptoradar/core';
 import type { PrismaClient } from '@cryptoradar/db';
@@ -82,6 +85,9 @@ export interface IngestionConfig {
   /** Critérios e travas da seleção; padrão: os documentados em docs/universe.md. */
   universeCriteria?: UniverseCriteria;
   universeLimits?: UniverseSanityLimits;
+  /** Seção "Ações tokenizadas" (proposta 0008). */
+  stockUniverseCriteria?: UniverseCriteria;
+  stockUniverseLimits?: UniverseSanityLimits;
 }
 
 export interface IngestionDependencies {
@@ -178,7 +184,23 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
   /** Trocas de universo rodam uma de cada vez, na ordem. */
   let activation: Promise<void> = Promise.resolve();
   /** Última tentativa de seleção: quando, para qual agenda e se pode repetir. */
-  let lastAttempt: { at: number; scheduledAt: number; retry: boolean } | undefined;
+  const lastAttempt: Partial<
+    Record<UniverseSegment, { at: number; scheduledAt: number; retry: boolean }>
+  > = {};
+  /** Seleção vigente de cada seção (criptomoedas e ações tokenizadas). */
+  const segments: Partial<Record<UniverseSegment, { pairs: UniversePair[]; selectedAt: number }>> =
+    {};
+  const SEGMENTS: readonly UniverseSegment[] = ['CRYPTO', 'TOKENIZED_STOCK'];
+
+  /** Lista coletada: criptomoedas e depois ações, cada uma na ordem do ranking. */
+  function combinedTargets(): Targets | undefined {
+    const present = SEGMENTS.flatMap((seg) => (segments[seg] ? [segments[seg]] : []));
+    if (present.length === 0) return undefined;
+    return targetsFromPairs(
+      present.flatMap((p) => p.pairs),
+      Math.min(...present.map((p) => p.selectedAt)),
+    );
+  }
 
   const instrumentIdFor = (market: Market, symbol: string) =>
     byMarketSymbol.get(`${market}:${symbol}`);
@@ -218,15 +240,19 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
 
   /** Universo vigente no banco ou INGESTION_SYMBOLS (desenvolvimento). */
   async function resolveTargets(): Promise<Targets | undefined> {
-    const active = await activeUniverse(db);
-    if (active) {
-      // Usa os instrumentos já gravados: iniciar não depende da Binance responder.
-      // Status e filtros são atualizados na próxima seleção semanal.
-      return targetsFromPairs(
-        active.members.map((m) => ({ spot: m.spot, usdm: usdm ? m.usdm : null })),
-        active.createdAt,
-      );
+    // Usa os instrumentos já gravados: iniciar não depende da Binance responder.
+    // Status e filtros são atualizados na próxima seleção semanal.
+    for (const segment of SEGMENTS) {
+      const active = await activeUniverse(db, segment);
+      if (active) {
+        segments[segment] = {
+          pairs: active.members.map((m) => ({ spot: m.spot, usdm: usdm ? m.usdm : null })),
+          selectedAt: active.createdAt,
+        };
+      }
     }
+    const fromUniverse = combinedTargets();
+    if (fromUniverse) return fromUniverse;
     if (config.symbolsOverride && config.symbolsOverride.length > 0) {
       const usdmTargets = await sync('USDM', config.symbolsOverride);
       return {
@@ -238,6 +264,66 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
       };
     }
     return undefined;
+  }
+
+  /** Seleção de uma seção, se devida. Retorna true quando gravou uma seleção nova. */
+  async function refreshSegment(segment: UniverseSegment): Promise<boolean> {
+    const t = now();
+    const scheduledAt = lastUniverseRefreshAt(t);
+    const currentSegment = segments[segment];
+    const attempt = lastAttempt[segment];
+    if (currentSegment) {
+      if (currentSegment.selectedAt >= scheduledAt) return false;
+      if (attempt?.scheduledAt === scheduledAt) {
+        if (!attempt.retry || t - attempt.at < SCHEDULE.universeRetryMs) return false;
+      }
+    } else if (attempt && t - attempt.at < SCHEDULE.universeRetryMs) {
+      return false;
+    }
+    const record = { at: t, scheduledAt, retry: true };
+    lastAttempt[segment] = record;
+    logger.info(currentSegment ? 'atualização semanal do universo' : 'selecionando o universo', {
+      segment,
+      current: currentSegment?.pairs.length ?? 0,
+    });
+    const criteria =
+      segment === 'CRYPTO'
+        ? (config.universeCriteria ?? DEFAULT_UNIVERSE_CRITERIA)
+        : (config.stockUniverseCriteria ?? DEFAULT_STOCK_UNIVERSE_CRITERIA);
+    const limits = segment === 'CRYPTO' ? config.universeLimits : config.stockUniverseLimits;
+    let result;
+    try {
+      result = await refreshUniverse({
+        db,
+        spot: deps.spot,
+        usdm,
+        now: t,
+        criteria,
+        ...(limits ? { limits } : {}),
+      });
+    } catch (error) {
+      if (error instanceof UniverseChangeRejectedError) {
+        // Recusa pelas travas: repetir na mesma semana daria o mesmo resultado.
+        // Sem seleção ainda, tenta de novo mais tarde (os dados mudam).
+        record.retry = !currentSegment;
+        logger.error('nova seleção recusada; a lista atual continua valendo', {
+          segment,
+          reason: error.message,
+        });
+        return false;
+      }
+      throw error;
+    }
+    logger.info('universo selecionado e registrado', {
+      segment,
+      snapshotId: result.snapshotId,
+      method: result.method,
+      members: result.pairs.length,
+      added: result.changes.added,
+      removed: result.changes.removed.map((r) => r.spotSymbol),
+    });
+    segments[segment] = { pairs: result.pairs, selectedAt: now() };
+    return true;
   }
 
   /** Executa uma função por alvo; falhas temporárias viram execução PARTIAL. */
@@ -429,57 +515,28 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     },
 
     /**
-     * Seleciona o universo quando ainda não há um (com novas tentativas) e toda
-     * segunda às 00:30 UTC. Uma seleção recusada ou com falha nunca derruba a
-     * vigente: a coleta segue com a lista atual.
+     * Para cada seção (criptomoedas e ações tokenizadas): seleciona quando ainda
+     * não há seleção (com novas tentativas) e toda segunda às 00:30 UTC. Uma
+     * seleção recusada ou com falha nunca derruba a vigente, e a falha de uma
+     * seção não impede a outra.
      */
     async 'universe-refresh'() {
       await activation;
       if (stopped || targets?.source === 'override') return;
-      const t = now();
-      const scheduledAt = lastUniverseRefreshAt(t);
-      if (targets) {
-        if ((targets.selectedAt ?? 0) >= scheduledAt) return;
-        if (lastAttempt?.scheduledAt === scheduledAt) {
-          if (!lastAttempt.retry || t - lastAttempt.at < SCHEDULE.universeRetryMs) return;
+      let changed = false;
+      const failures: unknown[] = [];
+      for (const segment of SEGMENTS) {
+        if (stopped) return;
+        try {
+          if (await refreshSegment(segment)) changed = true;
+        } catch (error) {
+          if (isFatalBinanceError(error)) throw error;
+          failures.push(error);
+          logger.error('falha ao selecionar; nova tentativa mais tarde', { segment, err: error });
         }
-      } else if (lastAttempt && t - lastAttempt.at < SCHEDULE.universeRetryMs) {
-        return;
       }
-      lastAttempt = { at: t, scheduledAt, retry: true };
-      logger.info(targets ? 'atualização semanal do universo' : 'selecionando o universo', {
-        current: targets?.spot.length ?? 0,
-      });
-      let result;
-      try {
-        result = await refreshUniverse({
-          db,
-          spot: deps.spot,
-          usdm,
-          now: t,
-          ...(config.universeCriteria ? { criteria: config.universeCriteria } : {}),
-          ...(config.universeLimits ? { limits: config.universeLimits } : {}),
-        });
-      } catch (error) {
-        if (error instanceof UniverseChangeRejectedError) {
-          // Recusa pelas travas: repetir na mesma semana daria o mesmo resultado.
-          // Sem universo ainda, tenta de novo mais tarde (os dados mudam).
-          lastAttempt.retry = !targets;
-          logger.error('nova seleção recusada; a lista atual continua valendo', {
-            reason: error.message,
-          });
-          return;
-        }
-        throw error;
-      }
-      logger.info('universo selecionado e registrado', {
-        snapshotId: result.snapshotId,
-        method: result.method,
-        members: result.pairs.length,
-        added: result.changes.added,
-        removed: result.changes.removed.map((r) => r.spotSymbol),
-      });
-      await switchTo(targetsFromPairs(result.pairs, now()));
+      if (changed) await switchTo(combinedTargets()!);
+      if (failures.length > 0 && !changed) throw failures[0];
     },
   };
 

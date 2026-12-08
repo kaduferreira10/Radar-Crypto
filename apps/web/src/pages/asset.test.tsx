@@ -1,3 +1,4 @@
+import { TOKENIZED_STOCK_DISCLAIMER } from '@cryptoradar/core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -57,5 +58,21 @@ describe('Ativo', () => {
     stubApi({ '/v1/meta': routes()['/v1/meta'] });
     renderAt('/ativo/ZZZUSDT');
     expect((await screen.findByRole('alert')).textContent).toContain('não faz parte do radar');
+  });
+
+  it('ação tokenizada mostra o aviso próprio além do aviso informativo', async () => {
+    stubApi({
+      ...routes(),
+      '/v1/assets/AAAUSDT': () => ({
+        body: {
+          ...syntheticAsset(),
+          assetClass: 'TOKENIZED_STOCK',
+          assetDisclaimer: TOKENIZED_STOCK_DISCLAIMER,
+        },
+      }),
+    });
+    renderAt('/ativo/AAAUSDT?estrategia=day');
+    expect(await screen.findByText(TOKENIZED_STOCK_DISCLAIMER)).toBeTruthy();
+    expect(screen.getAllByLabelText('Aviso informativo')).toHaveLength(2);
   });
 });

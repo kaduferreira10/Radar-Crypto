@@ -1,4 +1,4 @@
-import type { Direction, Strategy } from '@cryptoradar/core';
+import type { AssetClass, Direction, Strategy } from '@cryptoradar/core';
 
 /** Parâmetros de URL em português e curtos: ?estrategia=swing&direcao=alta. */
 export const STRATEGY_PARAM: Record<string, Strategy> = {
@@ -23,4 +23,14 @@ export function strategyFromParam(value: string | null): Strategy {
 
 export function directionFromParam(value: string | null): Direction | null {
   return (value && DIRECTION_PARAM[value]) || null;
+}
+
+/** Seção do radar: ?secao=acoes; sem o parâmetro, criptomoedas. */
+export const ASSET_CLASS_PARAM: Record<string, AssetClass> = {
+  cripto: 'CRYPTO',
+  acoes: 'TOKENIZED_STOCK',
+};
+
+export function assetClassFromParam(value: string | null): AssetClass {
+  return (value && ASSET_CLASS_PARAM[value]) || 'CRYPTO';
 }

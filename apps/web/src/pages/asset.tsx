@@ -94,6 +94,7 @@ export function AssetPage() {
       <BackLink />
       <AssetHeader asset={data} />
       <DisclaimerNotice text={data.disclaimer} />
+      {data.assetDisclaimer && <DisclaimerNotice text={data.assetDisclaimer} />}
 
       <section aria-label="Estratégias" className="grid gap-3 md:grid-cols-3">
         {StrategySchema.options.map((s) => (

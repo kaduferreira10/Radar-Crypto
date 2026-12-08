@@ -2,11 +2,16 @@
 
 Implementa a [proposta 0007](proposals/0007-universo-spot.md). Código em
 `packages/binance/src/universe/` (`select.ts` puro, `collect.ts` busca os dados).
-Critérios versionados: **v2.1.0**. Toda mudança de regra ou valor muda a versão,
+Critérios versionados: **v2.2.0** (criptomoedas) e **v1.0.0** (ações
+tokenizadas, seção própria; ver [abaixo](#ações-tokenizadas-seção-separada)). Toda mudança de regra ou valor muda a versão,
 e a versão vai gravada junto com cada seleção.
 
 Histórico de versões:
 
+- **2.2.0** (2026-12-08): ações tokenizadas da lista explícita saem do ranking
+  das criptomoedas (`TOKENIZED_STOCK`); par novo com cara de ação tokenizada e
+  fora das listas fica de fora até ser revisado (`PENDING_CLASSIFICATION`)
+  ([proposta 0008](proposals/0008-acoes-tokenizadas.md)).
 - **2.1.0** (2026-12-08): volume mediano mínimo de US$ 5 mi para **US$ 2 mi**,
   decidido após a simulação real (com US$ 5 mi só 35 moedas passavam).
 - **2.0.0** (2026-12-07): seleção só com Spot (proposta 0007). Nunca entrou em
@@ -28,6 +33,8 @@ Bloqueio de Futures (HTTP 451) não impede a seleção.
 | 3   | Fora da lista de stablecoins, moedas fiduciárias e ouro (`DEFAULT_EXCLUDED_BASE_ASSETS`)                                                | `EXCLUDED_BASE_ASSET`      |
 | 4   | Fora da lista de versões embrulhadas/staking de outra moeda: WBTC, WBETH, BETH, BNSOL                                                   | `WRAPPED_ASSET`            |
 | 5   | Não é token alavancado: sufixo UP/DOWN ou BULL/BEAR **com o par irmão listado** (BTCUP só sai porque existe BTCDOWN; JUP não é afetado) | `LEVERAGED_TOKEN`          |
+| 5a  | Não é ação tokenizada da lista `TOKENIZED_STOCKS` (`packages/binance/src/universe/tokenized-stocks.ts`)                                 | `TOKENIZED_STOCK`          |
+| 5b  | Par novo terminado em `B`, com primeiro candle a partir de 11/06/2026 e fora das listas: fica de fora até ser classificado              | `PENDING_CLASSIFICATION`   |
 | 6   | Primeiro candle diário há pelo menos **365 dias**                                                                                       | `INSUFFICIENT_HISTORY`     |
 | 7   | Os **30 dias** anteriores completos e fechados                                                                                          | `INCOMPLETE_VOLUME_WINDOW` |
 | 8   | Nenhum dia da janela com volume zero                                                                                                    | `ZERO_VOLUME_DAY`          |
@@ -123,7 +130,9 @@ Cerca de 1.700 de peso por semana é pouco perto do limite de 6.000 por minuto.
 
 1. **Limite de volume: US$ 2 mi** (versão 2.1.0). Com US$ 5 mi só 35 moedas
    passavam. Com US$ 2 mi passam 55 e a 50ª posição fica perto de US$ 2,6 mi/dia.
-2. **Ações tokenizadas: adiadas.** A Binance lista ações e ETFs tokenizados
+2. **Ações tokenizadas: adiadas** (decisão substituída em 2026-12-08 pela
+   [proposta 0008](proposals/0008-acoes-tokenizadas.md): seção separada, ver
+   abaixo). A Binance lista ações e ETFs tokenizados
    (ex.: `NVDABUSDT`, `GOOGLBUSDT`, `QQQBUSDT`), todos listados a partir de julho
    de 2026. Eles **não entram no ranking das criptomoedas**:
    - hoje ficam fora pela regra de 365 dias de histórico;
@@ -140,3 +149,29 @@ Cerca de 1.700 de peso por semana é pouco perto do limite de 6.000 por minuto.
    alavancados e regras para o horário de mercado; ou uma lista de exclusão para
    que continuem fora. Sem isso, os mais negociados entrariam no ranking das
    criptomoedas a partir de julho de 2027.
+
+## Ações tokenizadas (seção separada)
+
+Implementa a [proposta 0008](proposals/0008-acoes-tokenizadas.md). bStocks são
+títulos tokenizados de ações e ETFs americanos emitidos pela BTech Holdings
+(grupo Binance), negociados no Spot desde 11/06/2026. Ficam numa **seleção
+própria** (`universe_snapshot.segment = 'TOKENIZED_STOCK'`), com uma seleção
+vigente por seção, e **nunca** entram no ranking das criptomoedas.
+
+- **Lista explícita** (`TOKENIZED_STOCKS`): cada par com nome, tipo (ação, ETF,
+  ETF alavancado ou "a revisar") e a fonte da listagem. O `exchangeInfo` não
+  identifica ações tokenizadas, por isso a lista é mantida à mão.
+- **Critérios v1.0.0:** só pares da lista (o resto: `OUT_OF_SCOPE`); ETFs
+  alavancados ou inversos saem (`LEVERAGED_TOKEN`); itens "a revisar" saem
+  (`PENDING_CLASSIFICATION`); **90 dias** de histórico; volume mediano
+  ≥ US$ 2 mi e ≥ 10 mil negócios/dia; até **10** ativos (histerese até a 12ª
+  posição).
+- **Travas:** mínimo de **5** elegíveis; no máximo 50% saindo de uma vez.
+- **Sem Futures** nesta etapa (seleção sempre `SPOT_ONLY`).
+- **Par novo não classificado:** aparece como aviso no painel do administrador
+  e fica fora das duas seções até a lista ser revisada (nova versão dos critérios).
+- **Mesmo horário** das criptos (segunda 00:30 UTC), job
+  `universe:refresh:stocks`. Uma seção recusada não impede a outra.
+- **Histórico curto:** o motor precisa de 450 velas por timeframe. Com cerca de
+  6 meses de dados, Day sai completa; Swing e Position aparecem como parciais ou
+  com dados insuficientes até acumular histórico. O site explica isso na aba.

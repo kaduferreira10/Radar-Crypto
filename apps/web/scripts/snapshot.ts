@@ -26,9 +26,15 @@ const meta = (await save('/v1/meta')) as {
   strategies: { id: string; principal: string }[];
 };
 const symbols = new Set<string>();
+// Os mesmos caminhos que api.radar pede: cripto sem parâmetro, ações com assetClass.
 for (const s of STRATEGIES) {
-  const radar = (await save(`/v1/radar?strategy=${s}`)) as { items: { symbol: string }[] };
-  for (const item of radar.items) symbols.add(item.symbol);
+  for (const path of [
+    `/v1/radar?strategy=${s}`,
+    `/v1/radar?strategy=${s}&assetClass=TOKENIZED_STOCK`,
+  ]) {
+    const radar = (await save(path)) as { items: { symbol: string }[] };
+    for (const item of radar.items) symbols.add(item.symbol);
+  }
 }
 // Os mesmos parâmetros que a página do ativo pede (asset.tsx).
 for (const symbol of symbols) {

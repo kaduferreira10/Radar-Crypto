@@ -212,7 +212,10 @@ describe('painel do administrador', () => {
       data: {
         asOf: new Date(Date.UTC(2026, 11, 7)),
         criteria: { version: '2.1.0' },
-        exclusions: [],
+        exclusions: [
+          { spotSymbol: 'NEWBUSDT', reason: 'PENDING_CLASSIFICATION' },
+          { spotSymbol: 'ZZZUSDT', reason: 'LOW_VOLUME' },
+        ],
         eligibleCount: 40,
         isActive: true,
         method: 'SPOT_WITH_PERPETUAL',
@@ -264,6 +267,44 @@ describe('painel do administrador', () => {
       },
     });
     expect(new Date(body.nextScheduledAt as string).getUTCDay()).toBe(1);
+    expect(body).toMatchObject({ segment: 'CRYPTO', pendingClassification: ['NEWBUSDT'] });
+
+    // Seção de ações tokenizadas: seleção própria, mesma lista de pendências.
+    const stock = await db.instrument.create({
+      data: {
+        market: 'SPOT',
+        symbol: 'SSSBUSDT',
+        baseAsset: 'SSSB',
+        quoteAsset: 'USDT',
+        status: 'TRADING',
+        lastSyncedAt: new Date(),
+        assetClass: 'TOKENIZED_STOCK',
+      },
+    });
+    await db.universeSnapshot.create({
+      data: {
+        asOf: new Date(Date.UTC(2026, 11, 7)),
+        criteria: { version: '1.0.0' },
+        exclusions: [{ spotSymbol: 'REVBUSDT', reason: 'PENDING_CLASSIFICATION' }],
+        eligibleCount: 6,
+        isActive: true,
+        segment: 'TOKENIZED_STOCK',
+        method: 'SPOT_ONLY',
+        members: {
+          create: [{ rank: 1, spotInstrumentId: stock.id, medianQuoteVolume: '5000000' }],
+        },
+      },
+    });
+    const stocks = await call('GET', '/admin/universe?segment=TOKENIZED_STOCK', undefined, cookie);
+    expect(stocks.body).toMatchObject({
+      segment: 'TOKENIZED_STOCK',
+      pendingClassification: ['NEWBUSDT', 'REVBUSDT'],
+      active: { criteriaVersion: '1.0.0', members: [{ symbol: 'SSSBUSDT', perpetual: null }] },
+      lastAttempt: null,
+    });
+    expect((await call('GET', '/admin/universe?segment=ACOES', undefined, cookie)).res.status).toBe(
+      400,
+    );
     expect((await call('GET', '/admin/universe')).res.status).toBe(401);
   });
 
