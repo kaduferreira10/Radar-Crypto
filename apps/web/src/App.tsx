@@ -15,7 +15,11 @@ const PreferencesPage = lazy(() =>
   import('./pages/preferences.tsx').then((m) => ({ default: m.PreferencesPage })),
 );
 const AdminPage = lazy(() => import('./pages/admin.tsx').then((m) => ({ default: m.AdminPage })));
-const loading = <p className="text-muted-foreground">Carregando…</p>;
+const loading = (
+  <p role="status" className="text-sm text-muted-foreground">
+    Carregando…
+  </p>
+);
 
 export function createQueryClient() {
   return new QueryClient({

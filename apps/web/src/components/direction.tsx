@@ -1,4 +1,5 @@
 import type { Direction } from '@cryptoradar/core';
+import type * as React from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { AnalysisStatus } from '../lib/api.ts';
 import { DIRECTION_LABEL, STATUS_LABEL } from '../lib/format.ts';
@@ -18,10 +19,13 @@ export function DirectionLabel({
   direction,
   status,
   className,
+  children,
 }: {
   direction: Direction | null;
   status: AnalysisStatus;
   className?: string;
+  /** Texto no lugar do rótulo padrão (a seta e a cor continuam). */
+  children?: React.ReactNode;
 }) {
   if (!direction) {
     return (
@@ -34,7 +38,7 @@ export function DirectionLabel({
   return (
     <span className={cn('inline-flex items-center gap-1 font-medium', color, className)}>
       <Icon aria-hidden className="size-4" />
-      {DIRECTION_LABEL[direction]}
+      {children ?? DIRECTION_LABEL[direction]}
     </span>
   );
 }
@@ -49,7 +53,11 @@ export function StrengthBar({
 }) {
   if (strength === null) return <span className="text-muted-foreground">—</span>;
   const color =
-    direction === 'BULLISH' ? 'bg-bullish' : direction === 'BEARISH' ? 'bg-bearish' : 'bg-neutral';
+    direction === 'BULLISH'
+      ? 'bg-bullish-fill'
+      : direction === 'BEARISH'
+        ? 'bg-bearish-fill'
+        : 'bg-neutral-fill';
   return (
     <div className="flex items-center gap-2">
       <div
@@ -59,11 +67,11 @@ export function StrengthBar({
         aria-valuemax={100}
         aria-valuenow={strength}
         aria-valuetext={`${strength} de 100`}
-        className="h-2 w-20 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 w-16 overflow-hidden rounded-full bg-secondary sm:w-20"
       >
         <div className={cn('h-full rounded-full', color)} style={{ width: `${strength}%` }} />
       </div>
-      <span className="tabular-nums">{strength}/100</span>
+      <span className="text-sm font-medium tabular-nums">{strength}/100</span>
     </div>
   );
 }

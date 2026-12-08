@@ -20,18 +20,20 @@ import { tickDecimals } from '../lib/format.ts';
  * `attributionLogo: true` mostra o logo da TradingView no gráfico, e o rodapé do
  * site tem o link. O canvas não entende variáveis CSS, por isso as cores são hex.
  */
-const COLORS = {
-  text: '#a3a8b8',
-  grid: '#2a2e3a',
-  up: '#3fcf8e',
-  down: '#f0705a',
-  ema21: '#7cc4fa',
-  ema50: '#f5c451',
-  ema200: '#c08bf5',
-  support: '#3fcf8e',
-  resistance: '#f0705a',
-  neutral: '#a3a8b8',
+export const CHART_COLORS = {
+  text: '#5b6472',
+  grid: '#eef2f0',
+  border: '#e2e8e5',
+  up: '#16a36a',
+  down: '#e0564b',
+  ema21: '#2563eb',
+  ema50: '#d97706',
+  ema200: '#7c3aed',
+  support: '#087f5b',
+  resistance: '#b42318',
+  neutral: '#9ca3af',
 };
+const COLORS = CHART_COLORS;
 
 function baseOptions(intraday: boolean): DeepPartial<ChartOptions> {
   return {
@@ -39,11 +41,12 @@ function baseOptions(intraday: boolean): DeepPartial<ChartOptions> {
     layout: {
       background: { type: ColorType.Solid, color: 'transparent' },
       textColor: COLORS.text,
+      fontFamily: "'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif",
       attributionLogo: true,
     },
     grid: { vertLines: { color: COLORS.grid }, horzLines: { color: COLORS.grid } },
-    rightPriceScale: { borderColor: COLORS.grid },
-    timeScale: { borderColor: COLORS.grid, timeVisible: intraday, secondsVisible: false },
+    rightPriceScale: { borderColor: COLORS.border },
+    timeScale: { borderColor: COLORS.border, timeVisible: intraday, secondsVisible: false },
     // Eixo e cruz em UTC (os horários do site indicam UTC e local).
     localization: { locale: 'pt-BR' },
   };
@@ -153,7 +156,7 @@ export function CandleChart({
   return (
     <div
       ref={ref}
-      className="h-[420px] w-full"
+      className="h-[320px] w-full sm:h-[420px]"
       role="img"
       aria-label={`Gráfico de candles ${interval} com EMA 21, 50 e 200 e os níveis do motor`}
     />
@@ -183,11 +186,11 @@ export function ScoreHistoryChart({
     const series = chart.addSeries(BaselineSeries, {
       baseValue: { type: 'price', price: 0 },
       topLineColor: COLORS.up,
-      topFillColor1: 'rgba(63, 207, 142, 0.25)',
-      topFillColor2: 'rgba(63, 207, 142, 0.02)',
+      topFillColor1: 'rgba(22, 163, 106, 0.22)',
+      topFillColor2: 'rgba(22, 163, 106, 0.02)',
       bottomLineColor: COLORS.down,
-      bottomFillColor1: 'rgba(240, 112, 90, 0.02)',
-      bottomFillColor2: 'rgba(240, 112, 90, 0.25)',
+      bottomFillColor1: 'rgba(224, 86, 75, 0.02)',
+      bottomFillColor2: 'rgba(224, 86, 75, 0.22)',
       lineWidth: 2,
       priceFormat: { type: 'price', precision: 0, minMove: 1 },
       autoscaleInfoProvider: () => ({ priceRange: { minValue: -100, maxValue: 100 } }),
@@ -209,7 +212,7 @@ export function ScoreHistoryChart({
   return (
     <div
       ref={ref}
-      className="h-56 w-full"
+      className="h-48 w-full sm:h-56"
       role="img"
       aria-label="Histórico do score de alinhamento, de −100 a +100"
     />

@@ -1,6 +1,7 @@
 import { UNIVERSE_RULES, type UniverseRulesSummary } from '@cryptoradar/core';
 import { z } from 'zod';
 import { DisclaimerNotice, useMeta } from '../components/notices.tsx';
+import { ErrorState, LoadingState, PageHeader } from '../components/page.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
 import {
   Table,
@@ -42,20 +43,23 @@ const num = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 4 
 
 export function MethodologyPage() {
   const meta = useMeta();
-  if (meta.isPending) return <p className="text-muted-foreground">Carregando metodologia…</p>;
+  if (meta.isPending) return <LoadingState label="Carregando metodologia…" />;
   if (meta.isError) {
     return (
-      <p role="alert" className="text-destructive">
+      <ErrorState onRetry={() => void meta.refetch()}>
         Não foi possível carregar a metodologia ({meta.error.message}).
-      </p>
+      </ErrorState>
     );
   }
   const { engine, strategies, disclaimer } = meta.data;
   const config = ConfigSchema.safeParse(engine.config);
 
   return (
-    <article className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-semibold">Metodologia</h1>
+    <article className="mx-auto flex w-full max-w-3xl flex-col gap-4 sm:gap-5">
+      <PageHeader
+        title="Metodologia"
+        description="Como o radar chega a cada leitura: fatores, pesos, limiares e versões. Tudo o que aparece aqui vem da configuração registrada do motor."
+      />
       <DisclaimerNotice text={disclaimer} />
 
       <Card>

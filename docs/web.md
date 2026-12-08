@@ -1,6 +1,6 @@
 # Frontend (`apps/web`)
 
-SPA estática em React 19 + Vite 8 + Tailwind 4, tema escuro, em PT-BR. Implementa a
+SPA estática em React 19 + Vite 8 + Tailwind 4, tema claro (design system abaixo), em PT-BR. Implementa a
 [proposta 0003](proposals/0003-frontend-radar.md). Só **lê** a API pública v1
 ([api.md](api.md)); não fala com a Binance nem com o banco.
 
@@ -70,6 +70,50 @@ BTC e ETH.
 Os componentes de `src/components/ui` seguem o padrão do shadcn, mas foram
 escritos à mão: o registro do shadcn não era acessível a partir do ambiente de
 desenvolvimento.
+
+## Design system ("Clean Minimal + Emerald", dez/2026)
+
+Tokens em `src/index.css` (variáveis CSS lidas pelo Tailwind via `@theme`):
+
+| Token                          | Valor                 | Uso                                              |
+| ------------------------------ | --------------------- | ------------------------------------------------ |
+| `--primary` / `--bullish`      | Emerald `#087F5B`     | Ações, seleção, logotipo e texto de alta         |
+| `--bullish-fill`               | Green `#16A36A`       | Barras e gráficos (nunca texto: contraste < 4,5) |
+| `--bearish` / `--bearish-fill` | `#B42318` / `#E0564B` | Texto de baixa / barras e gráficos               |
+| `--neutral` / `--neutral-fill` | `#5B6472` / `#9CA3AF` | Neutro e informação secundária                   |
+| `--warning`                    | `#9A5B00`             | Alertas técnicos e avisos                        |
+| `--foreground`                 | Graphite `#111827`    | Texto                                            |
+| `--background` / `--card`      | `#F5F7F6` / `#FFFFFF` | Fundo / superfícies                              |
+
+- Texto colorido sempre com contraste ≥ 4,5:1; a cor continua nunca sendo o
+  único indicador (texto + seta junto).
+- Fonte: pilha do sistema (Inter se instalada). Nenhuma fonte web é baixada.
+- Componentes de página reutilizáveis em `src/components/page.tsx`:
+  `PageHeader`, `SectionTitle`, `LoadingState`, `ErrorState` (com "Tentar de
+  novo"), `EmptyState` e `Stat`; `ui/skeleton.tsx` para carregamento.
+- Botão `variant="chip"` para filtros liga/desliga (sempre com `aria-pressed`).
+- Gráficos: cores em hex em `CHART_COLORS` (`components/charts.tsx`), porque o
+  canvas não lê variáveis CSS.
+
+### Responsividade
+
+- Abaixo de 768 px (`useIsMobile`): o radar vira lista de cartões e os fatores do
+  ativo viram cartões com os valores em "Ver valores usados" (nada é omitido,
+  só recolhido). Renderiza-se só um layout, não os dois escondidos por CSS.
+- Navegação: no topo a partir de 768 px; no celular, barra inferior fixa.
+- Abas de seção e estratégia ocupam a largura toda no celular; filtros rolam na
+  horizontal.
+
+### Panorama e leitura geral
+
+São **apresentação** dos dados já publicados, sem cálculo novo:
+
+- Radar: contagem das direções da estratégia, quantos ativos subiram ou caíram
+  em 24 h e os 3 maiores alinhamentos de cada direção (com o aviso "Não é
+  recomendação").
+- Ativo: contagem dos fatores por sinal (alta, baixa, neutro, indisponível) e
+  as direções das três estratégias lado a lado. O texto deixa claro que a
+  contagem não é o score (o score pondera os fatores).
 
 ## Modo demonstração (foto dos dados)
 

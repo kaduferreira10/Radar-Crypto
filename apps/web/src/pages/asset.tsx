@@ -9,7 +9,16 @@ import { FavoriteButton } from '../components/favorite.tsx';
 import { SummaryCard } from '../components/summary.tsx';
 import { DualTime } from '../components/time.tsx';
 import { Badge } from '../components/ui/badge.tsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../components/ui/card.tsx';
+import { Skeleton } from '../components/ui/skeleton.tsx';
+import { EmptyState, ErrorState, LoadingState, SectionTitle } from '../components/page.tsx';
+import { useIsMobile } from '../lib/use-mobile.ts';
 import {
   Table,
   TableBody,
@@ -30,6 +39,7 @@ import {
 } from '../lib/factors.ts';
 import {
   candleCloseIso,
+  DIRECTION_LABEL,
   formatAlignment,
   formatChange,
   formatFlag,
@@ -70,17 +80,35 @@ export function AssetPage() {
     enabled: asset.isSuccess,
   });
 
-  if (asset.isPending) return <p className="text-muted-foreground">Carregando {symbol}…</p>;
+  if (asset.isPending) {
+    return (
+      <div className="flex flex-col gap-4">
+        <BackLink />
+        <LoadingState label={`Carregando ${symbol}…`} rows={0} />
+        <Skeleton className="h-28 rounded-xl" />
+        <div className="grid gap-3 md:grid-cols-3">
+          <Skeleton className="h-40 rounded-xl" />
+          <Skeleton className="hidden h-40 rounded-xl md:block" />
+          <Skeleton className="hidden h-40 rounded-xl md:block" />
+        </div>
+        <Skeleton className="h-80 rounded-xl" />
+      </div>
+    );
+  }
   if (asset.isError) {
     const notFound = asset.error instanceof ApiError && asset.error.status === 404;
     return (
       <div className="flex flex-col gap-3">
         <BackLink />
-        <p role="alert" className={notFound ? 'text-muted-foreground' : 'text-destructive'}>
-          {notFound
-            ? `O ativo ${symbol} não faz parte do radar.`
-            : `Não foi possível carregar ${symbol} (${asset.error.message}).`}
-        </p>
+        {notFound ? (
+          <EmptyState>
+            <span role="alert">O ativo {symbol} não faz parte do radar.</span>
+          </EmptyState>
+        ) : (
+          <ErrorState onRetry={() => void asset.refetch()}>
+            Não foi possível carregar {symbol} ({asset.error.message}).
+          </ErrorState>
+        )}
       </div>
     );
   }
@@ -91,27 +119,34 @@ export function AssetPage() {
   const threshold = directionThreshold(meta.data?.engine.config);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 sm:gap-5">
       <BackLink />
       <AssetHeader asset={data} />
       <DisclaimerNotice text={data.disclaimer} />
       {data.assetDisclaimer && <DisclaimerNotice text={data.assetDisclaimer} />}
 
-      <section aria-label="Estratégias" className="grid gap-3 md:grid-cols-3">
-        {StrategySchema.options.map((s) => (
-          <StrategyCard
-            key={s}
-            strategy={s}
-            analysis={data.analyses[s]}
-            selected={s === strategy}
-            onSelect={() => {
-              const next = new URLSearchParams(params);
-              next.set('estrategia', paramOf(STRATEGY_PARAM, s));
-              setParams(next, { replace: true });
-            }}
-          />
-        ))}
+      <section aria-label="Estratégias" className="flex flex-col gap-2">
+        <SectionTitle hint="Toque numa estratégia para ver os detalhes dela.">
+          Análise por estratégia
+        </SectionTitle>
+        <div className="grid gap-3 md:grid-cols-3">
+          {StrategySchema.options.map((s) => (
+            <StrategyCard
+              key={s}
+              strategy={s}
+              analysis={data.analyses[s]}
+              selected={s === strategy}
+              onSelect={() => {
+                const next = new URLSearchParams(params);
+                next.set('estrategia', paramOf(STRATEGY_PARAM, s));
+                setParams(next, { replace: true });
+              }}
+            />
+          ))}
+        </div>
       </section>
+
+      {analysis && <ReadingCard asset={data} strategy={strategy} analysis={analysis} />}
 
       {analysis?.summary && <SummaryCard summary={analysis.summary} />}
 
@@ -120,18 +155,18 @@ export function AssetPage() {
           <CardTitle>
             Gráfico {principal ?? ''} · {STRATEGY_LABEL[strategy]}
           </CardTitle>
-          <p className="text-xs text-muted-foreground">
+          <CardDescription>
             Timeframe principal da estratégia. Linhas tracejadas: suporte e resistência usados pelo
             motor nesta análise. As EMAs 21, 50 e 200 são calculadas no navegador só para
             visualização; os valores que entraram na análise estão na tabela de fatores.
-          </p>
+          </CardDescription>
           <Legend />
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-2 sm:px-5">
           {candles.isError && (
-            <p role="alert" className="text-destructive">
+            <ErrorState onRetry={() => void candles.refetch()}>
               Não foi possível carregar os candles.
-            </p>
+            </ErrorState>
           )}
           {candles.data && principal && (
             <CandleChart
@@ -142,35 +177,34 @@ export function AssetPage() {
               resistance={levels?.resistance ?? null}
             />
           )}
-          {!candles.data && !candles.isError && (
-            <div className="h-[420px] animate-pulse rounded-lg bg-muted/40" />
-          )}
+          {!candles.data && !candles.isError && <Skeleton className="h-[320px] sm:h-[420px]" />}
         </CardContent>
       </Card>
 
       {analysis ? (
-        <FactorsTable analysis={analysis} />
+        <FactorsSection analysis={analysis} />
       ) : (
-        <p className="text-muted-foreground">
-          Ainda não há análise {STRATEGY_LABEL[strategy]} deste ativo.
-        </p>
+        <EmptyState>Ainda não há análise {STRATEGY_LABEL[strategy]} deste ativo.</EmptyState>
       )}
 
       <Card>
         <CardHeader>
           <CardTitle>Score ao longo do tempo · {STRATEGY_LABEL[strategy]}</CardTitle>
-          <p className="text-xs text-muted-foreground">
+          <CardDescription>
             De −100 (evidências alinhadas para baixa) a +100 (para alta). Linhas pontilhadas: limiar
             de direção (±{threshold}). Inclui todas as análises do histórico, também as sem direção.
-          </p>
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-2 sm:px-5">
           {history.data && history.data.items.length > 0 ? (
             <ScoreHistoryChart items={history.data.items} threshold={threshold} />
+          ) : history.isPending ? (
+            <>
+              <p className="sr-only">Carregando histórico…</p>
+              <Skeleton className="h-48 sm:h-56" />
+            </>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              {history.isPending ? 'Carregando histórico…' : 'Sem histórico.'}
-            </p>
+            <p className="px-2 text-sm text-muted-foreground">Sem histórico.</p>
           )}
         </CardContent>
       </Card>
@@ -191,11 +225,12 @@ function BackLink() {
 
 function AssetHeader({ asset }: { asset: Asset }) {
   const change = asset.price?.change24hPercent ?? null;
+  const n = change === null ? 0 : Number(change);
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <Card className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-5">
+      <div className="min-w-0">
         <div className="flex items-center gap-1">
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-2xl font-semibold sm:text-3xl">
             {asset.baseAsset}
             <span className="text-muted-foreground">/{asset.quoteAsset}</span>
           </h1>
@@ -205,23 +240,24 @@ function AssetHeader({ asset }: { asset: Asset }) {
             assetClass={asset.assetClass}
           />
         </div>
-        <p className="text-xs text-muted-foreground">Binance Spot · motor v{asset.engineVersion}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Binance Spot · motor v{asset.engineVersion}
+        </p>
       </div>
       {asset.price && (
-        <div className="text-right">
-          <div className="text-2xl font-semibold tabular-nums">
-            {formatPrice(asset.price.last, asset.tickSize)}{' '}
-            <span
-              className={cn(
-                'text-base',
-                change !== null && Number(change) > 0 && 'text-bullish',
-                change !== null && Number(change) < 0 && 'text-bearish',
-              )}
-            >
-              {formatChange(change)} <span className="text-xs text-muted-foreground">24 h</span>
+        <div className="flex flex-col gap-1 sm:items-end">
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-semibold tabular-nums sm:text-3xl">
+              {formatPrice(asset.price.last, asset.tickSize)}
             </span>
+            <Badge
+              variant={n > 0 ? 'bullish' : n < 0 ? 'bearish' : 'outline'}
+              className="tabular-nums"
+            >
+              {formatChange(change)} <span className="font-normal opacity-80">24 h</span>
+            </Badge>
           </div>
-          <div className="text-xs text-muted-foreground">
+          <div className="text-xs text-muted-foreground sm:text-right">
             <DualTime
               iso={candleCloseIso(asset.price.candleOpenTime, '15m')}
               prefix="Fechamento 15m de"
@@ -229,7 +265,7 @@ function AssetHeader({ asset }: { asset: Asset }) {
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -250,8 +286,8 @@ function StrategyCard({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'rounded-xl border bg-card p-4 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected && 'border-primary',
+        'rounded-xl border bg-card p-4 text-left shadow-xs transition-[border-color,box-shadow,background-color] hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        selected && 'border-primary bg-accent/40 shadow-sm ring-1 ring-primary/20',
       )}
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -272,7 +308,7 @@ function StrategyCard({
             <DualTime iso={analysis.asOf} prefix="Análise de" />
           </div>
           {analysis.flags.length > 0 && (
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1 pt-1">
               {analysis.flags.map((f) => (
                 <Badge key={f} variant={f.startsWith('sem_') ? 'outline' : 'warning'}>
                   {formatFlag(f)}
@@ -288,82 +324,248 @@ function StrategyCard({
   );
 }
 
-function FactorsTable({ analysis }: { analysis: AnalysisDetail }) {
-  const groups = groupByCategory(analysis.factors ?? []);
+function signalVariant(signal: number | null) {
+  if (signal === null) return 'outline' as const;
+  if (signal > 0) return 'bullish' as const;
+  if (signal < 0) return 'bearish' as const;
+  return 'default' as const;
+}
+
+function SignalBadge({ signal }: { signal: number | null }) {
+  return (
+    <Badge variant={signalVariant(signal)}>
+      {signalLabel(signal)}
+      {signal !== null && <span className="font-normal opacity-75">({signal})</span>}
+    </Badge>
+  );
+}
+
+const weightText = (w: number) => w.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+
+/** Leitura geral: contagem dos sinais dos fatores e concordância entre estratégias. */
+function ReadingCard({
+  asset,
+  strategy,
+  analysis,
+}: {
+  asset: Asset;
+  strategy: Strategy;
+  analysis: AnalysisDetail;
+}) {
+  const factors = analysis.factors ?? [];
+  const tally = {
+    up: factors.filter((f) => f.signal !== null && f.signal > 0).length,
+    down: factors.filter((f) => f.signal !== null && f.signal < 0).length,
+    flat: factors.filter((f) => f.signal === 0).length,
+    none: factors.filter((f) => f.signal === null).length,
+  };
+  const directions = StrategySchema.options.map((s) => ({
+    strategy: s,
+    analysis: asset.analyses[s],
+  }));
+  const published = directions.filter((d) => d.analysis?.direction);
+  const same =
+    published.length === directions.length &&
+    published.every((d) => d.analysis?.direction === published[0]?.analysis?.direction);
+  const total = factors.length || 1;
   return (
     <Card>
       <CardHeader>
+        <CardTitle>Leitura geral · {STRATEGY_LABEL[strategy]}</CardTitle>
+        <CardDescription>
+          Quantos fatores desta análise apontam para cada lado. É só a contagem: o score pesa cada
+          fator de forma diferente (veja os pesos na tabela de fatores).
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-5 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <DirectionLabel direction={analysis.direction} status={analysis.status} />
+            <StrengthBar strength={analysis.strength} direction={analysis.direction} />
+          </div>
+          <div aria-hidden className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-secondary">
+            {(
+              [
+                [tally.up, 'bg-bullish-fill'],
+                [tally.flat, 'bg-neutral-fill'],
+                [tally.down, 'bg-bearish-fill'],
+              ] as const
+            ).map(([n, color]) =>
+              n > 0 ? (
+                <div key={color} className={color} style={{ width: `${(n / total) * 100}%` }} />
+              ) : null,
+            )}
+          </div>
+          <dl className="grid grid-cols-4 gap-2 text-sm">
+            {(
+              [
+                ['Apontam alta', tally.up, 'text-bullish'],
+                ['Apontam baixa', tally.down, 'text-bearish'],
+                ['Neutros', tally.flat, 'text-foreground'],
+                ['Indisponíveis', tally.none, 'text-muted-foreground'],
+              ] as const
+            ).map(([label, n, color]) => (
+              <div key={label} className="flex flex-col">
+                <dt className="text-[11px] text-muted-foreground sm:text-xs">{label}</dt>
+                <dd className={cn('text-lg font-semibold tabular-nums', color)}>{n}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="flex flex-col gap-2 border-t pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5">
+          <h4 className="text-xs font-semibold text-muted-foreground">
+            Concordância entre estratégias
+          </h4>
+          <p className="text-sm">
+            {same
+              ? `As três estratégias apontam a mesma direção (${DIRECTION_LABEL[published[0]!.analysis!.direction!]}).`
+              : published.length < 2
+                ? 'Ainda não há direção publicada em estratégias suficientes para comparar.'
+                : 'As estratégias divergem: horizontes diferentes podem contar histórias diferentes.'}
+          </p>
+          <ul className="flex flex-col divide-y rounded-lg border text-sm">
+            {directions.map((d) => (
+              <li key={d.strategy} className="flex items-center justify-between gap-2 px-3 py-2">
+                <span className="text-muted-foreground">{STRATEGY_LABEL[d.strategy]}</span>
+                {d.analysis ? (
+                  <DirectionLabel
+                    direction={d.analysis.direction}
+                    status={d.analysis.status}
+                    className="text-xs"
+                  />
+                ) : (
+                  <span className="text-xs text-muted-foreground">sem análise</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function FactorsSection({ analysis }: { analysis: AnalysisDetail }) {
+  const groups = groupByCategory(analysis.factors ?? []);
+  const mobile = useIsMobile();
+  return (
+    <Card aria-label="Fatores da análise" role="region">
+      <CardHeader>
         <CardTitle>Fatores da análise</CardTitle>
-        <p className="text-xs text-muted-foreground">
+        <CardDescription>
           Cada fator dá um sinal de −1 a +1, multiplicado pelo peso. Fatores indisponíveis ficam
           fora da soma e reduzem a cobertura. Os valores são exatamente os usados pelo motor.
-        </p>
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Fator</TableHead>
-              <TableHead>Timeframe</TableHead>
-              <TableHead>Valores usados</TableHead>
-              <TableHead>Sinal</TableHead>
-              <TableHead className="text-right">Peso</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {groups.map(({ category, factors }) => [
-              <TableRow key={`cat-${category}`} className="hover:bg-transparent">
-                <TableCell colSpan={5} className="pt-4 text-xs font-semibold text-muted-foreground">
-                  {category === 'other' ? 'Outros' : CATEGORY_LABEL[category]}
-                </TableCell>
-              </TableRow>,
-              ...factors.map((f) => (
-                <TableRow key={`${f.id}-${f.tf}`}>
-                  <TableCell>
-                    <div className="font-medium">{FACTOR_INFO[f.id]?.label ?? f.id}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {FACTOR_INFO[f.id]?.description}
-                    </div>
-                  </TableCell>
-                  <TableCell>{f.tf}</TableCell>
-                  <TableCell className="text-xs tabular-nums">
-                    {Object.entries(f.values).map(([k, v]) => (
-                      <div key={k}>
-                        <span className="text-muted-foreground">{valueLabel(k)}:</span>{' '}
-                        {formatFactorValue(k, v)}
+      {mobile ? (
+        <CardContent className="flex flex-col gap-5">
+          {groups.map(({ category, factors }) => (
+            <section key={category} className="flex flex-col gap-2">
+              <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {category === 'other' ? 'Outros' : CATEGORY_LABEL[category]}
+              </h4>
+              <ul className="flex flex-col gap-2">
+                {factors.map((f) => (
+                  <li key={`${f.id}-${f.tf}`} className="rounded-lg border p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium">
+                          {FACTOR_INFO[f.id]?.label ?? f.id}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {f.tf} · peso {weightText(f.weight)}
+                        </div>
                       </div>
-                    ))}
-                  </TableCell>
+                      <SignalBadge signal={f.signal} />
+                    </div>
+                    <details className="group mt-2 text-xs">
+                      <summary className="cursor-pointer list-none text-primary select-none group-open:mb-1.5 [&::-webkit-details-marker]:hidden">
+                        <span className="group-open:hidden">Ver valores usados</span>
+                        <span className="hidden group-open:inline">Ocultar valores</span>
+                      </summary>
+                      <p className="mb-1.5 text-muted-foreground">
+                        {FACTOR_INFO[f.id]?.description}
+                      </p>
+                      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
+                        {Object.entries(f.values).map(([k, v]) => (
+                          <div key={k} className="contents">
+                            <dt className="text-muted-foreground">{valueLabel(k)}</dt>
+                            <dd className="text-right">{formatFactorValue(k, v)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </CardContent>
+      ) : (
+        <CardContent className="px-0 pb-0 sm:px-0 sm:pb-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Fator</TableHead>
+                <TableHead>Timeframe</TableHead>
+                <TableHead>Valores usados</TableHead>
+                <TableHead>Sinal</TableHead>
+                <TableHead className="text-right">Peso</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {groups.map(({ category, factors }) => [
+                <TableRow key={`cat-${category}`} className="bg-secondary/30 hover:bg-secondary/30">
                   <TableCell
-                    className={cn(
-                      f.signal !== null && f.signal > 0 && 'text-bullish',
-                      f.signal !== null && f.signal < 0 && 'text-bearish',
-                      f.signal === null && 'text-muted-foreground',
-                    )}
+                    colSpan={5}
+                    className="py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                   >
-                    {signalLabel(f.signal)}
-                    {f.signal !== null && (
-                      <span className="text-xs text-muted-foreground"> ({f.signal})</span>
-                    )}
+                    {category === 'other' ? 'Outros' : CATEGORY_LABEL[category]}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {f.weight.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}
-                  </TableCell>
-                </TableRow>
-              )),
-            ])}
-          </TableBody>
-        </Table>
-      </CardContent>
+                </TableRow>,
+                ...factors.map((f) => (
+                  <TableRow key={`${f.id}-${f.tf}`}>
+                    <TableCell className="max-w-80">
+                      <div className="font-medium">{FACTOR_INFO[f.id]?.label ?? f.id}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {FACTOR_INFO[f.id]?.description}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{f.tf}</Badge>
+                    </TableCell>
+                    <TableCell className="text-xs tabular-nums">
+                      {Object.entries(f.values).map(([k, v]) => (
+                        <div key={k}>
+                          <span className="text-muted-foreground">{valueLabel(k)}:</span>{' '}
+                          {formatFactorValue(k, v)}
+                        </div>
+                      ))}
+                    </TableCell>
+                    <TableCell>
+                      <SignalBadge signal={f.signal} />
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {weightText(f.weight)}
+                    </TableCell>
+                  </TableRow>
+                )),
+              ])}
+            </TableBody>
+          </Table>
+        </CardContent>
+      )}
     </Card>
   );
 }
 
 function Legend() {
   const items = [
-    ['EMA 21', 'bg-[#7cc4fa]'],
-    ['EMA 50', 'bg-[#f5c451]'],
-    ['EMA 200', 'bg-[#c08bf5]'],
+    ['EMA 21', 'bg-[#2563eb]'],
+    ['EMA 50', 'bg-[#d97706]'],
+    ['EMA 200', 'bg-[#7c3aed]'],
+    ['Suporte (motor)', 'h-0 border-t-2 border-dashed border-[#087f5b]'],
+    ['Resistência (motor)', 'h-0 border-t-2 border-dashed border-[#b42318]'],
   ] as const;
   return (
     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">

@@ -1,5 +1,5 @@
 import type { Summary } from '../lib/api.ts';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card.tsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card.tsx';
 
 /**
  * Resumo em linguagem simples. Com `kind: 'rules'` o texto é montado por regras
@@ -8,8 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card.tsx';
 export function SummaryCard({ summary }: { summary: Summary }) {
   const isAi = summary.kind === 'ai';
   const sections = [
-    ['A favor', summary.supporting],
-    ['Contra', summary.opposing],
+    ['A favor da direção', summary.supporting],
+    ['Contra a direção', summary.opposing],
     ['Neutros', summary.neutral],
     ['Limitações e alertas', summary.limitations],
   ] as const;
@@ -17,18 +17,20 @@ export function SummaryCard({ summary }: { summary: Summary }) {
     <Card>
       <CardHeader>
         <CardTitle>Resumo em linguagem simples</CardTitle>
-        <p className="text-xs text-muted-foreground">
+        <CardDescription>
           {isAi
             ? 'Texto gerado por IA a partir dos dados da análise. Pode conter erros; os valores oficiais são os do motor.'
             : `Resumo automático montado por regras fixas a partir dos dados da análise (sem IA) · regras v${summary.version}.`}
-        </p>
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        <p className="text-base">{summary.summary}</p>
+        <p className="text-base leading-relaxed">{summary.summary}</p>
         {sections.map(([title, items]) =>
           items.length === 0 ? null : (
             <section key={title} aria-label={title}>
-              <h4 className="mb-1 text-xs font-semibold text-muted-foreground">{title}</h4>
+              <h4 className="mb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {title}
+              </h4>
               <ul className="list-disc space-y-1 pl-5">
                 {items.map((t) => (
                   <li key={t}>{t}</li>

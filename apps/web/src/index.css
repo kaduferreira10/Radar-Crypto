@@ -1,34 +1,46 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Tema escuro no padrão de tokens do shadcn (Tailwind 4). O app é só escuro na v1. */
+/*
+ * Design system "Clean Minimal + Emerald" (tokens no padrão shadcn, Tailwind 4).
+ * Interface clara; verde para ações e leituras de alta, vermelho discreto para
+ * baixa, cinza para o neutro. Texto com contraste mínimo de 4,5:1 sobre branco
+ * e sobre o fundo: por isso o verde de TEXTO é o Emerald (#087F5B) e o Green
+ * (#16A36A) fica para barras e preenchimentos. A cor nunca é o único indicador.
+ */
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.6rem;
-  --background: oklch(0.16 0.01 260);
-  --foreground: oklch(0.96 0.005 260);
-  --card: oklch(0.2 0.012 260);
-  --card-foreground: oklch(0.96 0.005 260);
-  --popover: oklch(0.2 0.012 260);
-  --popover-foreground: oklch(0.96 0.005 260);
-  --primary: oklch(0.82 0.11 210);
-  --primary-foreground: oklch(0.18 0.02 260);
-  --secondary: oklch(0.27 0.012 260);
-  --secondary-foreground: oklch(0.96 0.005 260);
-  --muted: oklch(0.25 0.01 260);
-  --muted-foreground: oklch(0.72 0.015 260);
-  --accent: oklch(0.29 0.014 260);
-  --accent-foreground: oklch(0.96 0.005 260);
-  --destructive: oklch(0.66 0.2 25);
-  --border: oklch(0.32 0.012 260);
-  --input: oklch(0.32 0.012 260);
-  --ring: oklch(0.82 0.11 210);
-  /* Direção: a cor nunca é o único indicador (sempre há texto junto). */
-  --bullish: oklch(0.76 0.16 155);
-  --bearish: oklch(0.7 0.19 25);
-  --neutral: oklch(0.72 0.015 260);
-  --warning: oklch(0.82 0.14 85);
+  --radius: 0.75rem;
+  --background: #f5f7f6; /* Background */
+  --foreground: #111827; /* Graphite */
+  --card: #ffffff; /* Surface */
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #087f5b; /* Emerald: ações e seleção */
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f0;
+  --secondary-foreground: #111827;
+  --muted: #eef2f0;
+  --muted-foreground: #5b6472;
+  --accent: #e8f3ee;
+  --accent-foreground: #065f46;
+  --destructive: #b42318;
+  --border: #e2e8e5;
+  --input: #d5ddd9;
+  --ring: #087f5b;
+  /* Direção (texto): sempre acompanhada de texto e seta. */
+  --bullish: #087f5b;
+  --bearish: #b42318;
+  --neutral: #5b6472;
+  --warning: #9a5b00;
+  /* Preenchimentos (barras, gráficos): só decoração, nunca texto. */
+  --bullish-fill: #16a36a;
+  --bearish-fill: #e0564b;
+  --neutral-fill: #9ca3af;
+  --brand: #087f5b;
+  --shadow-color: 17 24 39;
 }
 
 @theme inline {
@@ -58,14 +70,33 @@
   --color-bearish: var(--bearish);
   --color-neutral: var(--neutral);
   --color-warning: var(--warning);
+  --color-brand: var(--brand);
+  --color-bullish-fill: var(--bullish-fill);
+  --color-bearish-fill: var(--bearish-fill);
+  --color-neutral-fill: var(--neutral-fill);
+  --font-sans:
+    'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --shadow-xs: 0 1px 2px rgb(var(--shadow-color) / 0.04);
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-color) / 0.04), 0 1px 3px rgb(var(--shadow-color) / 0.06);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'tnum' 1;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings:
+      'tnum' 1,
+      'cv11' 1;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
   }
 }

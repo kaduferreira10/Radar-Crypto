@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Badge } from '../components/ui/badge.tsx';
 import { Button } from '../components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
+import { LoadingState } from '../components/page.tsx';
 import { DualTime } from '../components/time.tsx';
 import { SNAPSHOT_MODE } from '../lib/api.ts';
 import {
@@ -19,7 +20,7 @@ import { STRATEGY_LABEL } from '../lib/format.ts';
 
 const MIN_PASSWORD = 12;
 const inputClass =
-  'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -77,7 +78,7 @@ function AdminGate() {
     enabled: setup.data?.needed === false,
   });
 
-  if (setup.isPending) return <p className="text-muted-foreground">Carregando…</p>;
+  if (setup.isPending) return <LoadingState label="Carregando…" rows={2} />;
   if (setup.isError) {
     const off = setup.error instanceof AdminApiError && setup.error.status === 503;
     return (
@@ -94,7 +95,7 @@ function AdminGate() {
     );
   }
   if (setup.data.needed) return <SetupForm codeConfigured={setup.data.codeConfigured} />;
-  if (me.isPending) return <p className="text-muted-foreground">Carregando…</p>;
+  if (me.isPending) return <LoadingState label="Carregando…" rows={2} />;
   if (me.isError) return <LoginForm />;
   return <Panel name={me.data.name} email={me.data.email} />;
 }

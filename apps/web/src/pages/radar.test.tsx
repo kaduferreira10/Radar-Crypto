@@ -34,6 +34,48 @@ describe('Radar', () => {
     expect(within(aaa).getByRole('meter').getAttribute('aria-valuenow')).toBe('62');
   });
 
+  it('mostra o panorama só com contagens dos dados publicados e os maiores alinhamentos', async () => {
+    stubApi({
+      '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+      '/v1/radar': () => ({ body: syntheticRadar() }),
+    });
+    renderAt('/');
+    const panorama = await screen.findByRole('region', { name: 'Panorama' });
+    const count = (label: string) =>
+      within(panorama).getByText(label, { selector: 'dt' }).closest('div')?.querySelector('dd')
+        ?.textContent;
+    expect(count('Em alta')).toBe('1');
+    expect(count('Em baixa')).toBe('1');
+    expect(count('Sem direção')).toBe('1');
+    expect(within(panorama).getByText('Não é recomendação.', { exact: false })).toBeTruthy();
+    const link = within(panorama).getByRole('link', { name: /AAA/ });
+    expect(link.getAttribute('href')).toBe('/ativo/AAAUSDT?estrategia=swing');
+  });
+
+  it('no celular mostra um cartão por ativo em vez da tabela', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({
+      matches: true,
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      stubApi({
+        '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
+        '/v1/radar': () => ({ body: syntheticRadar() }),
+      });
+      renderAt('/');
+      const list = await screen.findByRole('list', { name: 'Ativos' });
+      expect(within(list).getByText('AAAUSDT')).toBeTruthy();
+      expect(within(list).getByText('62/100')).toBeTruthy();
+      expect(screen.getByRole('list', { name: 'Ativos sem direção' })).toBeTruthy();
+      expect(screen.queryByRole('table')).toBeNull();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('mostra o aviso informativo sem rolar e nunca chama o score de probabilidade', async () => {
     stubApi({
       '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),

@@ -9,9 +9,9 @@ export function DisclaimerNotice({ text }: { text: string }) {
   return (
     <aside
       aria-label="Aviso informativo"
-      className="flex gap-2 rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground"
+      className="flex gap-2.5 rounded-xl border bg-card px-3.5 py-3 text-xs leading-relaxed text-muted-foreground shadow-xs"
     >
-      <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <Info aria-hidden className="mt-px size-4 shrink-0 text-primary" />
       <p>{text}</p>
     </aside>
   );
@@ -40,13 +40,19 @@ function SnapshotBanner() {
   return (
     <div
       role="status"
-      className="border-b border-primary/40 bg-primary/10 px-4 py-2 text-center text-sm text-primary"
+      className="border-b border-primary/15 bg-accent px-4 py-2 text-center text-xs text-accent-foreground sm:text-sm"
     >
-      Demonstração: foto de dados reais da Binance Spot
-      {info.data
-        ? ` tirada em ${formatUtc(info.data.takenAt)} · ${formatLocal(info.data.takenAt)} · ${info.data.symbols} ativos`
-        : ''}
-      . Não se atualiza e não inclui derivativos.
+      <span className="sm:hidden">
+        Demonstração: foto de dados reais
+        {info.data ? ` de ${formatUtc(info.data.takenAt)}` : ''}. Não se atualiza.
+      </span>
+      <span className="hidden sm:inline">
+        Demonstração: foto de dados reais da Binance Spot
+        {info.data
+          ? ` tirada em ${formatUtc(info.data.takenAt)} · ${formatLocal(info.data.takenAt)} · ${info.data.symbols} ativos`
+          : ''}
+        . Não se atualiza e não inclui derivativos.
+      </span>
     </div>
   );
 }

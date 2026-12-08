@@ -48,6 +48,9 @@ describe('Ativo', () => {
     expect(screen.getByText('Suporte e resistência')).toBeTruthy();
     expect(screen.getByText('Indisponível')).toBeTruthy();
     expect(screen.getAllByText('Sem análise ainda.')).toHaveLength(2);
+    // Leitura geral: só a contagem dos sinais publicados.
+    expect(screen.getByText('Leitura geral · Swing')).toBeTruthy();
+    expect(screen.getByText('Concordância entre estratégias')).toBeTruthy();
     expect(screen.getByText('110,10')).toBeTruthy();
     // Resumo automático por regras, rotulado como "sem IA".
     expect(screen.getByText('Swing (horizonte semanal): resumo sintético de teste.')).toBeTruthy();
@@ -80,5 +83,25 @@ describe('Ativo', () => {
     expect(JSON.parse(window.localStorage.getItem(PREFERENCES_KEY)!)).toMatchObject({
       favorites: [{ symbol: 'AAAUSDT', assetClass: 'TOKENIZED_STOCK' }],
     });
+  });
+
+  it('no celular mostra cada fator como cartão, com os valores sob demanda', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({
+      matches: true,
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      stubApi(routes());
+      renderAt('/ativo/AAAUSDT?estrategia=swing');
+      await screen.findByText('Alinhamento 62/100 · Alta');
+      expect(screen.getAllByText('Ver valores usados').length).toBeGreaterThan(0);
+      expect(screen.getByText('Indisponível')).toBeTruthy();
+      expect(screen.getByText('110,10')).toBeTruthy();
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });

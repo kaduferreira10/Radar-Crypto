@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { FavoriteButton } from '../components/favorite.tsx';
 import { Button } from '../components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
+import { PageHeader } from '../components/page.tsx';
 import { STRATEGY_LABEL } from '../lib/format.ts';
 import {
   clearPreferences,
@@ -37,12 +38,12 @@ function Choice<T extends string>({
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium">{label}</span>
-      <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+      <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
         {options.map((o) => (
           <Button
             key={o.value ?? 'padrao'}
             size="sm"
-            variant={value === o.value ? 'default' : 'outline'}
+            variant="chip"
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
           >
@@ -94,19 +95,15 @@ export function PreferencesPage() {
   const bySection = (a: AssetClass) => prefs.favorites.filter((f) => f.assetClass === a);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Preferências</h1>
-        <p className="text-sm text-muted-foreground">
-          Guardadas só neste navegador: nada é enviado para o CryptoRadar e não há conta. Não
-          sincronizam sozinhas entre aparelhos (use a cópia em arquivo) e somem se os dados do
-          navegador forem apagados.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 sm:gap-5">
+      <PageHeader
+        title="Preferências"
+        description="Guardadas só neste navegador: nada é enviado para o CryptoRadar e não há conta. Não sincronizam sozinhas entre aparelhos (use a cópia em arquivo) e somem se os dados do navegador forem apagados."
+      />
       {!persistent && (
         <p
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning"
+          className="flex items-center gap-2 rounded-xl border border-warning/25 bg-warning/8 p-3 text-sm text-warning"
         >
           <TriangleAlert aria-hidden className="size-4 shrink-0" />
           Este navegador não deixa guardar dados: as escolhas valem só até fechar esta aba.
@@ -164,14 +161,14 @@ export function PreferencesPage() {
                       {bySection(a).map((f) => (
                         <li
                           key={f.symbol}
-                          className="flex items-center gap-1 rounded-md border px-2 py-1"
+                          className="flex items-center gap-1 rounded-lg border bg-card py-1 pr-3 pl-1 shadow-xs"
                         >
                           <FavoriteButton
                             symbol={f.symbol}
                             label={f.symbol}
                             assetClass={f.assetClass}
                           />
-                          <Link to={`/ativo/${f.symbol}`} className="hover:underline">
+                          <Link to={`/ativo/${f.symbol}`} className="font-medium hover:underline">
                             {f.symbol}
                           </Link>
                         </li>
