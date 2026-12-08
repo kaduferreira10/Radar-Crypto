@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CryptoRadar — página de vendas</title>
-<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar no formato AIDA: atenção, desejo, interesse e ação. Tema escuro; no topo, a promessa de 14 indicadores e 22 verificações automáticas, com um cartão real das verificações de uma cripto e o veredito. Depois, comparação do trabalho manual com o radar, radar do mercado, resumo em linguagem simples, oferta de fundador com planos, perguntas e lista de espera. Uma landing page de produto SaaS.">
+<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar no formato AIDA: atenção, desejo, interesse e ação. Tema escuro; no topo, a promessa de 14 indicadores e 22 verificações automáticas, com um cartão real das verificações do Bitcoin ou do Google e o veredito. Depois, comparação do trabalho manual com o radar, radar do mercado, resumo em linguagem simples, oferta de fundador com planos, perguntas e lista de espera. Uma landing page de produto SaaS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion: carta de vendas direta, no ritmo AIDA (atenção, desejo, interesse, ação)
    IDEA   a ficha de checagem de um analista: 22 caixas preenchidas que viram uma linha de conclusão
-   PICTURE cartão real do STRK (Swing, 08/12): 11 fatores x 2 tempos gráficos e o veredito no topo
+   PICTURE cartão real de Bitcoin ou Google (Swing, 08/12): 11 fatores x 2 tempos gráficos e o veredito no topo
    COLOUR fundo azul-noite do app, ciano primário, verde alta, vermelho baixa, cinza neutro, âmbar só na oferta
    TYPE   Space Grotesk 700 nos títulos e números + Inter no texto
    LAYOUT laptop: promessa à esquerda, cartão das 22 verificações à direita; telefone: promessa, cartão, botão */
@@ -56,13 +56,19 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .ticks{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:0;list-style:none;color:var(--mute);font-size:15px}
 .ticks li::before{content:"✓ ";color:var(--pri)}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -30px oklch(0.05 0.02 260)}
-.verdict{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);background:color-mix(in oklch,var(--up) 9%,var(--card))}
+.verdict{--d:var(--up);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);background:color-mix(in oklch,var(--d) 9%,var(--card));transition:background .3s}
+.pick{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.pick button{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 15px Inter,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.pick button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--pri)}
+.pick button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.pick .kind{font-size:12px;font-weight:500;color:var(--mute)}
+.pick .when{margin-left:auto;font-size:13px;color:var(--mute)}
 .verdict .sym{font:700 24px "Space Grotesk",sans-serif}
-.verdict .dir{font-weight:600;color:var(--up)}
-.verdict .score{font:700 clamp(30px,4vw,40px) "Space Grotesk",sans-serif;color:var(--up);white-space:nowrap}
+.verdict .dir{font-weight:600;color:var(--d)}
+.verdict .score{font:700 clamp(30px,4vw,40px) "Space Grotesk",sans-serif;color:var(--d);white-space:nowrap}
 .verdict .score small{font-size:16px;color:var(--mute)}
 .meter{height:6px;background:var(--bg);border-radius:3px;margin-top:6px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--up);border-radius:3px;width:0;transition:width 1.2s ease-out}
+.meter i{display:block;height:100%;background:var(--d);border-radius:3px;width:0;transition:width 1.2s ease-out}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .col{padding:10px 12px 14px}
 .col+.col{border-left:1px solid var(--line)}
@@ -75,6 +81,7 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .m.n{background:color-mix(in oklch,var(--flat) 18%,transparent);color:var(--flat)}
 .m.x{border:1px dashed var(--line);color:var(--mute)}
 .chk.na span{color:var(--mute)}
+.chk span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tally{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.chk{opacity:1;transform:none;transition:none}.meter i{transition:none}.sweep{animation:none!important}html{scroll-behavior:auto}}
 /* ATENÇÃO: a conta */
@@ -116,11 +123,11 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute);white-space:nowrap}
 .tf{display:flex;gap:8px;flex-wrap:wrap}
 .summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:14px}
-.summary blockquote{margin:0;font-size:17px;line-height:1.55;border-left:3px solid var(--up);padding-left:14px}
+.summary blockquote{margin:0;font-size:17px;line-height:1.55;border-left:3px solid var(--d,var(--up));padding-left:14px}
 .summary ul{margin:0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .summary li::before{margin-right:8px;font-weight:700}
-.summary .pro li::before{content:"▲";color:var(--up)}
-.summary .con li::before{content:"▼";color:var(--down)}
+.summary li.u::before{content:"▲";color:var(--up)}
+.summary li.b::before{content:"▼";color:var(--down)}
 .summary h4{margin:0;font:600 14px Inter,sans-serif}
 .weights{display:grid;gap:10px}
 .w{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
@@ -193,11 +200,12 @@ footer a:hover{color:var(--ink)}
     <div class="cta"><a class="btn pri" href="#oferta">Quero acesso antecipado</a><a class="btn ghost" href="#como">Ver por dentro</a></div>
     <ul class="ticks"><li>Criptos e ações</li><li>Dados públicos da Binance</li><li>Sem conectar sua conta</li></ul>
   </div>
-  <div class="sheet" aria-label="Exemplo real: as 22 verificações do STRK na estratégia Swing">
-    <div class="verdict">
-      <svg class="ico" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="color-mix(in oklch,var(--up) 20%,transparent)"/><path d="M20 11 L29 27 H11 Z" fill="var(--up)"/></svg>
-      <div><div class="sym">STRK <span class="small" style="font-family:Inter">Swing · horizonte semanal</span></div><div class="dir">▲ Alta</div><div class="meter"><i id="meter"></i></div></div>
-      <div class="score" id="score">55<small>/100</small></div>
+  <div class="sheet" aria-label="Exemplo real: as 22 verificações na estratégia Swing">
+    <div class="pick" role="group" aria-label="Escolha o exemplo"><button type="button" data-k="btc" aria-pressed="true">₿ Bitcoin <span class="kind">cripto</span></button><button type="button" data-k="googl" aria-pressed="false">G Google <span class="kind">ação</span></button><span class="when">Swing · 08/12/2026</span></div>
+    <div class="verdict" id="verdict">
+      <svg class="ico" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="color-mix(in oklch,var(--d) 20%,transparent)"/><path id="tri" d="M20 11 L29 27 H11 Z" fill="var(--d)"/></svg>
+      <div><div class="sym"><span id="sym"></span> <span class="small" style="font-family:Inter" id="tick"></span></div><div class="dir" id="dir"></div><div class="meter"><i id="meter"></i></div></div>
+      <div class="score"><span id="score"></span><small>/100</small></div>
     </div>
     <div class="cols" id="cols"></div>
     <div class="tally" id="tally"></div>
@@ -280,24 +288,15 @@ footer a:hover{color:var(--ink)}
 <section class="band alt"><div class="wrap split" style="align-items:start">
   <div class="head" style="margin:0">
     <h2>Nada de caixa-preta. Você lê o porquê.</h2>
-    <p class="lead">Toda análise vem com um resumo em português claro, listando o que apontou a favor, o que apontou contra e o que ficou de fora. É o texto real gerado para o STRK no exemplo do topo.</p>
+    <p class="lead">Toda análise vem com um resumo em português claro, listando o que apontou a favor, o que apontou contra e o que ficou de fora. É o texto real gerado para o exemplo escolhido no topo.</p>
     <div class="card" style="margin-top:8px"><h3>Peso de cada categoria</h3><div class="weights" id="weights"></div><p class="small">Pesos e limiares publicados na página de metodologia. Motor v1.0.0.</p></div>
   </div>
-  <div class="summary">
-    <blockquote>Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 55/100. De 18 fatores com dados, 12 apontam para alta, 3 para baixa e 3 são neutros.</blockquote>
-    <h4>A favor</h4>
-    <ul class="pro">
-      <li>Médias de 200 (1d): preço acima da EMA 200 e da SMA 200.</li>
-      <li>RSI (1d): 63,3, na faixa de 55 a 70, que favorece alta.</li>
-      <li>MACD (1d): histograma positivo e crescendo.</li>
-      <li>Suporte e resistência (4h): mais espaço até a resistência do que até o suporte; razão 3,65.</li>
-    </ul>
-    <h4>Contra</h4>
-    <ul class="con">
-      <li>Volume (1d): 4,17× a média, confirmando o último candle de baixa.</li>
-      <li>MACD (4h): histograma negativo e caindo.</li>
-    </ul>
-    <p class="small">Trecho do resumo. Na página completa aparecem todos os 22 itens.</p>
+  <div class="summary" id="summary">
+    <div class="pick" role="group" aria-label="Escolha o exemplo" style="padding:0 0 4px;border:0"><button type="button" data-k="btc" aria-pressed="true">₿ Bitcoin</button><button type="button" data-k="googl" aria-pressed="false">G Google</button></div>
+    <blockquote id="sumtxt"></blockquote>
+    <h4 id="h-pro"></h4><ul id="pro"></ul>
+    <h4 id="h-con"></h4><ul id="con"></ul>
+    <p class="small">Trecho do resumo real. Na página completa aparecem todos os 22 itens.</p>
   </div>
 </div></section>
 
@@ -360,25 +359,56 @@ footer a:hover{color:var(--ink)}
   <div><h3>Produto</h3><ul><li><a href="#por-que">Por que usar</a></li><li><a href="#como">Como funciona</a></li><li><a href="#oferta">Planos</a></li></ul></div>
   <div><h3>Ajuda</h3><ul><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#espera">Lista de espera</a></li><li><span class="small">Contato: a definir</span></li></ul></div>
 </div>
-<p class="legal">Conteúdo exclusivamente informativo. Não é recomendação de investimento. O score de confluência mede o alinhamento de evidências técnicas e não representa probabilidade de lucro. Criptoativos são voláteis e podem causar perdas.</p>
+<p class="legal">Conteúdo exclusivamente informativo. Não é recomendação de investimento. O score de confluência mede o alinhamento de evidências técnicas e não representa probabilidade de lucro. Criptoativos são voláteis e podem causar perdas. Ações: títulos tokenizados (bStocks) emitidos pela BTech Holdings, empresa do grupo Binance; não dão posse direta da ação e a disponibilidade depende do país.</p>
 </footer>
 
 <script>
 {
 const NAME={u:'Alta',b:'Baixa',n:'Neutro'},C={u:'var(--up)',b:'var(--down)',n:'var(--flat)'};
-/* STRK, Swing, 2026-12-08 12:00 UTC (apps/web/demo/snapshot/assets_STRKUSDT.json). x = sem dado */
-const F=[['Médias 21 e 50','n','u'],['Médias de 200','u','u'],['SMA 50 × SMA 200','u','u'],['EMA 9 × EMA 21','u','u'],['RSI','u','n'],['MACD','u','b'],['Bandas de Bollinger','u','b'],['Volume relativo','b','n'],['Suporte e resistência','u','u'],['Open interest','x','x'],['Funding','x','x']];
+/* Swing, 2026-12-08 12:00 UTC, dados reais da foto (apps/web/demo/snapshot/assets_BTCUSDT.json e assets_GOOGLBUSDT.json).
+   Sinais por fator [1d, 4h]: u alta, b baixa, n neutro, x sem dado */
+const ROWS=['Médias 21 e 50','Médias de 200','SMA 50 × SMA 200','EMA 9 × EMA 21','RSI','MACD','Bandas de Bollinger','Volume relativo','Suporte e resistência','Open interest','Funding'];
+const EX={
+ btc:{sym:'Bitcoin',tick:'BTC · Swing, horizonte semanal',d:'b',v:49,
+  f:['bn','bb','bb','bb','nn','bu','bu','nn','xb','xx','xx'],
+  txt:'Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros.',
+  pro:['Médias de 200 (1d): preço (47.428,1) abaixo da EMA 200 (72.718,4) e da SMA 200 (70.612,4).','SMA 50 vs. SMA 200 (1d): SMA 50 (68.531,8) abaixo da SMA 200 (70.612,4).','Curto prazo (4h): EMA 9 (47.314,9) abaixo da EMA 21 (47.632,6).','Suporte e resistência (4h): resistência (48.767) mais próxima que o suporte (42.000).'],
+  con:['MACD (4h): histograma positivo, mas perdendo força.','Bandas de Bollinger (4h): preço na metade superior das bandas (%B 0,77).']},
+ googl:{sym:'Google',tick:'GOOGL · Swing, horizonte semanal',d:'u',v:51,
+  f:['nu','xu','xu','uu','nu','uu','uu','nu','ub','xx','xx'],
+  txt:'Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 51/100. De 16 fatores com dados, 12 apontam para alta, 1 para baixa e 3 são neutros.',
+  pro:['Médias de 21 e 50 (4h): preço (290,67) acima da EMA 21 (287,463), e a EMA 21 acima da EMA 50 (286,481).','RSI (4h): 59,8, na faixa de 55 a 70, que favorece alta.','MACD (4h): histograma positivo e crescendo.','Volume (4h): volume 1,54× a média, confirmando o último candle de alta.'],
+  con:['Suporte e resistência (4h): resistência (290,877) mais próxima que o suporte (287,26).']}};
 const MK={u:'▲',b:'▼',n:'●',x:'–'};
-const cell=(name,s)=>`<div class="chk${s==='x'?' na':''}"><span class="m ${s}" aria-hidden="true">${MK[s]}</span><span>${name}${s==='x'?' · sem dado':''}</span></div>`;
-document.getElementById('cols').innerHTML=[['Diário (1d)',1],['4 horas (4h)',2]].map(([t,i])=>`<div class="col"><h4>${t}</h4>${F.map(f=>cell(f[0],f[i])).join('')}</div>`).join('');
-const all=F.flatMap(f=>[f[1],f[2]]),c=k=>all.filter(s=>s===k).length;
-document.getElementById('tally').innerHTML=`<span class="up">▲ ${c('u')} a favor</span><span class="down">▼ ${c('b')} contra</span><span>● ${c('n')} neutras</span><span>– ${c('x')} sem dado (derivativos)</span>`;
-/* animação: as caixas se preenchem uma a uma e o medidor sobe */
-const cells=[...document.querySelectorAll('.chk')];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const order=[];for(let i=0;i<11;i++){order.push(cells[i],cells[i+11])}
-order.forEach((el,i)=>still?el.classList.add('on'):setTimeout(()=>el.classList.add('on'),250+i*70));
-setTimeout(()=>document.getElementById('meter').style.width='55%',still?0:250+22*70);
+const $=id=>document.getElementById(id);
+let timers=[];
+const show=k=>{
+  const e=EX[k],col=C[e.d];
+  document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  $('verdict').style.setProperty('--d',col);$('summary').style.setProperty('--d',col);
+  $('sym').textContent=e.sym;$('tick').textContent=e.tick;$('score').textContent=e.v;
+  $('dir').textContent=(e.d==='u'?'▲ ':'▼ ')+NAME[e.d];
+  $('tri').setAttribute('d',e.d==='u'?'M20 11 L29 27 H11 Z':'M20 29 L29 13 H11 Z');
+  const cell=(name,s)=>`<div class="chk${s==='x'?' na':''}"><span class="m ${s}" aria-hidden="true">${MK[s]}</span><span>${name}${s==='x'?' · sem dado':''}</span></div>`;
+  $('cols').innerHTML=[['Diário (1d)',0],['4 horas (4h)',1]].map(([t,i])=>`<div class="col"><h4>${t}</h4>${ROWS.map((r,j)=>cell(r,e.f[j][i])).join('')}</div>`).join('');
+  const all=e.f.join(''),c=x=>all.split(x).length-1;
+  $('tally').innerHTML=`<span class="up">▲ ${c('u')} para alta</span><span class="down">▼ ${c('b')} para baixa</span><span>● ${c('n')} neutras</span><span>– ${c('x')} sem dado</span>`;
+  $('sumtxt').textContent=e.txt;
+  const other=e.d==='u'?'b':'u';
+  $('h-pro').textContent='Apontam para '+NAME[e.d].toLowerCase();$('h-con').textContent='Apontam para '+NAME[other].toLowerCase();
+  $('pro').innerHTML=e.pro.map(t=>`<li class="${e.d}"></li>`).join('');[...$('pro').children].forEach((li,i)=>li.append(e.pro[i]));
+  $('con').innerHTML=e.con.map(t=>`<li class="${other}"></li>`).join('');[...$('con').children].forEach((li,i)=>li.append(e.con[i]));
+  /* animação: as caixas se preenchem uma a uma e o medidor sobe */
+  timers.forEach(clearTimeout);timers=[];
+  const cells=[...document.querySelectorAll('#cols .chk')],order=[];
+  for(let i=0;i<11;i++)order.push(cells[i],cells[i+11]);
+  const m=$('meter');m.style.transition='none';m.style.width='0';void m.offsetWidth;m.style.transition='';
+  order.forEach((el,i)=>still?el.classList.add('on'):timers.push(setTimeout(()=>el.classList.add('on'),150+i*55)));
+  timers.push(setTimeout(()=>m.style.width=e.v+'%',still?0:150+22*55));
+};
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
+show('btc');
 
 /* radar: análise Swing de 50 criptos (radar_strategy_SWING_TRADE.json) */
 const D='DOGE b62 ADA b61 SOL b59 DASH b58 LTC b56 STRK u55 XRP b54 INIT u52 AVAX b51 SKY b51 SUI b51 BNB b50 BTC b49 ETH b49 XPL b48 ASTER b47 RENDER b47 PENGU b46 WLFI b45 ZEC b45 APT b43 QNT b43 FIL b42 ICP b42 WLD b42 LINK b41 POL b41 INJ b39 JUP b39 ONDO b39 TAO b39 TRUMP b35 ENA b32 DOT b30 TRX b30 ZRO n29 FET n28 BCH n25 ETHFI n24 TIA n21 HBAR n20 MMT n18 PEPE n16 PUMP n12 UNI n12 AAVE n11 XLM n10 ARB n7 JST n5 NEAR n5'.split(' ');
@@ -390,7 +420,7 @@ const pos=A.map(a=>{const[s,e]=SEC[a.d];return{...a,ang:s+8+rnd()*(e-s-16),r:0.1
 const box=document.getElementById('radar');
 const pt=(cx,cy,R,deg)=>{const t=(deg-90)*Math.PI/180;return[cx+R*Math.cos(t),cy+R*Math.sin(t)]};
 const arc=(cx,cy,R,a0,a1)=>{const[x0,y0]=pt(cx,cy,R,a0),[x1,y1]=pt(cx,cy,R,a1);return`M${cx},${cy}L${x0},${y0}A${R},${R} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}Z`};
-const labelled=new Set(['STRK','INIT','DOGE','ADA','SOL','BTC','ETH','ZRO','BCH','ETHFI']);
+const labelled=new Set(['BTC','ETH','SOL','XRP','DOGE','BNB','STRK','PEPE','AAVE']);
 const draw=()=>{
   const W=box.clientWidth,H=box.clientHeight;if(!W)return;
   const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26,small=W<420;
@@ -403,7 +433,7 @@ const draw=()=>{
   for(const p of pos){const[x,y]=pt(cx,cy,p.r*R,p.ang);const rr=3+p.v/14;
     const sh=p.d==='u'?`<path d="M${x},${y-rr-1}L${x+rr},${y+rr*.8}L${x-rr},${y+rr*.8}Z" fill="${C.u}"/>`:p.d==='b'?`<path d="M${x},${y+rr+1}L${x+rr},${y-rr*.8}L${x-rr},${y-rr*.8}Z" fill="${C.b}"/>`:`<circle cx="${x}" cy="${y}" r="${rr*.8}" fill="${C.n}"/>`;
     g+=`<g><title>${p.s}: ${NAME[p.d]} · alinhamento ${p.v}/100</title><circle cx="${x}" cy="${y}" r="${rr+5}" fill="${C[p.d]}" opacity=".14"/>${sh}</g>`;
-    if(labelled.has(p.s)&&!(small&&['ADA','ETH','ETHFI'].includes(p.s))){const right=x>=cx;g+=`<text x="${x+(right?rr+6:-rr-6)}" y="${y+4}" text-anchor="${right?'start':'end'}" fill="var(--ink)">${p.s} ${p.v}</text>`}}
+    if(labelled.has(p.s)&&!(small&&['BNB','XRP','AAVE'].includes(p.s))){const right=x>=cx;g+=`<text x="${x+(right?rr+6:-rr-6)}" y="${y+4}" text-anchor="${right?'start':'end'}" fill="var(--ink)">${p.s} ${p.v}</text>`}}
   g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--pri)"/>`;
   box.innerHTML=`<svg aria-hidden="true">${g}</svg>`;
 };
