@@ -1,6 +1,8 @@
 # Proposta 0006 — Hospedagem do site ao vivo
 
-- Status: **aguardando aprovação**
+- Status: **adiada em 2026-12-08** por decisão do responsável: por enquanto só o
+  GitHub Pages (demonstração estática com dados reais congelados). Nada foi
+  contratado. As decisões H1–H4 ficam para quando o site ao vivo for retomado.
 - Data: 2026-12-07
 - Nada foi contratado nem configurado. **Todas as opções que funcionam bem têm
   custo mensal**; a gratuita exige cuidar de um servidor. A decisão é sua.
