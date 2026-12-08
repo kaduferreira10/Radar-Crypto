@@ -97,8 +97,8 @@ export function RadarPage() {
           <DisclaimerNotice text={radar.data?.assetDisclaimer ?? TOKENIZED_STOCK_DISCLAIMER} />
           <p className="text-xs text-muted-foreground">
             Negociadas na Binance desde junho de 2026, essas ações ainda têm pouco histórico: a
-            análise Day costuma estar completa, mas Swing e Position podem aparecer como parciais ou
-            com dados insuficientes até acumular velas suficientes.
+            análise Day sai completa, a Swing usa menos indicadores (cobertura menor) e a Position
+            fica com dados insuficientes até acumular velas suficientes.
           </p>
         </>
       )}

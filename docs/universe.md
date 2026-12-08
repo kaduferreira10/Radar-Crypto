@@ -173,5 +173,6 @@ vigente por seção, e **nunca** entram no ranking das criptomoedas.
 - **Mesmo horário** das criptos (segunda 00:30 UTC), job
   `universe:refresh:stocks`. Uma seção recusada não impede a outra.
 - **Histórico curto:** o motor precisa de 450 velas por timeframe. Com cerca de
-  6 meses de dados, Day sai completa; Swing e Position aparecem como parciais ou
+  6 meses de dados (medido em 2026-12-08), Day sai completa; Swing sai com
+  cobertura menor (65–75%, os indicadores longos ficam de fora); Position fica
   com dados insuficientes até acumular histórico. O site explica isso na aba.
