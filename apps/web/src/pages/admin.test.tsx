@@ -233,7 +233,8 @@ describe('Painel do administrador', () => {
     // Ações tokenizadas: cartão próprio e aviso de par novo sem classificação (só nele).
     expect(await screen.findByText('Ações tokenizadas acompanhadas')).toBeTruthy();
     expect(screen.getByText(/O worker escolhe as ações/)).toBeTruthy();
-    expect(screen.getAllByText(/ainda não estão na lista oficial: XYZBUSDT/)).toHaveLength(1);
+    expect(screen.getAllByText(/1 par novo parece ação tokenizada/)).toHaveLength(1);
+    expect(screen.getByText('XYZBUSDT')).toBeTruthy();
     expect(await screen.findByText(/Indisponível: A proposta 0004/)).toBeTruthy();
     const radios = screen.getAllByRole('radio');
     expect((radios[1] as HTMLInputElement).disabled).toBe(true);

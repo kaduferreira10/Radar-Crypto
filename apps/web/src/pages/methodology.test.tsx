@@ -12,5 +12,10 @@ describe('Metodologia', () => {
     expect(screen.getByText(/Alta com score ≥ 30/)).toBeTruthy();
     expect(screen.getByText(/Abaixo de 60% não há direção/)).toBeTruthy();
     expect(screen.getByText(`Hash da configuração (SHA-256): ${'f'.repeat(64)}`)).toBeTruthy();
+    // Regras de seleção (números de @cryptoradar/core, conferidos com os critérios reais).
+    expect(screen.getByText('Quais ativos entram no radar')).toBeTruthy();
+    expect(screen.getByText(/Critérios v2\.2\.0/)).toBeTruthy();
+    expect(screen.getByText(/Critérios v1\.1\.0/)).toBeTruthy();
+    expect(screen.getByText(/tira o ativo por 90 dias/)).toBeTruthy();
   });
 });

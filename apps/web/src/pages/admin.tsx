@@ -515,11 +515,20 @@ function UniverseCard({ universe }: { universe: AdminUniverse }) {
           </p>
         )}
         {stocks && universe.pendingClassification.length > 0 && (
-          <p className="text-warning">
-            Pares novos que parecem ações tokenizadas e ainda não estão na lista oficial:{' '}
-            {universe.pendingClassification.join(', ')}. Ficam fora das duas seções até a lista ser
-            revisada.
-          </p>
+          <div className="flex flex-col gap-1 text-warning">
+            <p>
+              {universe.pendingClassification.length === 1
+                ? '1 par novo parece ação tokenizada e ainda não está na lista oficial.'
+                : `${universe.pendingClassification.length} pares novos parecem ações tokenizadas e ainda não estão na lista oficial.`}{' '}
+              Ficam fora das duas seções até a lista ser revisada.
+            </p>
+            <details>
+              <summary className="cursor-pointer">Ver os pares</summary>
+              <p className="mt-1 break-words text-xs">
+                {universe.pendingClassification.join(', ')}
+              </p>
+            </details>
+          </div>
         )}
         {failed && (
           <p className="text-warning">

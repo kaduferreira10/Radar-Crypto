@@ -78,6 +78,19 @@ docker compose up -d postgres
 - Versões fixadas com `save-exact`: a tag `latest` do npm aponta para o Prisma 8 RC, que não é
   suportado pelo Better Auth.
 
+## Auditoria de dependências
+
+`pnpm audit --prod` (consulta só leitura). Registro das análises:
+
+- **2026-12-08 — `effect` 3.20.0, GHSA-7589-6fvf-x4pw (alta, ReDoS em
+  `Schema.TemplateLiteral`).** Chega por `@prisma/config` 7.10.1, que fixa
+  exatamente `effect` 3.20.0. Mesmo a versão estável mais recente do Prisma
+  (7.10.1) ainda fixa essa versão, então não há correção oficial. O
+  `@prisma/config` não usa `Schema.TemplateLiteral` (conferido no código
+  instalado) e só lê o arquivo de configuração do próprio projeto, nunca dado
+  de visitante. **Sem ação:** forçar outra versão por `overrides` poderia quebrar
+  o Prisma. Rever quando sair uma versão do Prisma com `effect` ≥ 3.22.1.
+
 ## Supabase
 
 Produção usa PostgreSQL no Supabase. Guia completo de conexão segura: [database.md](database.md).

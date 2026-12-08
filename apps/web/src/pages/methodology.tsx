@@ -1,3 +1,4 @@
+import { UNIVERSE_RULES, type UniverseRulesSummary } from '@cryptoradar/core';
 import { z } from 'zod';
 import { DisclaimerNotice, useMeta } from '../components/notices.tsx';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card.tsx';
@@ -204,6 +205,8 @@ export function MethodologyPage() {
         </Card>
       )}
 
+      <UniverseRulesCard />
+
       <Card>
         <CardHeader>
           <CardTitle>Versão e rastreabilidade</CardTitle>
@@ -227,5 +230,71 @@ export function MethodologyPage() {
         </CardContent>
       </Card>
     </article>
+  );
+}
+
+const usdMi = (n: number) =>
+  `US$ ${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+
+function RulesList({ rules, unit }: { rules: UniverseRulesSummary; unit: string }) {
+  return (
+    <ul className="list-disc space-y-1 pl-5">
+      <li>
+        Até <strong>{rules.targetSize}</strong> {unit}, pelo volume diário mediano dos últimos{' '}
+        {rules.volumeWindowDays} dias no Spot da Binance.
+      </li>
+      <li>
+        Mínimos: volume mediano de {usdMi(rules.minMedianQuoteVolumeUsd)} por dia,{' '}
+        {rules.minMedianTrades.toLocaleString('pt-BR')} negócios por dia e {rules.minHistoryDays}{' '}
+        dias de histórico.
+      </li>
+      <li>
+        Quem já está só sai se cair abaixo da {rules.retainUntilRank}ª posição (evita entra e sai
+        toda semana).
+      </li>
+      {rules.corporateEvent && (
+        <li>
+          Um dia com preço mais de {Math.round(rules.corporateEvent.maxJump * 100)}% longe do
+          fechamento anterior (típico de desdobramento de ações, que a Binance não ajusta no
+          histórico) tira o ativo por {rules.corporateEvent.lookbackDays} dias, para não distorcer
+          os indicadores.
+        </li>
+      )}
+      <li className="text-muted-foreground">Critérios v{rules.version}.</li>
+    </ul>
+  );
+}
+
+/** Regras de seleção (docs/universe.md). Números conferidos por teste com os critérios reais. */
+function UniverseRulesCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Quais ativos entram no radar</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 text-sm">
+        <p>
+          A lista é escolhida só com dados públicos do Spot da Binance e atualizada toda
+          segunda-feira às 00:30 UTC. Cada escolha fica registrada com a versão dos critérios e o
+          motivo de cada exclusão. Ninguém entra por indicação.
+        </p>
+        <div className="flex flex-col gap-2">
+          <h3 className="font-medium">Criptomoedas</h3>
+          <RulesList rules={UNIVERSE_RULES.CRYPTO} unit="moedas" />
+          <p className="text-xs text-muted-foreground">
+            Ficam de fora stablecoins, moedas fiduciárias, ouro tokenizado, versões embrulhadas de
+            outra moeda, tokens alavancados e ações tokenizadas.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h3 className="font-medium">Ações tokenizadas</h3>
+          <RulesList rules={UNIVERSE_RULES.TOKENIZED_STOCK} unit="ações ou ETFs" />
+          <p className="text-xs text-muted-foreground">
+            Só entram as da lista conferida, com fonte de cada listagem. ETFs alavancados ou
+            inversos ficam de fora. Seção separada: nunca entram no ranking das criptomoedas.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
