@@ -186,3 +186,19 @@ vigente por seção, e **nunca** entram no ranking das criptomoedas.
   6 meses de dados (medido em 2026-12-08), Day sai completa; Swing sai com
   cobertura menor (65–75%, os indicadores longos ficam de fora); Position fica
   com dados insuficientes até acumular histórico. O site explica isso na aba.
+
+### Revisão dos pares não classificados (2026-12-08, dados reais)
+
+Na seleção real havia **95 pares** terminados em `B`, listados depois de
+11/06/2026 e fora das listas (`PENDING_CLASSIFICATION`): Apple, Amazon,
+Broadcom, TSMC etc. Medidos com os critérios das ações (30 dias, 90 de histórico):
+
+- só **3** passariam em volume e negócios: KORUB (US$ 9,0 mi/dia), SOXSB
+  (US$ 8,0 mi) e TQQQB (US$ 4,8 mi). São **ETFs alavancados 3×** (SOXS ainda
+  inverso), que a regra S3 exclui de qualquer forma;
+- todos os outros ficam abaixo de US$ 2 mi/dia (o maior, MRVLB, com US$ 1,3 mi).
+
+Conclusão: nenhum par sem classificação muda a seção de ações hoje, e nenhum
+afeta as criptomoedas antes de completar 365 dias (a partir de junho de 2027).
+Por isso a lista não foi ampliada agora; cada novo item exige uma fonte. Refazer
+esta medição quando o aviso do painel mostrar pares novos com volume alto.

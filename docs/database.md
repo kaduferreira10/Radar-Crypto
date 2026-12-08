@@ -271,6 +271,11 @@ transação, `SET LOCAL ROLE prisma`, o arquivo `20261208133949_tokenized_stocks
 - `anon` e `authenticated` continuam sem acesso ao schema e às tabelas.
 - **Advisors de segurança:** nenhum aviso (consulta refeita depois, porque o serviço tinha respondido
   "Bad Gateway" nas duas primeiras tentativas).
+- **Advisors de desempenho** (só nível INFO): 11 índices "não usados", porque o Supabase ainda não recebe
+  tráfego (worker e API rodam só no local), e 6 chaves estrangeiras sem índice próprio. Essas chaves apontam
+  para tabelas das quais nada é apagado (`instrument`, `engine_config`, `analysis_run`, `universe_snapshot`),
+  e as consultas do radar não dependem delas. **Nenhum índice criado nem removido**: rever quando houver
+  tráfego real (Fase 6), porque cada índice ocupa espaço no plano gratuito (500 MB).
 
 ## 6. Produção
 
