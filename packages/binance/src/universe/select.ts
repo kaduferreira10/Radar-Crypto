@@ -112,6 +112,12 @@ export interface UniverseCriteria {
   stockListingsSince: number;
   /** Bases terminadas em "B", listadas depois do lançamento, já conferidas como cripto. */
   reviewedCryptoBaseAssets: readonly string[];
+  /**
+   * Evento corporativo (proposta 0009, E2): um dia cujo fechamento ou abertura
+   * se afasta mais que `maxJump` do fechamento anterior, dentro dos últimos
+   * `lookbackDays` dias, tira o ativo da seleção. `lookbackDays` 0 desliga.
+   */
+  corporateEvent: { lookbackDays: number; maxJump: number };
 }
 
 export const DEFAULT_UNIVERSE_CRITERIA: UniverseCriteria = {
@@ -133,6 +139,8 @@ export const DEFAULT_UNIVERSE_CRITERIA: UniverseCriteria = {
   tokenizedStocks: TOKENIZED_STOCKS,
   stockListingsSince: BSTOCKS_LAUNCH_TIME,
   reviewedCryptoBaseAssets: REVIEWED_CRYPTO_BASE_ASSETS,
+  // Desligado para criptomoedas: não têm desdobramento de ações.
+  corporateEvent: { lookbackDays: 0, maxJump: 0.4 },
 };
 
 /**
@@ -142,11 +150,13 @@ export const DEFAULT_UNIVERSE_CRITERIA: UniverseCriteria = {
  */
 export const DEFAULT_STOCK_UNIVERSE_CRITERIA: UniverseCriteria = {
   ...DEFAULT_UNIVERSE_CRITERIA,
-  version: '1.0.0',
+  version: '1.1.0',
   segment: 'TOKENIZED_STOCK',
   targetSize: 10,
   retainUntilRank: 12,
   minHistoryDays: 90,
+  // v1.1.0: desdobramento/evento corporativo tira a ação por 90 dias (proposta 0009).
+  corporateEvent: { lookbackDays: 90, maxJump: 0.4 },
 };
 
 export type ExclusionReason =
@@ -168,7 +178,9 @@ export type ExclusionReason =
   /** bStock (lista explícita): fica fora do ranking das criptomoedas. */
   | 'TOKENIZED_STOCK'
   /** Pode ser bStock ainda não conferido (ou bStock cujo produto falta conferir). */
-  | 'PENDING_CLASSIFICATION';
+  | 'PENDING_CLASSIFICATION'
+  /** Salto de preço típico de desdobramento: fica fora até ter histórico depois dele. */
+  | 'CORPORATE_EVENT';
 
 export interface UniverseInput {
   /** Instante de referência (epoch ms): início do dia UTC atual. */
@@ -348,6 +360,27 @@ export function looksPegged(klines: readonly Kline[], pegged: UniverseCriteria['
   return medianNumber(ranges) <= pegged.maxMedianRange;
 }
 
+/**
+ * Dias (openTime) em que o fechamento ou a abertura se afasta mais que
+ * `maxJump` do fechamento do candle anterior. Exemplo real: SNDKBUSDT em
+ * 20/11/2026, fechamento anterior 748,96 e fechamento 81,01 (−89%).
+ */
+export function corporateEventDays(klines: readonly Kline[], maxJump: number): number[] {
+  const sorted = [...klines].sort((a, b) => a.openTime - b.openTime);
+  const days: number[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = Number(sorted[i - 1]!.close);
+    const k = sorted[i]!;
+    if (!(prev > 0)) continue;
+    const jump = Math.max(
+      Math.abs(Number(k.close) / prev - 1),
+      Math.abs(Number(k.open) / prev - 1),
+    );
+    if (jump > maxJump) days.push(k.openTime);
+  }
+  return days;
+}
+
 interface Candidate {
   spot: SpotSymbol;
   median: string;
@@ -425,6 +458,16 @@ export function selectUniverse(
     if (input.asOf - firstOpen < criteria.minHistoryDays * DAY_MS) {
       exclude('INSUFFICIENT_HISTORY');
       continue;
+    }
+    if (criteria.corporateEvent.lookbackDays > 0) {
+      const since = input.asOf - criteria.corporateEvent.lookbackDays * DAY_MS;
+      const recent = klines.filter(
+        (k) => k.isClosed && k.openTime >= since && k.closeTime < input.asOf,
+      );
+      if (corporateEventDays(recent, criteria.corporateEvent.maxJump).length > 0) {
+        exclude('CORPORATE_EVENT');
+        continue;
+      }
     }
     const inWindow = klines.filter(
       (k) => k.isClosed && k.openTime >= windowStart && k.closeTime < input.asOf,

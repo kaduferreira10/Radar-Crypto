@@ -430,6 +430,7 @@ const REMOVAL_REASON: Record<string, string> = {
   TOKENIZED_STOCK: 'é ação tokenizada (fica na outra seção)',
   PENDING_CLASSIFICATION: 'par novo aguardando classificação',
   OUT_OF_SCOPE: 'fora da lista de ações',
+  CORPORATE_EVENT: 'salto de preço típico de desdobramento (volta após 90 dias)',
 };
 
 /** Textos que mudam entre as duas seções. */

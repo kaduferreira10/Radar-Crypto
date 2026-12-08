@@ -102,12 +102,15 @@ export async function collectUniverse(
     // Recém-listado demais: nem busca a janela (economiza peso).
     const firstOpen = firstDailyOpenTime[symbol];
     if (firstOpen !== undefined && asOf - firstOpen >= criteria.minHistoryDays * DAY_MS) {
+      // Janela do volume ou, se maior, a da detecção de evento corporativo
+      // (mesmo peso: até 100 candles custam o mesmo).
+      const days = Math.max(criteria.volumeWindowDays, criteria.corporateEvent.lookbackDays);
       dailyKlines[symbol] = await options.spot.klines({
         symbol,
         interval: '1d',
-        startTime: asOf - criteria.volumeWindowDays * DAY_MS,
+        startTime: asOf - days * DAY_MS,
         endTime: asOf - 1,
-        limit: criteria.volumeWindowDays,
+        limit: days,
       });
       stats.klineRequests += 1;
       stats.spotWeight += SPOT_WEIGHTS.klines;

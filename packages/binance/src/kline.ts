@@ -82,13 +82,22 @@ export function klineFromRestRow(row: RestKlineRow, now: number): Kline {
 const ALIGNED_INTERVALS: ReadonlySet<Interval> = new Set(['15m', '1h', '4h', '1d']);
 
 /**
+ * Vela cortada por parada de negociação (proposta 0009, E1): termina antes do
+ * fim normal do intervalo, mas depois da abertura. Visto com dados reais:
+ * SNDKBUSDT 1h de 20/11/2026 00:00 terminou às 00:29:59.999 (desdobramento).
+ */
+export function isHaltTruncated(k: Kline, interval: Interval): boolean {
+  return k.closeTime > k.openTime && k.closeTime < k.openTime + INTERVAL_MS[interval] - 1;
+}
+
+/**
  * Regras de integridade de um candle. Devolve a lista de violações (vazia se
  * estiver tudo certo). Comparações de preço são exatas (sem float).
  */
 export function checkKlineInvariants(k: Kline, interval: Interval): string[] {
   const issues: string[] = [];
   const duration = INTERVAL_MS[interval];
-  if (k.closeTime !== k.openTime + duration - 1) {
+  if (k.closeTime !== k.openTime + duration - 1 && !isHaltTruncated(k, interval)) {
     issues.push(`closeTime incoerente com o intervalo ${interval}`);
   }
   // Intervalos até 1d são alinhados ao UTC (timeZone padrão 0). A âncora do
@@ -134,7 +143,14 @@ export function parseRestKlines(
       parsed.error.issues.map((i) => `${i.path.join('.') || '(raiz)'}: ${i.message}`),
     );
   }
-  const klines = parsed.data.map((row) => klineFromRestRow(row, now));
+  const klines = parsed.data.map((row) => {
+    const k = klineFromRestRow(row, now);
+    // Cortada por parada: só é dada como fechada depois do fim normal do
+    // intervalo, para nunca gravar uma vela que ainda pode mudar.
+    return isHaltTruncated(k, interval)
+      ? { ...k, isClosed: now >= k.openTime + INTERVAL_MS[interval] }
+      : k;
+  });
   const issues: string[] = [];
   klines.forEach((k, index) => {
     for (const issue of checkKlineInvariants(k, interval)) issues.push(`[${index}] ${issue}`);

@@ -1,8 +1,9 @@
 # Proposta 0009 — Desdobramentos e paradas de negociação nas ações tokenizadas
 
-- Status: **aguardando aprovação**
+- Status: **aprovada (E1 e E2) e implementada** em 2026-12-08
 - Data: 2026-12-08
-- Nada foi implementado. Não muda o banco.
+- Não muda o banco. Critérios das ações: v1.1.0. Regras em
+  [docs/universe.md](../universe.md#ações-tokenizadas-seção-separada).
 
 ## 1. O que aconteceu (dados reais, Spot)
 

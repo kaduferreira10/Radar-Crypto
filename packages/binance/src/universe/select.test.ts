@@ -9,6 +9,7 @@ import {
 import type { Kline } from '../kline.ts';
 import {
   assessUniverseChange,
+  corporateEventDays,
   DEFAULT_STOCK_UNIVERSE_CRITERIA,
   DEFAULT_UNIVERSE_CRITERIA,
   diffUniverse,
@@ -373,6 +374,51 @@ describe('ações tokenizadas (proposta 0008)', () => {
     (i.firstDailyOpenTime as Record<string, number>)['ETFBUSDT'] = ASOF - 60 * DAY_MS;
     const r = selectUniverse(i, criteria(DEFAULT_STOCK_UNIVERSE_CRITERIA));
     expect(reasons(r)['ETFBUSDT']).toBe('INSUFFICIENT_HISTORY');
+  });
+
+  it('desdobramento nos últimos 90 dias tira a ação; mais antigo não (proposta 0009, E2)', () => {
+    // Série SINTÉTICA de 120 dias no formato visto com dados reais (SNDKBUSDT,
+    // 20/11/2026: fechamento 748,96 → 81,01). O salto fica no dia `splitDay`.
+    const withSplit = (splitDay: number): Kline[] =>
+      Array.from({ length: 120 }, (_, i) => {
+        const price = i < splitDay ? '750' : '81';
+        return {
+          ...syntheticDailyKline(ASOF - (120 - i) * DAY_MS, '1000'),
+          open: price,
+          high: price,
+          low: price,
+          close: price,
+        };
+      });
+    const run = (splitDay: number) => {
+      const i = input();
+      (i.dailyKlines as Record<string, readonly Kline[]>)['XXXBUSDT'] = withSplit(splitDay);
+      return selectUniverse(i, criteria(DEFAULT_STOCK_UNIVERSE_CRITERIA));
+    };
+    expect(reasons(run(100))['XXXBUSDT']).toBe('CORPORATE_EVENT'); // há 20 dias
+    expect(run(100).members.map((m) => m.spotSymbol)).toEqual(['ETFBUSDT']);
+    expect(reasons(run(10))['XXXBUSDT']).toBeUndefined(); // há 110 dias: já passou
+    expect(run(10).members.map((m) => m.spotSymbol)).toEqual(['XXXBUSDT', 'ETFBUSDT']);
+    // Criptomoedas não usam a regra (desligada).
+    expect(DEFAULT_UNIVERSE_CRITERIA.corporateEvent.lookbackDays).toBe(0);
+  });
+
+  it('corporateEventDays: fechamento ou abertura além do limite contra o fechamento anterior', () => {
+    const day = (i: number, open: string, close: string): Kline => ({
+      ...syntheticDailyKline(ASOF + i * DAY_MS, '1'),
+      open,
+      high: '1000',
+      low: '1',
+      close,
+    });
+    expect(corporateEventDays([day(0, '100', '100'), day(1, '100', '139')], 0.4)).toEqual([]);
+    expect(corporateEventDays([day(0, '100', '100'), day(1, '100', '141')], 0.4)).toEqual([
+      ASOF + DAY_MS,
+    ]);
+    // Abertura já desdobrada (salto na abertura) e fora de ordem na entrada.
+    expect(corporateEventDays([day(1, '12', '11'), day(0, '100', '100')], 0.4)).toEqual([
+      ASOF + DAY_MS,
+    ]);
   });
 
   it('a lista real tem fonte para cada item e nenhuma cripto conhecida', () => {

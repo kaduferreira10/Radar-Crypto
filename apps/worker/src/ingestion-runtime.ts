@@ -6,6 +6,7 @@ import {
   chunkStreams,
   combinedStreamUrl,
   createStreamConnection,
+  isHaltTruncated,
   KLINE_LIMITS,
   klineStreamName,
   parseStreamMessage,
@@ -204,8 +205,29 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
 
   const instrumentIdFor = (market: Market, symbol: string) =>
     byMarketSymbol.get(`${market}:${symbol}`);
+  // Velas cortadas por parada de negociação são aceitas (proposta 0009, E1),
+  // mas ficam registradas no log.
+  const withHaltLog = (market: Market, source: CandleSource): CandleSource => ({
+    async klines(request) {
+      const page = await source.klines(request);
+      for (const k of page) {
+        if (isHaltTruncated(k, request.interval)) {
+          logger.warn('vela cortada por parada de negociação', {
+            market,
+            symbol: request.symbol,
+            interval: request.interval,
+            openTime: new Date(k.openTime).toISOString(),
+            closeTime: new Date(k.closeTime).toISOString(),
+          });
+        }
+      }
+      return page;
+    },
+  });
+  const spotSource = withHaltLog('SPOT', deps.spot);
+  const usdmSource = usdm ? withHaltLog('USDM', usdm) : undefined;
   const sourceFor = (market: Market): CandleSource | undefined =>
-    market === 'SPOT' ? deps.spot : usdm;
+    market === 'SPOT' ? spotSource : usdmSource;
   const pageLimit = (market: Market) =>
     market === 'SPOT' ? KLINE_LIMITS.spotMax : KLINE_LIMITS.usdmDefault;
 

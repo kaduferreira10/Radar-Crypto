@@ -2,7 +2,7 @@
 
 Implementa a [proposta 0007](proposals/0007-universo-spot.md). Código em
 `packages/binance/src/universe/` (`select.ts` puro, `collect.ts` busca os dados).
-Critérios versionados: **v2.2.0** (criptomoedas) e **v1.0.0** (ações
+Critérios versionados: **v2.2.0** (criptomoedas) e **v1.1.0** (ações
 tokenizadas, seção própria; ver [abaixo](#ações-tokenizadas-seção-separada)). Toda mudança de regra ou valor muda a versão,
 e a versão vai gravada junto com cada seleção.
 
@@ -161,11 +161,21 @@ vigente por seção, e **nunca** entram no ranking das criptomoedas.
 - **Lista explícita** (`TOKENIZED_STOCKS`): cada par com nome, tipo (ação, ETF,
   ETF alavancado ou "a revisar") e a fonte da listagem. O `exchangeInfo` não
   identifica ações tokenizadas, por isso a lista é mantida à mão.
-- **Critérios v1.0.0:** só pares da lista (o resto: `OUT_OF_SCOPE`); ETFs
+- **Critérios v1.1.0** (v1.0.0 + evento corporativo, 2026-12-08): só pares da lista (o resto: `OUT_OF_SCOPE`); ETFs
   alavancados ou inversos saem (`LEVERAGED_TOKEN`); itens "a revisar" saem
   (`PENDING_CLASSIFICATION`); **90 dias** de histórico; volume mediano
   ≥ US$ 2 mi e ≥ 10 mil negócios/dia; até **10** ativos (histerese até a 12ª
   posição).
+- **Evento corporativo** (desde v1.1.0, [proposta 0009](proposals/0009-eventos-corporativos.md)):
+  se, nos últimos **90 dias**, algum dia fechou ou abriu mais de **40%** longe
+  do fechamento anterior, a ação sai (`CORPORATE_EVENT`) e só volta quando o
+  salto ficar para trás dos 90 dias. A Binance não ajusta o histórico após um
+  desdobramento, e o salto distorceria os indicadores. Caso real: SNDKBUSDT em
+  20/11/2026 (748,96 → 81,01), fora até ~18/02/2027. A proporção do
+  desdobramento não é estimada.
+- **Vela cortada por parada de negociação** (todas as seções): aceita e
+  registrada no log (`vela cortada por parada de negociação`), em vez de recusar
+  a resposta inteira; só conta como fechada depois do fim normal do intervalo.
 - **Travas:** mínimo de **5** elegíveis; no máximo 50% saindo de uma vez.
 - **Sem Futures** nesta etapa (seleção sempre `SPOT_ONLY`).
 - **Par novo não classificado:** aparece como aviso no painel do administrador

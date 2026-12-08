@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BinanceResponseValidationError } from './errors.ts';
 import {
   checkKlineInvariants,
+  isHaltTruncated,
   klineFromRestRow,
   parseRestKlines,
   RestKlineRowSchema,
@@ -65,7 +66,27 @@ describe('klines REST (fixtures sintéticas)', () => {
   it('rejeita openTime desalinhado e duração errada', () => {
     const k = klineFromRestRow(RestKlineRowSchema.parse(syntheticRestRow(SYNTHETIC_T0 + 1)), NOW);
     expect(checkKlineInvariants(k, '1h')).toContain('openTime não alinhado ao intervalo 1h');
-    expect(checkKlineInvariants(k, '4h')).toContain('closeTime incoerente com o intervalo 4h');
+    const long = klineFromRestRow(
+      RestKlineRowSchema.parse(syntheticRestRow(SYNTHETIC_T0, { 6: SYNTHETIC_T0 + 2 * HOUR_MS })),
+      NOW,
+    );
+    expect(checkKlineInvariants(long, '1h')).toContain('closeTime incoerente com o intervalo 1h');
+    const empty = klineFromRestRow(
+      RestKlineRowSchema.parse(syntheticRestRow(SYNTHETIC_T0, { 6: SYNTHETIC_T0 })),
+      NOW,
+    );
+    expect(checkKlineInvariants(empty, '1h')).toContain('closeTime incoerente com o intervalo 1h');
+  });
+
+  it('aceita vela cortada por parada de negociação (proposta 0009, E1)', () => {
+    // Formato visto com dados reais (SNDKBUSDT 1h, 20/11/2026): fim às :29:59.999.
+    const cut = syntheticRestRow(SYNTHETIC_T0, { 6: SYNTHETIC_T0 + HOUR_MS / 2 - 1 });
+    const [k] = parseRestKlines([cut], '1h', NOW, 'teste');
+    expect(k && isHaltTruncated(k, '1h')).toBe(true);
+    expect(k?.isClosed).toBe(true);
+    // Antes do fim normal do intervalo ainda não conta como fechada.
+    const [early] = parseRestKlines([cut], '1h', SYNTHETIC_T0 + HOUR_MS / 2 + 10, 'teste');
+    expect(early?.isClosed).toBe(false);
   });
 
   it('rejeita lote fora de ordem ou com duplicata (lote inteiro)', () => {
