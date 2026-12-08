@@ -4,367 +4,306 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CryptoRadar — página de vendas</title>
-<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar no formato AIDA: atenção, desejo, interesse e ação. Tema escuro e tecnológico, com grade de fundo, brilhos e faixa de cotações rolando; no topo, a promessa de 14 indicadores e 22 verificações automáticas, com um analisador onde o visitante escolhe até 3 criptos ou ações e vê o resultado real das verificações, limitado a 3 análises grátis. Depois, comparação do trabalho manual com o radar, radar do mercado, resumo em linguagem simples, oferta de fundador com planos, perguntas e lista de espera. Uma landing page de produto SaaS.">
+<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar no formato AIDA, em visual claro com verde esmeralda. No topo, um analisador onde o visitante escolhe até 3 criptomoedas e vê o resultado real de até 22 verificações técnicas de cada uma. Depois, comparação do trabalho manual com o radar, radar do mercado, mapa ativo por estratégia, recursos, metodologia aberta com histórico imutável, perguntas e inscrição opcional para novidades. Uma landing page de produto gratuito.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE  occasion: carta de vendas direta, no ritmo AIDA (atenção, desejo, interesse, ação)
-   IDEA   a ficha de checagem de um analista: 22 caixas preenchidas que viram uma linha de conclusão
-   PICTURE cartão real de Bitcoin ou Google (Swing, 08/12): 11 fatores x 2 tempos gráficos e o veredito no topo
-   COLOUR fundo azul-noite do app, ciano primário, verde alta, vermelho baixa, cinza neutro, âmbar só na oferta
-   TYPE   Space Grotesk 700 nos títulos + Inter no texto + JetBrains Mono nos dados (placar, cotações, conta)
-   TECH   grade de fundo, brilhos na cor da direção, borda em gradiente, faixa de cotações, CTA fixo no celular
-   LAYOUT laptop: promessa à esquerda, cartão das 22 verificações à direita; telefone: promessa, cartão, botão */
-:root{color-scheme:dark;--bg:oklch(0.16 0.01 260);--bg2:oklch(0.19 0.012 260);--card:oklch(0.22 0.013 260);--ink:oklch(0.96 0.005 260);--mute:oklch(0.74 0.015 260);--line:oklch(0.32 0.012 260);--pri:oklch(0.82 0.11 210);--pri-ink:oklch(0.18 0.02 260);--up:oklch(0.76 0.16 155);--down:oklch(0.7 0.19 25);--flat:oklch(0.72 0.015 260);--warn:oklch(0.84 0.14 85)}
+/* VOICE  carta de vendas AIDA de um produto grátis e auditável; confiante, sem promessa de ganho
+   IDEA   a bancada de um analista: escolha a moeda, rode as verificações, leia a conclusão e confira a conta
+   PICTURE analisador real no topo (até 3 criptos, 20 a 22 verificações cada) e o mapa ativo × estratégia
+   COLOUR design system do site "Clean Minimal + Emerald": fundo #F5F7F6, superfícies brancas, Emerald #087F5B, vermelho #B42318
+   TYPE   Inter (como o site) + JetBrains Mono nos números e dados
+   LAYOUT laptop: promessa em duas colunas e analisador largo logo abaixo; telefone: promessa, analisador, botão fixo */
+:root{color-scheme:light;--bg:#f5f7f6;--bg2:#eef2f0;--card:#fff;--ink:#111827;--mute:#5b6472;--line:#e2e8e5;--input:#d5ddd9;--pri:#087f5b;--pri-h:#066a4c;--acc:#e8f3ee;--acc-ink:#065f46;--up:#087f5b;--down:#b42318;--flat:#5b6472;--upf:#16a36a;--downf:#e0564b;--flatf:#9ca3af;--warn:#9a5b00;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sh:0 1px 2px rgb(17 24 39/.04),0 8px 24px -12px rgb(17 24 39/.12)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(36px,5.4vw,62px)}
-h2{font-size:clamp(28px,3.6vw,44px)}
-h3{font-size:20px}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.2vw,60px)}
+h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 p{margin:0}
 a{color:var(--pri)}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(52px,6vw,100px);padding-inline:max(5vw,16px)}
-.alt{background:var(--bg2);border-block:1px solid var(--line)}
-.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding-block:clamp(52px,6vw,96px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
 .small{font-size:13px;color:var(--mute)}
-.hi{color:var(--pri)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer}
-.btn.pri{background:var(--pri);color:var(--pri-ink)}
-.btn.pri:hover{background:oklch(0.88 0.1 210)}
-.btn.ghost{border-color:var(--line);color:var(--ink);background:transparent}
-.btn.ghost:hover{border-color:var(--pri)}
-.btn:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.head{display:grid;gap:14px;margin-bottom:40px;max-width:800px}
+.em{color:var(--pri)}
+.head{display:grid;gap:14px;margin-bottom:40px;max-width:780px}
 .up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--flat)}
-.proto{background:var(--warn);color:oklch(0.2 0.03 85);text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
-/* navegação */
-nav{position:sticky;top:0;z-index:5;background:color-mix(in oklch,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;font:700 19px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
-nav .links{display:flex;flex-wrap:wrap;gap:4px 20px}
-nav .links a{color:var(--mute);text-decoration:none;font-size:15px;padding:8px 0}
-nav .links a:hover{color:var(--ink)}
-nav .btn{min-height:40px;padding:0 16px;font-size:15px}
-/* ATENÇÃO: hero */
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
-.hero-txt{display:grid;gap:24px}
-.big22{color:var(--pri)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.ticks{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:0;list-style:none;color:var(--mute);font-size:15px}
-.ticks li::before{content:"✓ ";color:var(--pri)}
-.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -30px oklch(0.05 0.02 260)}
-.verdict{--d:var(--up);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);background:color-mix(in oklch,var(--d) 9%,var(--card));transition:background .3s}
-.pick{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
-.pick button{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 15px Inter,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
-.pick button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--pri)}
-.pick button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.pick .kind{font-size:12px;font-weight:500;color:var(--mute)}
-.pick .when{margin-left:auto;font-size:13px;color:var(--mute)}
-.verdict .sym{font:700 24px "Space Grotesk",sans-serif}
-.verdict .dir{font-weight:600;color:var(--d)}
-.verdict .score{font:700 clamp(30px,4vw,40px) "Space Grotesk",sans-serif;color:var(--d);white-space:nowrap}
-.verdict .score small{font-size:16px;color:var(--mute)}
-.meter{height:6px;background:var(--bg);border-radius:3px;margin-top:6px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--d);border-radius:3px;width:0;transition:width 1.2s ease-out}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.col{padding:10px 12px 14px}
-.col+.col{border-left:1px solid var(--line)}
-.col h4{margin:4px 4px 8px;font:600 13px Inter,sans-serif;color:var(--mute)}
-.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;padding:5px 4px;font-size:14px;border-radius:6px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
-.chk.on{opacity:1;transform:none}
-.chk .m{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700}
-.m.u{background:color-mix(in oklch,var(--up) 22%,transparent);color:var(--up)}
-.m.b{background:color-mix(in oklch,var(--down) 22%,transparent);color:var(--down)}
-.m.n{background:color-mix(in oklch,var(--flat) 18%,transparent);color:var(--flat)}
-.m.x{border:1px dashed var(--line);color:var(--mute)}
-.chk.na span{color:var(--mute)}
-.chk span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tally{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){.chk{opacity:1;transform:none;transition:none}.meter i{transition:none}.sweep{animation:none!important}html{scroll-behavior:auto}}
-/* ATENÇÃO: a conta */
-.math{display:grid;grid-template-columns:repeat(5,auto) minmax(0,1fr);gap:clamp(10px,2vw,28px);align-items:center}
-.math .n{font:700 clamp(36px,5vw,64px) "Space Grotesk",sans-serif;line-height:1;white-space:nowrap}
-.math .n small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:8px;letter-spacing:0}
-.math .op{font:500 clamp(24px,3vw,40px) "Space Grotesk",sans-serif;color:var(--mute)}
-.math .res{color:var(--pri)}
-/* DESEJO: antes e depois */
-.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.side{border-radius:16px;padding:28px;display:grid;gap:16px;align-content:start}
-.side.before{background:var(--card);border:1px solid var(--line)}
-.side.after{background:color-mix(in oklch,var(--pri) 10%,var(--card));border:1px solid color-mix(in oklch,var(--pri) 55%,var(--line))}
-.steps{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px}
-.before .steps li{color:var(--mute);padding-left:28px;position:relative}
-.before .steps li::before{content:counter(s);counter-increment:s;position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:11px;display:grid;place-items:center}
-.before .steps{counter-reset:s}
-.repeat{font:700 22px "Space Grotesk",sans-serif;color:var(--down)}
-.after .steps li{padding-left:28px;position:relative}
-.after .steps li::before{content:"✓";position:absolute;left:2px;color:var(--pri);font-weight:700}
-.gain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:10px;align-content:start}
-.card p{color:var(--mute);font-size:15px}
-.ico{width:40px;height:40px;border-radius:10px;background:color-mix(in oklch,var(--pri) 16%,transparent);display:grid;place-items:center}
-/* INTERESSE */
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
-.radar{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center}
-.radar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.radar svg text{paint-order:stroke;stroke:var(--bg2);stroke-width:4px;font:600 13px Inter,sans-serif}
-.sweep{transform-origin:50% 50%;animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px;justify-content:center}
-.feat{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
-.feat b{display:block}
-.feat span{color:var(--mute);font-size:15px}
-.dot{width:28px;height:28px;border-radius:8px;background:color-mix(in oklch,var(--pri) 18%,transparent);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute);white-space:nowrap}
-.tf{display:flex;gap:8px;flex-wrap:wrap}
-.summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:14px}
-.summary blockquote{margin:0;font-size:17px;line-height:1.55;border-left:3px solid var(--d,var(--up));padding-left:14px}
-.summary ul{margin:0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mute)}
-.summary li::before{margin-right:8px;font-weight:700}
-.summary li.u::before{content:"▲";color:var(--up)}
-.summary li.b::before{content:"▼";color:var(--down)}
-.summary h4{margin:0;font:600 14px Inter,sans-serif}
-.weights{display:grid;gap:10px}
-.w{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
-.bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--pri);border-radius:6px}
-.w span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
-/* AÇÃO: oferta */
-.offer{background:radial-gradient(120% 80% at 50% 0%,oklch(0.25 0.05 220),var(--bg) 70%)}
-.ribbon{display:inline-flex;gap:8px;align-items:center;background:color-mix(in oklch,var(--warn) 16%,transparent);border:1px solid color-mix(in oklch,var(--warn) 60%,transparent);color:var(--warn);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;justify-self:start}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:16px;grid-template-rows:auto auto auto 1fr auto}
-.plan.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 30px 60px -30px oklch(0.6 0.12 210 / .5)}
-.plan .for{color:var(--mute);font-size:15px}
-.price{font:700 44px "Space Grotesk",sans-serif;white-space:nowrap;line-height:1}
-.price small{font:400 15px Inter,sans-serif;color:var(--mute)}
-.price s{font:500 18px Inter,sans-serif;color:var(--mute);margin-right:8px}
-.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px;align-content:start}
-.plan li{padding-left:24px;position:relative}
-.plan li::before{content:"✓";position:absolute;left:0;color:var(--pri)}
-.plan li.soon::before{content:"◷";color:var(--warn)}
-.tag{justify-self:start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--pri);color:var(--pri-ink)}
-.plan .btn{width:100%}
-.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
-.perk{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;font-size:15px}
-.perk b{display:block}
-.perk span{color:var(--mute);font-size:14px}
-.perk .ico{width:36px;height:36px}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding:18px 0;font:600 17px Inter,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--pri);font-size:22px;line-height:1}
-details[open] summary::after{content:"−"}
-details p{padding:0 0 18px;color:var(--mute);max-width:70ch}
-.final .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
-form{display:grid;gap:12px}
-label{font-size:14px;color:var(--mute)}
-input[type=email]{width:100%;min-height:50px;font:16px Inter,sans-serif;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.opt{display:flex;flex-wrap:wrap;gap:8px}
-.opt label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--ink);font-size:15px;min-height:44px}
-.opt input{accent-color:var(--pri);width:18px;height:18px;margin:0}
-.ok{display:none;padding:14px 16px;border-radius:10px;border:1px solid var(--up);background:color-mix(in oklch,var(--up) 12%,transparent)}
-.err{color:var(--down);font-size:14px;min-height:1.2em}
-footer{border-top:1px solid var(--line)}
-footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px;padding:40px max(5vw,16px) 24px}
-footer h3{font-size:15px;margin-bottom:10px}
-footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
-footer a{color:var(--mute);text-decoration:none}
-footer a:hover{color:var(--ink)}
-.legal{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:13px;color:var(--mute)}
-@media(max-width:1000px){.gain,.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.hero .wrap,.split,.final .wrap,.vs{grid-template-columns:minmax(0,1fr)}.grid3,.plans{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .wrap>div:first-child{grid-column:1/-1}.math{grid-template-columns:repeat(3,auto);justify-content:start}.math .res{grid-column:1/-1}.math .eq{display:none}}
-@media(max-width:600px){nav .links{display:none}nav .wrap{flex-wrap:nowrap}nav .btn{padding:0 12px;font-size:14px;white-space:nowrap}.logo{font-size:17px}.gain,.perks{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.col+.col{border-left:0;border-top:1px solid var(--line)}.w{grid-template-columns:6.5em minmax(0,1fr) 2.6em}.verdict{grid-template-columns:minmax(0,1fr) auto}.verdict .ico{display:none}.side{padding:22px}}
-
-/* ===== camada tecnológica ===== */
-:root{--bg:oklch(0.13 0.014 255);--bg2:oklch(0.155 0.016 255);--card:oklch(0.19 0.018 255);--line:oklch(0.29 0.02 255);--pri2:oklch(0.78 0.15 185);--mono:"JetBrains Mono",ui-monospace,monospace}
-body{background:var(--bg)}
-.alt{background:var(--bg2);border-color:color-mix(in oklch,var(--line) 70%,transparent)}
-.grid-bg{position:relative;isolation:isolate}
-.grid-bg::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(color-mix(in oklch,var(--pri) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in oklch,var(--pri) 9%,transparent) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%)}
-.hero{overflow:hidden}
-.hero::after{content:"";position:absolute;z-index:-1;width:min(900px,120vw);aspect-ratio:1;right:-20%;top:-35%;background:radial-gradient(circle,color-mix(in oklch,var(--pri) 22%,transparent),transparent 60%);pointer-events:none}
-.grad{background:linear-gradient(100deg,var(--pri),var(--pri2) 60%,var(--up));-webkit-background-clip:text;background-clip:text;color:transparent}
-.big22{color:inherit}
-.badge{display:inline-flex;align-items:center;gap:10px;justify-self:start;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid color-mix(in oklch,var(--pri) 40%,var(--line));background:color-mix(in oklch,var(--pri) 8%,transparent);font-size:14px;color:var(--ink)}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 color-mix(in oklch,var(--up) 60%,transparent);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.btn{transition:transform .15s,box-shadow .2s,background .2s,border-color .2s;gap:10px}
-.btn.pri{background:linear-gradient(100deg,var(--pri),var(--pri2));color:var(--pri-ink);box-shadow:0 0 0 1px color-mix(in oklch,var(--pri) 60%,transparent),0 10px 30px -8px color-mix(in oklch,var(--pri) 55%,transparent)}
-.btn.pri:hover{background:linear-gradient(100deg,oklch(0.88 0.1 210),var(--pri2));transform:translateY(-1px);box-shadow:0 0 0 1px var(--pri),0 14px 40px -8px color-mix(in oklch,var(--pri) 70%,transparent)}
-.btn.pri.lg{min-height:56px;padding:0 28px;font-size:17px}
+.proto{background:#fff4e0;color:#6b3f00;border-bottom:1px solid #f1d7a8;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s,border-color .15s}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 1px 2px rgb(8 127 91/.3),0 10px 24px -10px rgb(8 127 91/.55)}
+.btn.pri:hover{background:var(--pri-h);transform:translateY(-1px)}
+.btn.lg{min-height:54px;padding:0 26px;font-size:17px}
+.btn.ghost{background:var(--card);border-color:var(--input);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--pri)}
 .arr{transition:transform .15s}
 .btn:hover .arr{transform:translateX(3px)}
-.btn.ghost{background:color-mix(in oklch,var(--ink) 4%,transparent)}
-.ticker{border-bottom:1px solid var(--line);background:color-mix(in oklch,var(--bg) 70%,black);overflow:hidden;font:500 13px var(--mono);white-space:nowrap}
-.ticker .track{display:inline-flex;gap:28px;padding:9px 0;animation:tape 60s linear infinite}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+/* navegação e faixa */
+nav{position:sticky;top:0;z-index:5;background:rgb(245 247 246/.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:8px 24px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--pri);display:grid;place-items:center;box-shadow:var(--sh)}
+nav .links{display:flex;gap:4px 20px}
+nav .links a{color:var(--mute);text-decoration:none;font-size:15px;font-weight:500;padding:8px 0}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px;white-space:nowrap}
+.ticker{background:var(--card);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;font:500 13px var(--mono)}
+.ticker .track{display:inline-flex;gap:28px;padding:8px 0;animation:tape 70s linear infinite}
 .ticker:hover .track{animation-play-state:paused}
-.ticker span{display:inline-flex;gap:8px;color:var(--mute)}
-.ticker b{color:var(--ink);font-weight:700}
+.ticker>div>span{display:inline-flex;gap:8px;color:var(--mute)}
+.ticker b{color:var(--ink)}
 @keyframes tape{to{transform:translateX(-50%)}}
-.sheet{--d:var(--up);position:relative;border:1px solid transparent;border-radius:18px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(150deg,color-mix(in oklch,var(--d) 70%,transparent),var(--line) 35%,var(--line) 65%,color-mix(in oklch,var(--pri) 60%,transparent)) border-box;box-shadow:0 0 0 1px color-mix(in oklch,var(--d) 10%,transparent),0 30px 80px -30px color-mix(in oklch,var(--d) 45%,transparent);transition:box-shadow .4s}
-.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:80px;background:linear-gradient(transparent,color-mix(in oklch,var(--pri) 14%,transparent),transparent);pointer-events:none;opacity:0}
-.sheet.scan::after{animation:scan 1.4s ease-out}
-@keyframes scan{0%{opacity:1;transform:translateY(-80px)}100%{opacity:0;transform:translateY(620px)}}
-.verdict .score,.math .n,.price,.ticker,.chip,.pick .when,.tally{font-family:var(--mono)}
-.verdict .score{letter-spacing:-.04em;text-shadow:0 0 24px color-mix(in oklch,var(--d) 50%,transparent)}
-.meter i{box-shadow:0 0 12px var(--d)}
-.chk .m{box-shadow:inset 0 0 0 1px color-mix(in oklch,currentColor 25%,transparent)}
-.math .n{letter-spacing:-.04em}
-.math .res{background:linear-gradient(100deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.math .res small{-webkit-text-fill-color:var(--mute)}
-.card,.side.before,.plan,.summary{background:linear-gradient(180deg,color-mix(in oklch,var(--ink) 3%,var(--card)),var(--card));box-shadow:inset 0 1px 0 color-mix(in oklch,var(--ink) 7%,transparent)}
-.card{transition:border-color .2s,transform .2s}
-.gain .card:hover,.grid3 .card:hover{border-color:color-mix(in oklch,var(--pri) 50%,var(--line));transform:translateY(-2px)}
-.ico{box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--pri) 35%,transparent)}
-.side.after{background:linear-gradient(160deg,color-mix(in oklch,var(--pri) 16%,var(--card)),var(--card) 70%);box-shadow:0 30px 70px -40px color-mix(in oklch,var(--pri) 60%,transparent)}
-.plan.hl{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(160deg,var(--pri),var(--pri2) 40%,var(--line) 80%) border-box;box-shadow:0 30px 80px -30px color-mix(in oklch,var(--pri) 55%,transparent);transform:translateY(-8px)}
-.tag{background:linear-gradient(100deg,var(--pri),var(--pri2))}
-.offer{background:radial-gradient(90% 60% at 50% 0%,oklch(0.24 0.06 215),var(--bg) 70%)}
-.final{background:radial-gradient(70% 90% at 0% 50%,oklch(0.22 0.05 200),var(--bg) 70%)}
-.final .card{border-color:color-mix(in oklch,var(--pri) 35%,var(--line))}
-input[type=email]{background:color-mix(in oklch,black 25%,var(--bg))}
-input[type=email]:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in oklch,var(--pri) 20%,transparent);outline:none}
-.mbar{display:none}
-@media(max-width:600px){.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;gap:12px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in oklch,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}.mbar .btn{flex:1;min-height:48px}.mbar span{font-size:13px;color:var(--mute);line-height:1.3}body{padding-bottom:76px}.plan.hl{transform:none}}
-@media(prefers-reduced-motion:reduce){.ticker .track,.pulse,.sheet.scan::after{animation:none}.btn,.card{transition:none}}
-
-/* ===== analisador da prévia ===== */
-.hero .wrap{display:block}
-.hero-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:clamp(28px,3vw,40px)}
-.lab{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);border-radius:20px;border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(140deg,color-mix(in oklch,var(--pri) 70%,transparent),var(--line) 40%,var(--line) 70%,color-mix(in oklch,var(--up) 50%,transparent)) border-box;box-shadow:0 40px 100px -40px color-mix(in oklch,var(--pri) 45%,transparent)}
-.lab-ctl{display:grid;gap:14px;align-content:start;padding:22px;border-right:1px solid var(--line)}
+/* hero */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgb(8 127 91/.07) 1px,transparent 1px),linear-gradient(90deg,rgb(8 127 91/.07) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 80% 65% at 50% 20%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 80% 65% at 50% 20%,#000 25%,transparent 75%)}
+.hero::after{content:"";position:absolute;z-index:-1;width:min(900px,120vw);aspect-ratio:1;right:-25%;top:-40%;background:radial-gradient(circle,rgb(22 163 106/.14),transparent 60%)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:clamp(28px,3vw,40px)}
+.hero-txt{display:grid;gap:20px}
+.badge{display:inline-flex;align-items:center;gap:10px;justify-self:start;padding:6px 14px 6px 10px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:14px;font-weight:600;border:1px solid rgb(8 127 91/.2)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--upf);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(22 163 106/.5)}70%,100%{box-shadow:0 0 0 8px transparent}}
+.sub{font-size:clamp(19px,1.8vw,22px);font-weight:600;color:var(--ink);line-height:1.4}
+.ticks{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:0;list-style:none;color:var(--mute);font-size:15px}
+.ticks li::before{content:"✓ ";color:var(--pri);font-weight:700}
+/* analisador */
+.lab{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgb(17 24 39/.04),0 30px 70px -30px rgb(8 127 91/.35)}
+.lab-ctl{display:grid;gap:14px;align-content:start;padding:22px;border-right:1px solid var(--line);background:linear-gradient(#fbfcfb,#fff)}
 .lab-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.quota{font:500 13px var(--mono);color:var(--up);border:1px solid color-mix(in oklch,var(--up) 45%,transparent);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.quota.zero{color:var(--warn);border-color:color-mix(in oklch,var(--warn) 50%,transparent)}
-.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.quota{font:500 12.5px var(--mono);color:var(--acc-ink);background:var(--acc);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.quota.zero{color:var(--warn);background:#fff4e0}
+.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:500}
 .sel{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
-.chipx{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 6px 0 12px;border-radius:9px;background:color-mix(in oklch,var(--pri) 14%,transparent);border:1px solid color-mix(in oklch,var(--pri) 45%,transparent);font:600 14px Inter,sans-serif}
-.chipx button{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--mute);font-size:18px;cursor:pointer}
-.chipx button:hover{background:color-mix(in oklch,var(--ink) 10%,transparent);color:var(--ink)}
-.slot{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:9px;border:1px dashed var(--line);color:var(--mute);font-size:13px}
+.chipx{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px 0 12px;border-radius:9px;background:var(--acc);border:1px solid rgb(8 127 91/.25);font:600 14px Inter,sans-serif;color:var(--acc-ink)}
+.chipx button{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--acc-ink);font-size:18px;cursor:pointer}
+.chipx button:hover{background:rgb(8 127 91/.12)}
+.slot{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:9px;border:1px dashed var(--input);color:var(--mute);font-size:13px}
+.kind{font:500 12px var(--mono);color:var(--mute)}
 .qwrap{position:relative}
-#q{width:100%;min-height:46px;font:16px Inter,sans-serif;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:color-mix(in oklch,black 25%,var(--bg));color:var(--ink)}
-#q:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in oklch,var(--pri) 20%,transparent);outline:none}
-#q:disabled{opacity:.5}
-.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;box-shadow:0 20px 40px -10px black}
+#q,.field{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:0 14px;border-radius:10px;border:1px solid var(--input);background:var(--card);color:var(--ink)}
+#q:focus,.field:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgb(8 127 91/.15);outline:none}
+#q:disabled{background:var(--bg2);opacity:.75}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;box-shadow:0 20px 40px -12px rgb(17 24 39/.25)}
 .sugg.open{display:block}
 .sugg button{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);font:15px Inter,sans-serif;cursor:pointer;text-align:left}
-.sugg button:hover,.sugg button.act{background:color-mix(in oklch,var(--pri) 12%,transparent)}
-.sugg small,.kind{font:500 12px var(--mono);color:var(--mute)}
+.sugg button:hover,.sugg button.act{background:var(--acc)}
 .sugg .none{padding:12px 14px;font-size:14px;color:var(--mute)}
 .pop{display:flex;flex-wrap:wrap;gap:6px}
-.pop button{min-height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px var(--mono);cursor:pointer}
+.pop button{min-height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--mono);cursor:pointer}
 .pop button:hover:not(:disabled){border-color:var(--pri)}
-.pop button[aria-pressed=true]{background:color-mix(in oklch,var(--pri) 14%,transparent);border-color:color-mix(in oklch,var(--pri) 45%,transparent)}
-.pop button:disabled{opacity:.4;cursor:not-allowed}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:11px;background:color-mix(in oklch,black 25%,var(--bg));border:1px solid var(--line)}
-.seg button{min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer}
-.seg button[aria-checked=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--pri)}
-.lab button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.pop button[aria-pressed=true]{background:var(--acc);border-color:rgb(8 127 91/.35);color:var(--acc-ink)}
+.pop button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:11px;background:var(--bg2);border:1px solid var(--line)}
+.seg button{min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer;line-height:1.15}
+.seg button small{display:block;font:500 11px var(--mono);color:var(--mute)}
+.seg button[aria-checked=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh),inset 0 0 0 1px rgb(8 127 91/.4)}
 #go{width:100%}
 #go:disabled{opacity:.6;cursor:progress}
 .lab-out{padding:22px;display:grid;gap:14px;align-content:start;min-height:420px}
-.out-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;font-weight:600}
+.out-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;font-weight:700}
 #out{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.rc{--d:var(--flat);position:relative;display:grid;gap:10px;align-content:start;padding:16px;border-radius:14px;background:color-mix(in oklch,var(--d) 7%,color-mix(in oklch,black 18%,var(--card)));border:1px solid color-mix(in oklch,var(--d) 35%,var(--line));animation:rin .45s ease-out both}
+.rc{--d:var(--flat);--f:var(--flatf);display:grid;gap:10px;align-content:start;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--f);box-shadow:var(--sh);animation:rin .45s ease-out both}
 @keyframes rin{from{opacity:0;transform:translateY(8px)}}
 .rc-top{display:flex;justify-content:space-between;gap:8px;align-items:start}
-.rc-name{font:700 19px "Space Grotesk",sans-serif;line-height:1.15}
-.rc-dir{font-weight:600;color:var(--d);white-space:nowrap}
-.rc-score{font:700 34px var(--mono);letter-spacing:-.04em;color:var(--d);line-height:1;white-space:nowrap;text-shadow:0 0 20px color-mix(in oklch,var(--d) 45%,transparent)}
-.rc-score small{font-size:13px;color:var(--mute);letter-spacing:0}
-.rc .meter{margin:0}
-.rc .meter i{background:var(--d);box-shadow:0 0 10px var(--d)}
-.mx{display:grid;grid-template-columns:2.6em repeat(11,minmax(0,1fr));gap:3px;align-items:center}
-.mx span{font:500 11px var(--mono);color:var(--mute)}
+.rc-name{font-weight:700;font-size:18px;line-height:1.15}
+.rc-dir{font-weight:700;color:var(--d);white-space:nowrap}
+.rc-score{font:700 34px var(--mono);letter-spacing:-.04em;color:var(--d);line-height:1;white-space:nowrap}
+.rc-score small{font-size:12.5px;color:var(--mute);letter-spacing:0;font-weight:500}
+.meter{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--f)}
+.mx{display:grid;gap:4px}
+.mxr{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:6px;align-items:center}
+.mxr span{font:500 11px var(--mono);color:var(--mute)}
+.mxr div{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
 .mx i{aspect-ratio:1;border-radius:3px;display:block;opacity:0;animation:pop .25s ease-out forwards}
 @keyframes pop{to{opacity:1}}
-.mx i.u{background:var(--up)}.mx i.b{background:var(--down)}.mx i.n{background:color-mix(in oklch,var(--flat) 55%,transparent)}.mx i.x{border:1px dashed var(--line)}
+.mx i.u{background:var(--upf)}.mx i.b{background:var(--downf)}.mx i.n{background:var(--flatf)}.mx i.x{border:1px dashed var(--input)}
 .rc-tal{display:flex;flex-wrap:wrap;gap:4px 10px;font:500 12px var(--mono);color:var(--mute)}
-.rc-sum{font-size:13px;color:var(--mute);line-height:1.5}
-.rc details{border:0;border-top:1px solid var(--line);padding-top:4px}
-.rc summary{padding:8px 0 4px;font:600 13px Inter,sans-serif;color:var(--pri)}
-.rc summary::after{font-size:16px}
+.seals{display:flex;flex-wrap:wrap;gap:6px}
+.seal{font:500 11.5px var(--mono);padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--mute);white-space:nowrap}
+.seal.warn{background:#fff4e0;color:var(--warn)}
+.rc-sum{font-size:13.5px;color:var(--mute);line-height:1.5}
+.rc details{border-top:1px solid var(--line);padding-top:2px}
+.rc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;padding:8px 0 4px;font:600 13px Inter,sans-serif;color:var(--pri)}
+.rc summary::-webkit-details-marker{display:none}
+.rc summary::after{content:"+";font-size:16px}
+.rc details[open] summary::after{content:"−"}
 .rc ul{list-style:none;margin:0;padding:0 0 4px;display:grid;gap:3px;font-size:12.5px}
 .rc li{display:flex;justify-content:space-between;gap:8px;color:var(--mute)}
 .rc li b{font-weight:600;white-space:nowrap}
 .rc h5{margin:8px 0 2px;font:600 12px var(--mono);color:var(--ink)}
 .rc-na{font-size:14px;color:var(--mute)}
-.run{grid-column:1/-1;display:grid;gap:12px;padding:28px;border-radius:14px;border:1px solid var(--line);background:color-mix(in oklch,black 18%,var(--card))}
-.run b{font:700 26px var(--mono)}
-.run .meter{height:8px}
-.run .meter i{background:linear-gradient(90deg,var(--pri),var(--up));transition:none}
-.gate{grid-column:1/-1;display:grid;gap:14px;justify-items:start;padding:32px;border-radius:14px;border:1px solid color-mix(in oklch,var(--warn) 45%,var(--line));background:radial-gradient(120% 120% at 0% 0%,color-mix(in oklch,var(--warn) 10%,transparent),transparent 60%),color-mix(in oklch,black 18%,var(--card))}
-.gate h3{font-size:clamp(22px,2.4vw,28px)}
-.gate p{color:var(--mute);max-width:52ch}
-.mailgate{border-color:color-mix(in oklch,var(--pri) 45%,var(--line));background:radial-gradient(120% 120% at 0% 0%,color-mix(in oklch,var(--pri) 12%,transparent),transparent 60%),color-mix(in oklch,black 18%,var(--card));gap:10px}
-.mailgate h3{margin-bottom:4px}
-.mailgate label{font-size:14px;color:var(--mute);margin-top:6px}
-#me{width:100%;max-width:420px;min-height:50px;font:16px Inter,sans-serif;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:color-mix(in oklch,black 25%,var(--bg));color:var(--ink)}
-#me:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in oklch,var(--pri) 20%,transparent);outline:none}
-.linkbtn{border:0;background:none;color:var(--mute);font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0}
-@media(max-width:900px){.hero-top{grid-template-columns:minmax(0,1fr);align-items:start}.lab{grid-template-columns:minmax(0,1fr)}.lab-ctl{border-right:0;border-bottom:1px solid var(--line)}.lab-out{min-height:0}}
-@media(max-width:600px){.lab-ctl,.lab-out{padding:16px}#out{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.rc,.mx i{animation:none;opacity:1}}
+.run{grid-column:1/-1;display:grid;gap:12px;padding:28px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.run b{font:700 28px var(--mono)}
+.run .meter i{background:linear-gradient(90deg,var(--pri),var(--upf))}
+.note{grid-column:1/-1;display:grid;gap:12px;padding:24px;border-radius:14px;border:1px solid rgb(8 127 91/.25);background:linear-gradient(135deg,var(--acc),#fff 70%)}
+.note h3{font-size:clamp(20px,2.2vw,24px)}
+.note p{color:var(--mute);max-width:56ch}
+.note form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note .field{flex:1 1 220px;max-width:340px}
+.linkbtn{border:0;background:none;color:var(--mute);font:14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
+.err{color:var(--down);font-size:14px;min-height:1.2em;width:100%}
+/* a conta */
+.math{display:grid;grid-template-columns:repeat(5,auto) minmax(0,1fr);gap:clamp(10px,2vw,26px);align-items:center}
+.math .n{font:700 clamp(32px,4.6vw,58px) var(--mono);letter-spacing:-.05em;line-height:1;white-space:nowrap}
+.math .n small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:8px;letter-spacing:0}
+.math .op{font:500 clamp(22px,3vw,36px) var(--mono);color:var(--flatf)}
+.math .res{color:var(--pri)}
+/* desejo */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.side{border-radius:16px;padding:28px;display:grid;gap:16px;align-content:start}
+.before{background:var(--card);border:1px solid var(--line)}
+.after{background:linear-gradient(150deg,var(--acc),#fff 75%);border:1px solid rgb(8 127 91/.3);box-shadow:0 30px 60px -36px rgb(8 127 91/.5)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px;counter-reset:s}
+.before li{color:var(--mute);padding-left:30px;position:relative}
+.before li::before{content:counter(s);counter-increment:s;position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;border:1px solid var(--input);font:500 11px var(--mono);display:grid;place-items:center}
+.repeat{font-weight:800;font-size:22px;color:var(--down)}
+.after li{padding-left:28px;position:relative}
+.after li::before{content:"✓";position:absolute;left:2px;color:var(--pri);font-weight:800}
+.gain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:10px;align-content:start;box-shadow:var(--sh)}
+.card p{color:var(--mute);font-size:15px}
+.ico{width:40px;height:40px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:var(--pri)}
+/* interesse */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.radar{position:relative;aspect-ratio:1;width:100%;max-width:540px;justify-self:center}
+.radar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.radar svg text{paint-order:stroke;stroke:#fff;stroke-width:4px;font:600 13px Inter,sans-serif}
+.sweep{transform-origin:50% 50%;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px;justify-content:center}
+.regime{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.regime b{font:700 30px var(--mono);color:var(--down);grid-row:span 2;letter-spacing:-.04em}
+.regime span{font-weight:700}
+.regime small{color:var(--mute);font-size:14px}
+.feat{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.feat b{display:block}
+.feat span{color:var(--mute);font-size:15px}
+.dot{width:28px;height:28px;border-radius:8px;background:var(--acc);color:var(--pri);display:grid;place-items:center;font:700 13px var(--mono)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.chip{font:500 12.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute);white-space:nowrap;background:var(--bg)}
+.tf{display:flex;gap:6px;flex-wrap:wrap}
+.cnt{font:700 13px var(--mono);color:var(--pri)}
+.heat{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.heat table{border-collapse:separate;border-spacing:4px;width:100%;min-width:420px;padding:8px}
+.heat th{font:600 13px Inter,sans-serif;color:var(--mute);text-align:left;padding:6px 8px;white-space:nowrap}
+.heat th.c{text-align:center}
+.heat td{text-align:center;padding:9px 6px;border-radius:8px;font:700 14px var(--mono);white-space:nowrap}
+.heat td.nm{text-align:left;font:600 14px Inter,sans-serif;padding-left:8px}
+.heat td.nm small{font:500 12px var(--mono);color:var(--mute);margin-left:6px}
+.h-u{background:rgb(22 163 106/var(--a));color:var(--acc-ink)}
+.h-b{background:rgb(224 86 75/var(--a));color:#7a1a12}
+.h-n{background:var(--bg2);color:var(--mute)}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.feats .card h3{display:flex;gap:10px;align-items:center}
+.summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:12px;box-shadow:var(--sh)}
+.summary blockquote{margin:0;font-size:17px;line-height:1.55;border-left:3px solid var(--downf);padding-left:14px}
+.summary ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.summary li::before{margin-right:8px;font-weight:700}
+.summary li.u::before{content:"▲";color:var(--up)}
+.summary li.b::before{content:"▼";color:var(--down)}
+.summary h4{margin:4px 0 0;font:700 14px Inter,sans-serif}
+.weights{display:grid;gap:10px}
+.w{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
+.bar{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--upf);border-radius:5px}
+.w span:last-child{text-align:right;font:500 14px var(--mono);color:var(--mute)}
+.hash{font:500 13px var(--mono);background:var(--bg2);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;color:var(--ink)}
+/* ação */
+.free{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(24px,4vw,44px);border-radius:24px;background:linear-gradient(140deg,#0b3b2d,#087f5b 70%,#16a36a);color:#fff;box-shadow:0 40px 80px -40px rgb(8 127 91/.7)}
+.free h2{color:#fff}
+.free .lead{color:rgb(255 255 255/.85)}
+.price{font:700 clamp(56px,8vw,88px) var(--mono);letter-spacing:-.06em;line-height:1}
+.price small{font:600 18px Inter,sans-serif;letter-spacing:0;opacity:.85;margin-left:8px}
+.free ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;font-size:15px}
+.free li{padding-left:26px;position:relative}
+.free li::before{content:"✓";position:absolute;left:0;font-weight:800;color:#b7f0d3}
+.free .btn.pri{background:#fff;color:var(--pri);box-shadow:0 10px 30px -10px rgb(0 0 0/.4)}
+.free .btn.pri:hover{background:#eafff4}
+.promise{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.promise span{font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.promise span::before{content:"✓ ";color:var(--pri)}
+details.q{border-bottom:1px solid var(--line)}
+details.q summary{cursor:pointer;padding:18px 0;font:600 17px Inter,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::after{content:"+";color:var(--pri);font-size:22px;line-height:1}
+details.q[open] summary::after{content:"−"}
+details.q p{padding:0 0 18px;color:var(--mute);max-width:70ch}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.final form{display:grid;gap:10px}
+.ok{display:none;padding:14px 16px;border-radius:10px;border:1px solid rgb(8 127 91/.4);background:var(--acc);color:var(--acc-ink);font-weight:500}
+footer{background:var(--card);border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px;padding:40px max(5vw,16px) 20px}
+footer h3{font-size:15px;margin-bottom:10px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+footer a{color:var(--mute);text-decoration:none}
+footer a:hover{color:var(--ink)}
+.trust{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:600;margin-top:12px}
+.legal{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:13px;color:var(--mute)}
+.mbar{display:none}
+@media(max-width:1000px){.gain{grid-template-columns:repeat(2,minmax(0,1fr))}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.hero-top,.split,.vs,.free,.final .wrap{grid-template-columns:minmax(0,1fr)}.lab{grid-template-columns:minmax(0,1fr)}.lab-ctl{border-right:0;border-bottom:1px solid var(--line)}.lab-out{min-height:0}.grid3{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .wrap>div:first-child{grid-column:1/-1}.math{grid-template-columns:repeat(5,auto);justify-content:start}.math .res{grid-column:1/-1}.math .eq{display:none}}
+@media(max-width:600px){nav .links{display:none}.logo{font-size:17px}.gain,.feats,.free ul{grid-template-columns:minmax(0,1fr)}.lab-ctl,.lab-out{padding:16px}#out{grid-template-columns:minmax(0,1fr)}.w{grid-template-columns:6.5em minmax(0,1fr) 2.6em}.side{padding:22px}.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;gap:12px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgb(255 255 255/.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}.mbar .btn{flex:1}.mbar span{font-size:13px;color:var(--mute);line-height:1.3}body{padding-bottom:76px}}
+@media(prefers-reduced-motion:reduce){.ticker .track,.pulse,.sweep,.rc,.mx i{animation:none}.mx i{opacity:1}.btn{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="proto">Protótipo de página de vendas. Planos, preços e oferta são ilustrativos e ainda não foram decididos.</div>
+<div class="proto">Protótipo da página de vendas. A prévia usa dados reais da Binance de 08/12/2026.</div>
 
 <nav aria-label="Principal"><div class="wrap">
-  <a class="logo" href="#topo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--pri)" stroke-width="1.6"/><circle cx="13" cy="13" r="6" fill="none" stroke="var(--pri)" stroke-width="1.2" opacity=".6"/><path d="M13 13 L22 6" stroke="var(--pri)" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="16" r="2" fill="var(--up)"/></svg>CryptoRadar</a>
-  <div class="links"><a href="#por-que">Por que usar</a><a href="#como">Como funciona</a><a href="#oferta">Oferta</a><a href="#faq">Perguntas</a></div>
-  <a class="btn pri" href="#oferta">Garantir minha vaga</a>
+  <a class="logo" href="#topo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg></i>CryptoRadar</a>
+  <div class="links"><a href="#por-que">Por que usar</a><a href="#recursos">Recursos</a><a href="#metodo">Metodologia</a><a href="#faq">Perguntas</a></div>
+  <a class="btn pri" href="#testar">Testar grátis</a>
 </div></nav>
-<div class="ticker" aria-label="Últimas leituras do radar, Swing, 08/12/2026"><div class="track" id="tape"></div></div>
+<div class="ticker" aria-label="Leituras Swing de 08/12/2026"><div class="track" id="tape"></div></div>
 
 <!-- ATENÇÃO -->
-<header class="band hero grid-bg" id="topo"><div class="wrap">
+<header class="band hero" id="topo"><div class="wrap">
   <div class="hero-top">
     <div class="hero-txt">
-      <span class="badge"><span class="pulse" aria-hidden="true"></span>Análise refeita a cada nova vela</span>
-      <h1><span class="grad">14 indicadores</span>, 1 cripto e <span class="grad">22 verificações</span> automáticas.</h1>
+      <span class="badge"><span class="pulse" aria-hidden="true"></span>Grátis, sem cadastro e sem anúncios</span>
+      <h1><span class="em">14 indicadores</span>, 1 cripto e até <span class="em">22 verificações</span> automáticas.</h1>
     </div>
     <div class="hero-txt">
-      <p class="lead" style="font-size:clamp(19px,1.8vw,22px);color:var(--ink)">Descubra o que os indicadores dizem e a tendência de uma ação ou criptomoeda.</p>
-      <p class="lead">Escolha até 3 ativos abaixo e veja na hora o resultado das 22 verificações de cada um: médias móveis, RSI, MACD, Bandas de Bollinger, volume, suporte e resistência, em dois tempos gráficos.</p>
-      <ul class="ticks"><li>Criptos e ações</li><li>Dados públicos da Binance</li><li>Sem cadastro para testar</li></ul>
+      <p class="sub">Descubra o que os indicadores dizem e a tendência de uma criptomoeda.</p>
+      <p class="lead">A leitura técnica das 50 principais criptos, explicada em português e com histórico público. Escolha até 3 abaixo e veja o resultado agora.</p>
+      <ul class="ticks"><li>Não pedimos chaves de API</li><li>Metodologia pública</li><li>Histórico imutável</li></ul>
     </div>
   </div>
-  <div class="lab" id="lab">
+  <div class="lab" id="testar">
     <div class="lab-ctl">
-      <div class="lab-h"><h3>Teste grátis agora</h3><span class="quota" id="quota"></span></div>
-      <label for="q">Escolha até 3 criptos ou ações</label>
+      <div class="lab-h"><h3>Teste agora</h3><span class="quota" id="quota"></span></div>
+      <label class="lbl" for="q" style="margin:0">Escolha até 3 criptomoedas</label>
       <div class="sel" id="sel"></div>
-      <div class="qwrap"><input id="q" type="search" placeholder="Buscar: Bitcoin, Nvidia, SOL…" autocomplete="off" aria-controls="sugg"><div class="sugg" id="sugg" role="listbox" aria-label="Sugestões"></div></div>
+      <div class="qwrap"><input id="q" type="search" placeholder="Buscar: Bitcoin, Solana, PEPE…" autocomplete="off" aria-controls="sugg"><div class="sugg" id="sugg" role="listbox" aria-label="Sugestões"></div></div>
       <div><span class="lbl">Populares</span><div class="pop" id="pop"></div></div>
-      <div><span class="lbl">Estratégia</span><div class="seg" id="seg" role="radiogroup" aria-label="Estratégia"><button type="button" role="radio" data-s="D">Day</button><button type="button" role="radio" data-s="S">Swing</button><button type="button" role="radio" data-s="P">Position</button></div></div>
+      <div><span class="lbl">Estratégia</span><div class="seg" id="seg" role="radiogroup" aria-label="Estratégia"><button type="button" role="radio" data-s="D">Day<small>20 verif.</small></button><button type="button" role="radio" data-s="S">Swing<small>22 verif.</small></button><button type="button" role="radio" data-s="P">Position<small>20 verif.</small></button></div></div>
       <button class="btn pri lg" id="go" type="button"><span id="go-t">Analisar</span><svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></button>
-      <p class="small">Prévia com dados reais da Binance de 08/12/2026. No produto, tudo é atualizado a cada nova vela.</p>
+      <p class="small">Prévia com dados reais da Binance Spot de 08/12/2026. No radar, tudo é refeito a cada nova vela.</p>
     </div>
     <div class="lab-out"><div class="out-h"><span id="out-h"></span><span class="small" id="out-w"></span></div><div id="out" aria-live="polite"></div></div>
   </div>
 </div></header>
 
-<section class="band alt" style="padding-block:clamp(36px,4vw,60px)" aria-label="A conta"><div class="wrap">
+<section class="band alt" style="padding-block:clamp(36px,4vw,56px)" aria-label="A conta"><div class="wrap">
   <div class="math">
-    <div class="n">22<small>verificações por ativo</small></div><div class="op">×</div>
-    <div class="n">50<small>criptos na seleção</small></div><div class="op">×</div>
-    <div class="n">3<small>estratégias</small></div>
-    <div class="n res"><span class="eq op" style="margin-right:clamp(10px,2vw,28px)">=</span>3.300<small>leituras técnicas que você não precisa fazer à mão</small></div>
+    <div class="n">62<small>verificações por cripto nas 3 estratégias</small></div><div class="op">×</div>
+    <div class="n">50<small>criptos na seleção</small></div><div class="op eq">=</div>
+    <div class="n res">3.100<small>leituras técnicas que você não precisa fazer à mão</small></div>
+    <div></div>
   </div>
+  <p class="small" style="margin-top:14px">Day e Position têm 20 verificações; Swing tem 22. Os fatores de derivativos só se aplicam aos tempos gráficos de 1h, 4h e 1d.</p>
 </div></section>
 
 <!-- DESEJO -->
-<section class="band grid-bg" id="por-que"><div class="wrap">
-  <div class="head"><h2>Pare de montar gráfico por gráfico. Comece o dia sabendo onde olhar.</h2><p class="lead">Uma análise técnica completa de uma única moeda já dá trabalho. Fazer isso para o mercado inteiro, todos os dias e com o mesmo rigor, é impossível. Até agora.</p></div>
+<section class="band" id="por-que"><div class="wrap">
+  <div class="head"><h2>Pare de montar gráfico por gráfico. Comece o dia sabendo onde olhar.</h2><p class="lead">Uma análise técnica completa de uma única moeda já dá trabalho. Fazer isso para 50 criptos, todos os dias e com o mesmo rigor, não cabe na rotina de ninguém.</p></div>
   <div class="vs">
     <div class="side before">
       <h3>Do jeito de sempre, para cada moeda</h3>
@@ -382,20 +321,20 @@ input[type=email]:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(i
     <div class="side after">
       <h3>Com o CryptoRadar</h3>
       <ul class="steps">
-        <li>Abrir a lista: o mercado inteiro já vem analisado</li>
-        <li>Ver quem está em alta, em baixa ou neutro, ordenado pela força</li>
-        <li>Filtrar só o que interessa ou só os seus favoritos</li>
+        <li>Abrir o radar: as 50 criptos já vêm analisadas</li>
+        <li>Ver o regime do mercado e quem tem o maior alinhamento</li>
+        <li>Conferir o que mudou desde a última leitura</li>
         <li>Clicar numa moeda e ler o porquê, em português claro</li>
       </ul>
-      <p style="font:700 22px 'Space Grotesk',sans-serif">Tudo pronto antes do seu café esfriar.</p>
-      <a class="btn pri" href="#oferta" style="justify-self:start">Quero ter isso<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a>
+      <p style="font-weight:800;font-size:22px;letter-spacing:-.02em">Tudo pronto antes do seu café esfriar.</p>
+      <a class="btn pri" href="#testar" style="justify-self:start">Testar agora<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a>
     </div>
   </div>
   <div class="gain">
-    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/></svg></div><h3>Horas de volta</h3><p>A parte braçal da análise some. Sobra tempo para pensar, não para arrastar indicador.</p></div>
-    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M4 11h14M4 6h14M4 16h14"/></svg></div><h3>Mesmo rigor sempre</h3><p>As mesmas regras para todas as moedas, a toda hora. Sem cansaço, sem pular etapa, sem torcida.</p></div>
-    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="3"/></svg></div><h3>Foco no que importa</h3><p>Em segundos você vê as moedas com mais evidências alinhadas e deixa o resto de lado.</p></div>
-    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M5 12l4 4 8-9"/></svg></div><h3>Segurança para decidir</h3><p>Cada número vem com a explicação. Você sabe exatamente o que pesou a favor e o que pesou contra.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/></svg></div><h3>Horas de volta</h3><p>A parte braçal da análise some. Sobra tempo para pensar, não para arrastar indicador.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h14M4 6h14M4 16h14"/></svg></div><h3>Mesmo rigor sempre</h3><p>As mesmas regras para todas as moedas, a toda hora. Sem cansaço, sem pular etapa, sem torcida.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="3"/></svg></div><h3>Onde olhar primeiro</h3><p>Em segundos você vê as moedas com mais evidências alinhadas e as que mudaram de direção.</p></div>
+    <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 8-9"/></svg></div><h3>Entenda o porquê</h3><p>Cada leitura vem com os valores usados. Você vê o que pesou a favor, o que pesou contra e o que faltou.</p></div>
   </div>
 </div></section>
 
@@ -403,270 +342,275 @@ input[type=email]:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(i
 <section class="band alt" id="como"><div class="wrap split">
   <div>
     <div class="radar" id="radar" role="img" aria-label="Radar com 50 criptomoedas da análise Swing de 8 de dezembro de 2026: 33 em baixa, 2 em alta e 15 neutras. Quanto mais perto do centro, maior o alinhamento."></div>
-    <div class="legend"><span class="up">▲ Alta <span id="n-up"></span></span><span class="down">▼ Baixa <span id="n-down"></span></span><span class="flat">● Neutro <span id="n-flat"></span></span></div>
-    <p class="small" style="text-align:center;margin-top:6px">Dados reais da Binance Spot, Swing, 08/12/2026 12:00 UTC. Mais perto do centro = mais alinhamento.</p>
+    <div class="legend"><span class="up">▲ Alta <span id="n-u"></span></span><span class="down">▼ Baixa <span id="n-b"></span></span><span class="flat">● Neutro <span id="n-n"></span></span></div>
+    <p class="small" style="text-align:center;margin-top:6px">Swing, 08/12/2026 12:00 UTC. Mais perto do centro = mais alinhamento.</p>
   </div>
   <div class="head" style="margin:0">
     <h2>O mercado inteiro num único radar</h2>
-    <p class="lead">Cada ponto é uma moeda já analisada. Num olhar você percebe para onde a maioria está apontando e quais se destacam.</p>
+    <p class="lead">Cada ponto é uma cripto já analisada. Antes de olhar moeda por moeda, você vê para onde a maioria aponta.</p>
+    <div class="regime"><b id="rg-n"></b><span id="rg-t"></span><small id="rg-s"></small></div>
     <ul class="feat">
-      <li><span class="dot">1</span><div><b>Lista ordenada pela força</b><span>Direção em texto, cor e ícone, alinhamento de 0 a 100 e quanto dos dados estava disponível.</span></div></li>
-      <li><span class="dot">2</span><div><b>Página de cada moeda</b><span>Gráfico de velas com as médias e os níveis de suporte e resistência, a tabela dos fatores e o histórico.</span></div></li>
+      <li><span class="dot">1</span><div><b>Regime de mercado</b><span>Amplitude de alta, de baixa, predomínio neutro ou leitura mista, com a mediana da variação em 24 h.</span></div></li>
+      <li><span class="dot">2</span><div><b>Lista ordenada pela força</b><span>Direção em texto, cor e seta, alinhamento de 0 a 100 e quanto dos dados estava disponível.</span></div></li>
       <li><span class="dot">3</span><div><b>Atualização automática</b><span>A análise é refeita a cada nova vela. Você abre e já está tudo em dia.</span></div></li>
     </ul>
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <div class="head"><h2>Uma leitura para cada estilo</h2><p class="lead">A mesma moeda pode estar em baixa no curto prazo e em alta no longo. Escolha o horizonte que combina com você.</p></div>
-  <div class="grid3">
-    <div class="card"><h3>Day Trade</h3><div class="tf"><span class="chip">principal 1h</span><span class="chip">gatilho 15m</span></div><p>Para quem acompanha o dia. Refeito a cada hora.</p></div>
-    <div class="card"><h3>Swing Trade</h3><div class="tf"><span class="chip">principal 1d</span><span class="chip">gatilho 4h</span></div><p>Para quem olha a semana. Filtra o ruído do intradiário.</p></div>
-    <div class="card"><h3>Position Trade</h3><div class="tf"><span class="chip">principal 1w</span><span class="chip">gatilho 1d</span></div><p>Para quem pensa em meses. Mostra a direção de fundo.</p></div>
+<section class="band" id="recursos"><div class="wrap">
+  <div class="split" style="align-items:start">
+    <div class="head" style="margin:0">
+      <h2>Uma leitura para cada horizonte, todas no mesmo mapa</h2>
+      <p class="lead">A mesma moeda pode estar em baixa no curto prazo e em alta no longo. O mapa ativo × estratégia mostra as três leituras lado a lado.</p>
+      <div class="grid3" style="margin-top:8px">
+        <div class="card"><h3>Day</h3><div class="tf"><span class="chip">1h</span><span class="chip">15m</span></div><span class="cnt">20 verificações</span></div>
+        <div class="card"><h3>Swing</h3><div class="tf"><span class="chip">1d</span><span class="chip">4h</span></div><span class="cnt">22 verificações</span></div>
+        <div class="card"><h3>Position</h3><div class="tf"><span class="chip">1w</span><span class="chip">1d</span></div><span class="cnt">20 verificações</span></div>
+      </div>
+    </div>
+    <div><div class="heat"><table id="heat"><caption class="small" style="caption-side:bottom;text-align:left;padding:8px 12px">Mapa ativo × estratégia com o alinhamento de cada leitura, 08/12/2026.</caption></table></div></div>
+  </div>
+  <div class="feats">
+    <div class="card"><h3><span class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M4 15h14M14 4l3 3-3 3M8 12l-3 3 3 3"/></svg></span>Mudanças</h3><p>O que mudou desde a análise anterior, em 24 horas ou em 7 dias, com filtro só para mudanças de direção.</p></div>
+    <div class="card"><h3><span class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="14" rx="1.5"/><rect x="12" y="4" width="7" height="14" rx="1.5"/></svg></span>Comparar</h3><p>Até 4 ativos lado a lado: preço, 24 horas, as três estratégias e o contexto de cada um.</p></div>
+    <div class="card"><h3><span class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h14v14H4zM8 9h6M8 13h3"/></svg></span>Conferir o cálculo</h3><p>Refaça a conta do alinhamento com os fatores publicados e veja que ela bate com o número exibido.</p></div>
+    <div class="card"><h3><span class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 3 3 7-8"/><path d="M14 7h4v4"/></svg></span>Histórico do alinhamento</h3><p>A evolução do score com o preço sobreposto, pronta para exportar em CSV.</p></div>
+    <div class="card"><h3><span class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M11 7v4h4"/></svg></span>Contexto do ativo</h3><p>Risco nos últimos 90 candles, desempenho contra o BTC, volume, OBV e divergências entre RSI e preço.</p></div>
+    <div class="card"><h3><span class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V9M9 18V5M14 18v-6M19 18V8"/></svg></span>Calibração pública</h3><p>O que o preço fez depois de cada leitura, por faixa de alinhamento, erros incluídos. Só publica faixas com 20 análises ou mais.</p></div>
   </div>
 </div></section>
 
-<section class="band alt"><div class="wrap split" style="align-items:start">
+<section class="band alt" id="metodo"><div class="wrap split" style="align-items:start">
   <div class="head" style="margin:0">
-    <h2>Nada de caixa-preta. Você lê o porquê.</h2>
-    <p class="lead">Toda análise vem com um resumo em português claro, listando o que apontou a favor, o que apontou contra e o que ficou de fora. É o texto real gerado para o exemplo escolhido no topo.</p>
-    <div class="card" style="margin-top:8px"><h3>Peso de cada categoria</h3><div class="weights" id="weights"></div><p class="small">Pesos e limiares publicados na página de metodologia. Motor v1.0.0.</p></div>
+    <h2>Nada de caixa-preta. Explicado, não adivinhado.</h2>
+    <p class="lead">Cada análise traz um resumo em português gerado por regras públicas, sempre o mesmo para os mesmos dados. Abaixo, o texto real do Bitcoin na estratégia Swing.</p>
+    <div class="card" style="margin-top:6px"><h3>Peso de cada categoria</h3><div class="weights" id="weights"></div>
+      <p class="small">Toda análise fica gravada num histórico que não pode ser reescrito e registra a versão do motor que a gerou:</p>
+      <div class="hash">Motor v1.0.0 · hash 3d4beacd25f1d387041c83e34ae19d086fb24a99a98b1b86fdbfdaebea553c4e</div></div>
   </div>
-  <div class="summary" id="summary">
-    <div class="pick" role="group" aria-label="Escolha o exemplo" style="padding:0 0 4px;border:0"><button type="button" data-k="btc" aria-pressed="true">₿ Bitcoin</button><button type="button" data-k="googl" aria-pressed="false">G Google</button></div>
-    <blockquote id="sumtxt"></blockquote>
-    <h4 id="h-pro"></h4><ul id="pro"></ul>
-    <h4 id="h-con"></h4><ul id="con"></ul>
-    <p class="small">Trecho do resumo real. Na página completa aparecem todos os 22 itens.</p>
+  <div class="summary">
+    <blockquote>Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros.</blockquote>
+    <h4>Apontam para baixa</h4>
+    <ul>
+      <li class="b">Médias de 200 (1d): preço (47.428,1) abaixo da EMA 200 (72.718,4) e da SMA 200 (70.612,4).</li>
+      <li class="b">SMA 50 vs. SMA 200 (1d): SMA 50 (68.531,8) abaixo da SMA 200 (70.612,4).</li>
+      <li class="b">Curto prazo (4h): EMA 9 (47.314,9) abaixo da EMA 21 (47.632,6).</li>
+      <li class="b">Suporte e resistência (4h): resistência (48.767) mais próxima que o suporte (42.000).</li>
+    </ul>
+    <h4>Apontam para alta</h4>
+    <ul>
+      <li class="u">MACD (4h): histograma positivo, mas perdendo força.</li>
+      <li class="u">Bandas de Bollinger (4h): preço na metade superior das bandas (%B 0,77).</li>
+    </ul>
+    <h4>Limitações declaradas</h4>
+    <ul><li>Cobertura de 73%: suporte e resistência (1d) e derivativos indisponíveis nesta análise.</li></ul>
+    <p class="small">Trecho do resumo. No radar aparecem todos os itens, com os valores usados.</p>
   </div>
 </div></section>
 
 <!-- AÇÃO -->
-<section class="band offer" id="oferta"><div class="wrap">
-  <div class="head">
-    <span class="ribbon">◆ Oferta de fundador · vagas limitadas da primeira turma</span>
-    <h2>Entre agora e trave o preço de fundador para sempre</h2>
-    <p class="lead">Quem entrar na primeira turma paga menos enquanto mantiver a assinatura e ajuda a decidir os próximos recursos.</p>
+<section class="band" id="gratis"><div class="wrap">
+  <div class="free">
+    <div style="display:grid;gap:18px">
+      <h2>Tudo isso é grátis. Sem cadastro e sem anúncios.</h2>
+      <p class="lead">O radar completo, as 50 criptos, as três estratégias e todo o histórico, abertos para qualquer pessoa. Sem cartão, sem conta e sem pegadinha.</p>
+      <div class="price">R$ 0<small>para sempre no radar atual</small></div>
+      <a class="btn pri lg" href="#testar" style="justify-self:start">Começar agora<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a>
+    </div>
+    <ul>
+      <li>Radar das 50 principais criptos</li><li>Day, Swing e Position</li><li>Regime de mercado</li><li>Mapa ativo × estratégia</li><li>Mudanças em 24 h e 7 dias</li><li>Comparar até 4 ativos</li><li>Resumo em português</li><li>Conferir o cálculo</li><li>Histórico com exportação CSV</li><li>Calibração pública</li><li>API pública de leitura</li><li>Favoritos no seu navegador</li>
+    </ul>
   </div>
-  <div class="plans">
-    <div class="plan"><h3>Grátis</h3><p class="for">Para conhecer o radar.</p><div class="price">R$ 0</div><ul>
-      <li>Radar das três estratégias</li><li>Página de cada moeda com gráfico e fatores</li><li>Resumo em linguagem simples</li><li>Favoritos neste navegador</li></ul>
-      <a class="btn ghost" href="#espera">Começar grátis</a></div>
-    <div class="plan hl"><span class="tag" style="margin-bottom:-6px">Preço de fundador</span><h3>Pro mensal</h3><div class="price"><s>R$ 39</s>R$ 29 <small>/mês</small></div><ul>
-      <li>Tudo do Grátis</li><li>Histórico completo de cada moeda</li><li class="soon">Conta com favoritos em todos os aparelhos</li><li class="soon">Interpretação escrita por IA</li><li class="soon">Derivativos (open interest e funding) no radar</li></ul>
-      <a class="btn pri lg" href="#espera">Garantir preço de fundador<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a></div>
-    <div class="plan"><h3>Pro anual</h3><p class="for">Tudo do Pro mensal, pagando uma vez por ano.</p><div class="price"><s>R$ 468</s>R$ 290 <small>/ano</small></div><ul>
-      <li>Equivale a 2 meses grátis sobre o mensal de fundador</li><li>Mesmo preço de fundador nas renovações</li><li>Prioridade nos novos recursos</li></ul>
-      <a class="btn ghost" href="#espera">Quero o anual</a></div>
-  </div>
-  <p class="small" style="margin-top:14px">◷ recurso em desenvolvimento, liberado para assinantes Pro assim que lançado.</p>
-  <div class="perks">
-    <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M11 3l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V6z"/></svg></div><div><b>7 dias para desistir</b><span>Direito de arrependimento com reembolso integral, como prevê o Código de Defesa do Consumidor.</span></div></div>
-    <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M5 11h12M11 5l6 6-6 6"/></svg></div><div><b>Cancele quando quiser</b><span>Sem fidelidade no mensal. Dois cliques e pronto.</span></div></div>
-    <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><rect x="4" y="9" width="14" height="10" rx="2"/><path d="M7 9V6a4 4 0 018 0v3"/></svg></div><div><b>Sua conta fica com você</b><span>Nunca pedimos chave de API nem acesso à sua corretora.</span></div></div>
-    <div class="perk"><div class="ico"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M4 17l5-5 3 3 6-7"/></svg></div><div><b>Melhora sem custo extra</b><span>Novos indicadores e recursos entram no seu plano.</span></div></div>
-  </div>
+  <div class="promise"><span>Grátis</span><span>Sem cadastro</span><span>Sem anúncios</span><span>Não pedimos chaves de API</span><span>Metodologia pública</span><span>Histórico imutável</span></div>
 </div></section>
 
 <section class="band alt" id="faq"><div class="wrap split" style="align-items:start">
-  <div class="head"><h2>Ainda em dúvida?</h2><p class="lead">As perguntas que mais ouvimos antes de alguém entrar.</p><a class="btn pri" href="#espera" style="justify-self:start">Garantir minha vaga</a></div>
+  <div class="head"><h2>Perguntas frequentes</h2><p class="lead">O que costuma vir à cabeça antes de abrir o radar pela primeira vez.</p><a class="btn pri" href="#testar" style="justify-self:start">Testar agora</a></div>
   <div>
-    <details open><summary>Quais são os indicadores usados?</summary><p>EMA 9, 21, 50 e 200, SMA 50 e 200, RSI, MACD, Bandas de Bollinger, ATR, volume relativo e níveis de suporte e resistência, além de open interest e funding quando há dados do mercado futuro. Eles formam 11 verificações, conferidas em dois tempos gráficos: 22 por análise.</p></details>
-    <details><summary>Preciso entender de análise técnica?</summary><p>Não. O resultado aparece em linguagem simples. Quem já entende pode abrir cada fator e ver os valores exatos usados.</p></details>
-    <details><summary>Preciso conectar minha conta da Binance?</summary><p>Não. O CryptoRadar usa só dados públicos de mercado. Nunca pedimos chave de API, senha ou acesso a saldo.</p></details>
-    <details><summary>Com que frequência a análise é atualizada?</summary><p>A cada nova vela: de hora em hora no Day Trade, a cada 4 horas no Swing e uma vez por dia no Position.</p></details>
-    <details><summary>Quais ativos aparecem?</summary><p>As criptos mais líquidas negociadas em USDT, escolhidas por critérios publicados e revistos periodicamente, e uma seção própria de ações.</p></details>
-    <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias para pedir reembolso integral e, no mensal, pode cancelar quando quiser.</p></details>
+    <details class="q" open><summary>Quais indicadores são usados?</summary><p>EMA 9, 21, 50 e 200, SMA 50 e 200, RSI, MACD, Bandas de Bollinger, ATR, volume relativo, suporte e resistência, open interest e funding. Eles formam 11 fatores conferidos em dois tempos gráficos: 22 verificações no Swing e 20 no Day e no Position, porque os derivativos só se aplicam a 1h, 4h e 1d. Hoje os dados de derivativos estão indisponíveis, e cada análise mostra isso.</p></details>
+    <details class="q"><summary>Por que é grátis?</summary><p>Porque o valor do CryptoRadar está no histórico público e verificável das leituras. Quanto mais gente consulta e confere, melhor. Não há anúncios e não vendemos dados.</p></details>
+    <details class="q"><summary>Usa inteligência artificial?</summary><p>Não. As verificações e o resumo em português são feitos por regras públicas e fixas: os mesmos dados sempre geram o mesmo texto, e você pode conferir a conta.</p></details>
+    <details class="q"><summary>Preciso entender de análise técnica?</summary><p>Não. O resultado aparece em linguagem simples, e há um glossário para cada fator. Quem já entende pode abrir os valores exatos de cada verificação.</p></details>
+    <details class="q"><summary>Preciso conectar minha conta da Binance?</summary><p>Não. O CryptoRadar usa só dados públicos de mercado. Nunca pedimos chave de API, senha ou acesso a saldo.</p></details>
+    <details class="q"><summary>Quais criptos aparecem?</summary><p>As 50 com maior volume diário mediano na Binance Spot, renovadas toda segunda-feira às 00:30 UTC. Stablecoins, ativos wrapped e tokens alavancados ficam de fora. Há também uma seção de ações com preço, variação e cobertura.</p></details>
+    <details class="q"><summary>Vou receber alertas?</summary><p>Não. O radar não envia alertas de mudança de direção: você consulta quando quiser. O e-mail opcional serve só para novidades do produto.</p></details>
   </div>
 </div></section>
 
-<section class="band final" id="espera"><div class="wrap">
-  <div class="head" style="margin:0"><h2>Garanta sua vaga na primeira turma</h2><p class="lead">Deixe seu e-mail e avisamos assim que as assinaturas abrirem, com o preço de fundador reservado para você.</p></div>
+<section class="band final" id="novidades"><div class="wrap">
+  <div class="head" style="margin:0"><h2>Quer saber das novidades?</h2><p class="lead">Opcional. Avisamos sobre novos recursos e mudanças na metodologia, no máximo uma vez por mês. Nada de alertas de compra ou venda.</p></div>
   <div class="card">
     <form id="f" novalidate>
-      <label for="email">Seu melhor e-mail</label>
-      <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
-      <span class="small">Plano de interesse</span>
-      <div class="opt" role="radiogroup"><label><input type="radio" name="p" value="gratis"> Grátis</label><label><input type="radio" name="p" value="mensal" checked> Pro mensal</label><label><input type="radio" name="p" value="anual"> Pro anual</label></div>
+      <label class="lbl" for="email" style="margin:0">Seu e-mail</label>
+      <input class="field" id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
       <p class="err" id="err" aria-live="polite"></p>
-      <button class="btn pri lg" type="submit">Reservar meu preço de fundador<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></button>
+      <button class="btn pri" type="submit">Receber novidades</button>
+      <span class="small">Você sai da lista quando quiser. Protótipo: nada é enviado nem guardado.</span>
     </form>
-    <div class="ok" id="done" role="status">Vaga reservada. No protótipo, nenhum e-mail é enviado nem guardado.</div>
+    <div class="ok" id="done" role="status">Pronto! No protótipo, nenhum e-mail é enviado nem guardado.</div>
   </div>
 </div></section>
 
-<div class="mbar"><span>Preço de fundador<br><b style="color:var(--ink)">R$ 29/mês</b></span><a class="btn pri" href="#oferta">Garantir vaga<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a></div>
+<div class="mbar"><span><b style="color:var(--ink)">Grátis</b><br>sem cadastro</span><a class="btn pri" href="#testar">Testar agora</a></div>
 <footer><div class="wrap">
-  <div><a class="logo" href="#topo" style="margin-bottom:10px">CryptoRadar</a><p class="small">14 indicadores, 1 cripto e 22 verificações automáticas. Gráficos por <a href="https://www.tradingview.com/">TradingView Lightweight Charts</a>.</p></div>
-  <div><h3>Produto</h3><ul><li><a href="#por-que">Por que usar</a></li><li><a href="#como">Como funciona</a></li><li><a href="#oferta">Planos</a></li></ul></div>
-  <div><h3>Ajuda</h3><ul><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#espera">Lista de espera</a></li><li><span class="small">Contato: a definir</span></li></ul></div>
+  <div><a class="logo" href="#topo" style="margin-bottom:10px"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m13.4 10.6 5.6-5.6"/></svg></i>CryptoRadar</a><p class="small">Radar técnico auditável das principais criptomoedas. Gráficos por <a href="https://www.tradingview.com/">TradingView Lightweight Charts</a>.</p>
+    <div class="trust" aria-label="Compromissos"><span>Grátis</span><span>Sem cadastro</span><span>Sem anúncios</span><span>Não pedimos chaves de API</span><span>Metodologia pública</span><span>Histórico imutável</span></div></div>
+  <div><h3>Produto</h3><ul><li><a href="#testar">Testar agora</a></li><li><a href="#recursos">Recursos</a></li><li><a href="#metodo">Metodologia</a></li></ul></div>
+  <div><h3>Ajuda</h3><ul><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#novidades">Novidades por e-mail</a></li><li><span class="small">Contato: a definir</span></li></ul></div>
 </div>
-<p class="legal">Conteúdo exclusivamente informativo. Não é recomendação de investimento. O score de confluência mede o alinhamento de evidências técnicas e não representa probabilidade de lucro. Criptoativos são voláteis e podem causar perdas. Ações: títulos tokenizados (bStocks) emitidos pela BTech Holdings, empresa do grupo Binance; não dão posse direta da ação e a disponibilidade depende do país.</p>
+<p class="legal">Conteúdo exclusivamente informativo. Não é recomendação de investimento. O score de confluência mede o alinhamento de evidências técnicas e não representa probabilidade de lucro. Criptoativos são voláteis e podem causar perdas.</p>
 </footer>
 
 <script>
 {
-const NAME={u:'Alta',b:'Baixa',n:'Neutro'},C={u:'var(--up)',b:'var(--down)',n:'var(--flat)'};
-/* Swing, 2026-12-08 12:00 UTC, dados reais da foto (apps/web/demo/snapshot/assets_BTCUSDT.json e assets_GOOGLBUSDT.json).
-   Sinais por fator [1d, 4h]: u alta, b baixa, n neutro, x sem dado */
-const ROWS=['Médias 21 e 50','Médias de 200','SMA 50 × SMA 200','EMA 9 × EMA 21','RSI','MACD','Bandas de Bollinger','Volume relativo','Suporte e resistência','Open interest','Funding'];
-const EX={
- btc:{sym:'Bitcoin',tick:'BTC · Swing, horizonte semanal',d:'b',v:49,
-  f:['bn','bb','bb','bb','nn','bu','bu','nn','xb','xx','xx'],
-  txt:'Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros.',
-  pro:['Médias de 200 (1d): preço (47.428,1) abaixo da EMA 200 (72.718,4) e da SMA 200 (70.612,4).','SMA 50 vs. SMA 200 (1d): SMA 50 (68.531,8) abaixo da SMA 200 (70.612,4).','Curto prazo (4h): EMA 9 (47.314,9) abaixo da EMA 21 (47.632,6).','Suporte e resistência (4h): resistência (48.767) mais próxima que o suporte (42.000).'],
-  con:['MACD (4h): histograma positivo, mas perdendo força.','Bandas de Bollinger (4h): preço na metade superior das bandas (%B 0,77).']},
- googl:{sym:'Google',tick:'GOOGL · Swing, horizonte semanal',d:'u',v:51,
-  f:['nu','xu','xu','uu','nu','uu','uu','nu','ub','xx','xx'],
-  txt:'Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 51/100. De 16 fatores com dados, 12 apontam para alta, 1 para baixa e 3 são neutros.',
-  pro:['Médias de 21 e 50 (4h): preço (290,67) acima da EMA 21 (287,463), e a EMA 21 acima da EMA 50 (286,481).','RSI (4h): 59,8, na faixa de 55 a 70, que favorece alta.','MACD (4h): histograma positivo e crescendo.','Volume (4h): volume 1,54× a média, confirmando o último candle de alta.'],
-  con:['Suporte e resistência (4h): resistência (290,877) mais próxima que o suporte (287,26).']}};
-const MK={u:'▲',b:'▼',n:'●',x:'–'};
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Dados reais da foto de 08/12/2026 (apps/web/demo/snapshot/assets_*.json), 50 criptos.
+   st: D/S/P -> [direção, alinhamento, cobertura, 22 posições (11 do tempo principal + 11 do gatilho), resumo].
+   Sinais: u alta, b baixa, n neutro, x sem dado, z não se aplica (derivativos fora de 1h/4h/1d). */
+const DATA=[{"t":"AAVE","n":"Aave","p":"92.57","st":{"D":["u",31,89,"uubunuubuxxuuuuubunbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 31/100. De 18 fatores com dados, 12 apontam para alta, 4 para baixa e 2 são neutros."],"S":["n",11,83,"bbubbubnbxxnbbuuunnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 11/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 8 para baixa e 4 são neutros."],"P":["b",41,88,"bxbbbbbnuzzbbubbubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 17 fatores com dados, 3 apontam para alta, 12 para baixa e 2 são neutros."]}},{"t":"ADA","n":"Cardano","p":"0.1304","st":{"D":["n",15,89,"ubbuuuunbxxuubuubunnzz","Day (horizonte diário): evidências divididas. O alinhamento de 15/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 10 apontam para alta, 5 para baixa e 3 são neutros."],"S":["b",61,83,"bbbbbbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 61/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"P":["b",88,81,"bbbbbbbbxzzbbbbbbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 88/100. De 17 fatores com dados, 0 apontam para alta, 16 para baixa e 1 é neutro."]}},{"t":"APT","n":"Aptos","p":"0.3637","st":{"D":["n",29,89,"uubuuuunnxxuubunbunnzz","Day (horizonte diário): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 10 apontam para alta, 3 para baixa e 5 são neutros."],"S":["b",43,83,"bbbbbubnbxxnbbunuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 43/100. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"P":["b",71,77,"bxbbbbbnxzzbbbbbubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 71/100. De 16 fatores com dados, 1 aponta para alta, 13 para baixa e 2 são neutros."]}},{"t":"ARB","n":"Arbitrum","p":"0.1054","st":{"D":["b",62,89,"bbbbbubnnxxbbbbbbbnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 62/100. De 18 fatores com dados, 1 aponta para alta, 14 para baixa e 3 são neutros."],"S":["n",7,83,"bbubbubnuxxbbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 7/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 9 para baixa e 3 são neutros."],"P":["n",23,83,"bxxbbbbnuzzbbubbubnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 23/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 4 apontam para alta, 10 para baixa e 2 são neutros."]}},{"t":"ASTER","n":"ASTER","p":"0.3896","st":{"D":["n",4,89,"ubbunbbnbxxnnubnuunuzz","Day (horizonte diário): evidências divididas. O alinhamento de 4/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 6 para baixa e 6 são neutros."],"S":["b",47,79,"bxbbbbbnnxxbbbbbuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."]}},{"t":"AVAX","n":"Avalanche","p":"5.746","st":{"D":["n",24,89,"ubbuuuunuxxnuuunbbnbzz","Day (horizonte diário): evidências divididas. O alinhamento de 24/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 5 para baixa e 4 são neutros."],"S":["b",51,83,"bbbbnbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",74,77,"bxbbbbbnxzzbbbbnbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 74/100. De 16 fatores com dados, 0 apontam para alta, 13 para baixa e 3 são neutros."]}},{"t":"BCH","n":"Bitcoin Cash","p":"186.5","st":{"D":["n",22,89,"nbbunbbnnxxnuubbbbnnzz","Day (horizonte diário): evidências divididas. O alinhamento de 22/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 8 para baixa e 7 são neutros."],"S":["n",25,83,"bbbbbbbnuxxnbbuuuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 25/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 10 para baixa e 3 são neutros."],"P":["b",39,88,"bxbbbbbnuzzbbbbbbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 17 fatores com dados, 2 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"BNB","n":"BNB","p":"446.38","st":{"D":["b",82,89,"bbbbbbbnbxxbbbbbbbnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 82/100. De 18 fatores com dados, 0 apontam para alta, 16 para baixa e 2 são neutros."],"S":["b",50,83,"bbbbnbbnnxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 50/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"P":["b",55,93,"bbubnbnbbzzbbbbnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 55/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."]}},{"t":"BTC","n":"Bitcoin","p":"47633.11","st":{"D":["n",1,89,"ubbunbunnxxnuuunbbnnzz","Day (horizonte diário): evidências divididas. O alinhamento de 1/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 5 para baixa e 7 são neutros."],"S":["b",49,73,"bbbbnbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",35,85,"bbubnbnbuzzbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."]}},{"t":"DASH","n":"Dash","p":"29.5","st":{"D":["b",68,89,"nbbbbbnnbxxbbubbbnnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 68/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."],"S":["b",58,73,"bbbbbbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 58/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",62,80,"nxubbbbnbzzbbbbbbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 62/100. De 16 fatores com dados, 1 aponta para alta, 12 para baixa e 3 são neutros."]}},{"t":"DOGE","n":"Dogecoin","p":"0.049","st":{"D":["n",4,89,"ubbunuunbxxnnbunbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 4/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 6 para baixa e 6 são neutros."],"S":["b",62,73,"bbbbbbbnxxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 62/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",81,69,"bxbbbbnbxzzbbbbbbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 81/100. De 15 fatores com dados, 0 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"DOT","n":"Polkadot","p":"0.535","st":{"D":["n",18,89,"ubbuuuunuxxnuubbbbnnzz","Day (horizonte diário): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",30,73,"bbbbnbbnxxxnbbbnuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 30/100. De 17 fatores com dados, 3 apontam para alta, 9 para baixa e 5 são neutros."],"P":["b",68,69,"bxbbnbbbxzzbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 68/100. De 15 fatores com dados, 0 apontam para alta, 12 para baixa e 3 são neutros."]}},{"t":"ENA","n":"Ethena","p":"0.0938","st":{"D":["u",45,89,"nbbununuuxxuubuuuunuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 45/100. De 18 fatores com dados, 11 apontam para alta, 3 para baixa e 4 são neutros."],"S":["b",32,83,"bbubbubnnxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 32/100. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"P":["n",27,78,"xxxbbbbnuzzbbubbubnnxx","Position (horizonte mensal): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 3 apontam para alta, 9 para baixa e 3 são neutros."]}},{"t":"ETHFI","n":"ETHFI","p":"0.3568","st":{"D":["b",56,89,"bbbbbubbuxxbbbbbbbnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 18 fatores com dados, 2 apontam para alta, 15 para baixa e 1 é neutro."],"S":["n",24,83,"bbubbbbnuxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 24/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 12 para baixa e 2 são neutros."],"P":["n",26,78,"xxxbbbbnuzzbbubbbbnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 26/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 3 apontam para alta, 10 para baixa e 2 são neutros."]}},{"t":"ETH","n":"Ethereum","p":"1446.92","st":{"D":["n",18,89,"nbbbnuunnxxnbbbnbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 8 para baixa e 7 são neutros."],"S":["b",49,73,"bbbbnbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",66,74,"bbbbnbnbxzzbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 66/100. De 16 fatores com dados, 0 apontam para alta, 12 para baixa e 4 são neutros."]}},{"t":"FET","n":"Fetch.ai","p":"0.0908","st":{"D":["b",35,89,"bbbbnubnbxxnbbunuunbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["n",28,83,"bbbbnbbnuxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 28/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",60,77,"bxbbbbbnxzzbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 60/100. De 16 fatores com dados, 1 aponta para alta, 12 para baixa e 3 são neutros."]}},{"t":"FIL","n":"Filecoin","p":"0.4008","st":{"D":["b",49,89,"bbbbbubbnxxbbbbbbbnuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 18 fatores com dados, 2 apontam para alta, 14 para baixa e 2 são neutros."],"S":["b",42,83,"bbbbnbbnuxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",43,88,"bxbbbbbbuzzbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 43/100. De 17 fatores com dados, 2 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"HBAR","n":"Hedera","p":"0.04969","st":{"D":["n",12,89,"unuunuunbxxunbuubunbzz","Day (horizonte diário): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 4 para baixa e 5 são neutros."],"S":["n",20,83,"bbbbbubnuxxnbbunuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 20/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 9 para baixa e 4 são neutros."],"P":["b",41,88,"bxbbbbbbuzzbbbbbubnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 17 fatores com dados, 3 apontam para alta, 13 para baixa e 1 é neutro."]}},{"t":"ICP","n":"Internet Computer","p":"1.609","st":{"D":["b",56,89,"bbbbbbnbnxxbbbbbbbuuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 18 fatores com dados, 2 apontam para alta, 14 para baixa e 2 são neutros."],"S":["b",42,83,"bbbbbbbnnxxbbbbbuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",67,88,"bxbbbbbbnzzbbbbbbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 67/100. De 17 fatores com dados, 0 apontam para alta, 14 para baixa e 3 são neutros."]}},{"t":"INIT","n":"INIT","p":"0.165","st":{"D":["u",71,71,"uuuununuxxxuuuunuuuxzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 71/100. De 16 fatores com dados, 13 apontam para alta, 0 para baixa e 3 são neutros."],"S":["u",52,83,"nuubnuunuxxuubununuuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 52/100. De 18 fatores com dados, 11 apontam para alta, 2 para baixa e 5 são neutros."],"P":["u",61,71,"xxxunxuuuzznuubnuunuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para alta, com alinhamento 61/100. De 14 fatores com dados, 9 apontam para alta, 1 para baixa e 4 são neutros."]}},{"t":"INJ","n":"Injective","p":"5.008","st":{"D":["b",59,82,"bbbbbbbbuxxbbbbbbbnxzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 59/100. De 17 fatores com dados, 1 aponta para alta, 15 para baixa e 1 é neutro."],"S":["b",39,83,"bbubbbbnuxxbbbbbubnbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"P":["b",47,88,"bxbubbbnbzzbbubbbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 17 fatores com dados, 3 apontam para alta, 12 para baixa e 2 são neutros."]}},{"t":"JST","n":"JST","p":"0.1455","st":{"D":["n",27,89,"nbbunbbbuxxbuubbbbnbzz","Day (horizonte diário): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 11 para baixa e 3 são neutros."],"S":["n",5,83,"nuubnbbnnxxnuuunuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 5/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 4 para baixa e 7 são neutros."],"P":["u",41,77,"uxuuuuunxzznuubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para alta, com alinhamento 41/100. De 16 fatores com dados, 8 apontam para alta, 3 para baixa e 5 são neutros."]}},{"t":"JUP","n":"Jupiter","p":"0.1993","st":{"D":["b",46,82,"bbbbbubnuxxbbbbbbnnxzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 46/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."],"S":["b",39,83,"bbubbbbnuxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 4 apontam para alta, 12 para baixa e 2 são neutros."],"P":["n",2,78,"xxxunbbnuzzbbubbbbnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 2/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 4 apontam para alta, 8 para baixa e 3 são neutros."]}},{"t":"LINK","n":"Chainlink","p":"7.484","st":{"D":["n",13,89,"nbbunuunbxxnbbunbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 13/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 7 para baixa e 6 são neutros."],"S":["b",41,83,"bbubnbbnnxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 18 fatores com dados, 3 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",71,88,"bxbbbbbbbzzbbubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 71/100. De 17 fatores com dados, 1 aponta para alta, 13 para baixa e 3 são neutros."]}},{"t":"LTC","n":"Litecoin","p":"35.63","st":{"D":["n",17,89,"ubbuubunuxxnuubbbnnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 17/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",56,73,"bbbbbbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",86,74,"bbbbbbbbxzzbbbbbbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 86/100. De 16 fatores com dados, 0 apontam para alta, 15 para baixa e 1 é neutro."]}},{"t":"MMT","n":"MMT","p":"0.1071","st":{"D":["u",33,82,"ubbuuunubxxuuuununnxzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 33/100. De 17 fatores com dados, 10 apontam para alta, 3 para baixa e 4 são neutros."],"S":["n",18,79,"bxbbbbbnuxxnbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 17 fatores com dados, 4 apontam para alta, 9 para baixa e 4 são neutros."]}},{"t":"NEAR","n":"Near","p":"2.946","st":{"D":["n",13,89,"ubbuuuunnxxnuuubbbnnzz","Day (horizonte diário): evidências divididas. O alinhamento de 13/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 5 para baixa e 5 são neutros."],"S":["n",5,83,"bnubbubnuxxnbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 5/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 7 para baixa e 5 são neutros."],"P":["n",18,88,"nxbunbbbnzzbnubbubnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 17 fatores com dados, 4 apontam para alta, 8 para baixa e 5 são neutros."]}},{"t":"ONDO","n":"Ondo","p":"0.2268","st":{"D":["n",29,89,"bbbbnuunbxxnbbunbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["b",39,83,"bbbbnbbnuxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",51,60,"xxxbbxbnxzzbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 13 fatores com dados, 1 aponta para alta, 9 para baixa e 3 são neutros."]}},{"t":"PENGU","n":"PENGU","p":"0.003411","st":{"D":["n",3,89,"bbbbnuuuuxxubbunbbnnzz","Day (horizonte diário): evidências divididas. O alinhamento de 3/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 8 para baixa e 4 são neutros."],"S":["b",46,83,"bbbbnbbnuxxbbbbbubnbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 46/100. De 18 fatores com dados, 2 apontam para alta, 13 para baixa e 3 são neutros."],"P":["b",51,60,"xxxbbxbnxzzbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 13 fatores com dados, 1 aponta para alta, 9 para baixa e 3 são neutros."]}},{"t":"PEPE","n":"Pepe","p":"0.00000372","st":{"D":["u",54,89,"uuuuuuunbxxuuuuubunuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 54/100. De 18 fatores com dados, 14 apontam para alta, 2 para baixa e 2 são neutros."],"S":["n",16,83,"nnubnuunbxxubbuuuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 16/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 4 para baixa e 5 são neutros."],"P":["n",6,83,"bxxunbbunzznnubnuunbxx","Position (horizonte mensal): evidências divididas. O alinhamento de 6/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 5 apontam para alta, 5 para baixa e 6 são neutros."]}},{"t":"POL","n":"Polygon","p":"0.06072","st":{"D":["b",61,89,"bbbbnubnbxxbbbbnbbnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 61/100. De 18 fatores com dados, 1 aponta para alta, 13 para baixa e 4 são neutros."],"S":["b",41,73,"bbbbnbbnxxxbbbbbuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 17 fatores com dados, 3 apontam para alta, 11 para baixa e 3 são neutros."]}},{"t":"PUMP","n":"PUMP","p":"0.002434","st":{"D":["u",32,89,"ubbuuuubnxxuuuuubunuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 32/100. De 18 fatores com dados, 12 apontam para alta, 4 para baixa e 2 são neutros."],"S":["n",12,83,"bbubbubnuxxnbbbuuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 9 para baixa e 3 são neutros."],"P":["n",10,71,"xxxbbxbnuzzbbubbubnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 10/100 fica abaixo do mínimo de 30 para indicar direção. De 14 fatores com dados, 4 apontam para alta, 8 para baixa e 2 são neutros."]}},{"t":"QNT","n":"Quant","p":"121.19","st":{"D":["n",16,89,"ubbuuuunnxxnuubbbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 16/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",43,83,"bnubbbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 43/100. De 18 fatores com dados, 3 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",33,88,"nxbunbbnnzzbnubbbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 33/100. De 17 fatores com dados, 2 apontam para alta, 9 para baixa e 6 são neutros."]}},{"t":"RENDER","n":"Render","p":"1.095","st":{"D":["n",12,89,"ubbuuuunuxxnuubbbnnbzz","Day (horizonte diário): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",47,83,"bbbbbbbnnxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",79,78,"xxxbbbbbbzzbbbbbbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 79/100. De 15 fatores com dados, 0 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"SKY","n":"SKY","p":"0.04442","st":{"D":["b",45,89,"nbbbbbnnuxxbbbbnbbnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 45/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."],"S":["b",51,79,"bxbbbubnbxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 17 fatores com dados, 3 apontam para alta, 11 para baixa e 3 são neutros."],"P":["b",58,68,"xxxbbxbbnzzbxbbbubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 58/100. De 13 fatores com dados, 1 aponta para alta, 10 para baixa e 2 são neutros."]}},{"t":"SOL","n":"Solana","p":"59.84","st":{"D":["n",29,89,"bbbbnuunbxxnbbunbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["b",59,83,"bbbbnbbnbxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 59/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"P":["b",59,88,"bxbbbbbbuzzbbbbnbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 59/100. De 17 fatores com dados, 1 aponta para alta, 14 para baixa e 2 são neutros."]}},{"t":"STRK","n":"Starknet","p":"0.05165","st":{"D":["b",57,89,"nuubbbbnbxxbbbbbbnnbzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 57/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"S":["u",55,83,"nuuuuuubuxxuuuunbbnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 55/100. De 18 fatores com dados, 12 apontam para alta, 3 para baixa e 3 são neutros."],"P":["u",40,78,"xxxunuuubzznuuuuuubuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para alta, com alinhamento 40/100. De 15 fatores com dados, 11 apontam para alta, 2 para baixa e 2 são neutros."]}},{"t":"SUI","n":"Sui","p":"0.5948","st":{"D":["n",22,89,"ubbunuunbxxnuubbbbnbzz","Day (horizonte diário): evidências divididas. O alinhamento de 22/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 8 para baixa e 4 são neutros."],"S":["b",51,83,"bbbbbbbnbxxnbbbnuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",51,83,"bxxbbbbnuzzbbbbbbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 16 fatores com dados, 1 aponta para alta, 13 para baixa e 2 são neutros."]}},{"t":"TAO","n":"Bittensor","p":"154.3","st":{"D":["n",24,89,"ubbunuunnxxnbbbbbbnbzz","Day (horizonte diário): evidências divididas. O alinhamento de 24/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["b",39,83,"bbbbbbbnnxxnbbbnuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 2 apontam para alta, 10 para baixa e 6 são neutros."],"P":["b",47,78,"xxxbbbbbuzzbbbbbbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 15 fatores com dados, 1 aponta para alta, 12 para baixa e 2 são neutros."]}},{"t":"TIA","n":"Celestia","p":"0.2543","st":{"D":["u",37,89,"nbbuuununxxuubuuununzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 37/100. De 18 fatores com dados, 10 apontam para alta, 3 para baixa e 5 são neutros."],"S":["n",21,83,"bbubnbbnnxxbbbbbuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 21/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"P":["b",67,72,"bxxbbbbbxzzbbubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 67/100. De 15 fatores com dados, 1 aponta para alta, 11 para baixa e 3 são neutros."]}},{"t":"TRUMP","n":"Trump","p":"0.76","st":{"D":["n",2,89,"ubbunuunnxxnuuunbbbbzz","Day (horizonte diário): evidências divididas. O alinhamento de 2/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 6 para baixa e 5 são neutros."],"S":["b",35,83,"bbbbbubnnxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 18 fatores com dados, 3 apontam para alta, 10 para baixa e 5 são neutros."],"P":["n",21,60,"xxxbnxbuxzzbbbbbubnnxx","Position (horizonte mensal): evidências divididas. O alinhamento de 21/100 fica abaixo do mínimo de 30 para indicar direção. De 13 fatores com dados, 2 apontam para alta, 8 para baixa e 3 são neutros."]}},{"t":"TRX","n":"Tron","p":"0.2675","st":{"D":["u",33,89,"ubbuuuunuxxnuubnbbnuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 33/100. De 18 fatores com dados, 9 apontam para alta, 5 para baixa e 4 são neutros."],"S":["b",30,73,"bbbbnbbnxxxnbbbnuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 30/100. De 17 fatores com dados, 3 apontam para alta, 9 para baixa e 5 são neutros."],"P":["b",51,80,"nxubnbnbbzzbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 16 fatores com dados, 1 aponta para alta, 10 para baixa e 5 são neutros."]}},{"t":"UNI","n":"Uniswap","p":"3.96","st":{"D":["n",19,89,"nbbunuubbxxnbbunbbnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 19/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 8 para baixa e 5 são neutros."],"S":["n",12,83,"bbubbbbnuxxbbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 10 para baixa e 3 são neutros."],"P":["b",40,88,"nxbbbbbnnzzbbubbbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 40/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."]}},{"t":"WLD","n":"Worldcoin","p":"0.206","st":{"D":["n",1,89,"ubbunuuubxxuubunbbnbzz","Day (horizonte diário): evidências divididas. O alinhamento de 1/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 7 para baixa e 3 são neutros."],"S":["b",42,83,"bbbbnubnbxxbbbbnuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 18 fatores com dados, 3 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",67,72,"bxxbbbbnxzzbbbbnubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 67/100. De 15 fatores com dados, 1 aponta para alta, 11 para baixa e 3 são neutros."]}},{"t":"WLFI","n":"WLFI","p":"0.0072","st":{"D":["b",35,89,"bbbbbbbnuxxbbbbbubnuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"S":["b",45,73,"bbbbnbbnxxxbbbbbubnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 45/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."]}},{"t":"XLM","n":"Stellar","p":"0.124","st":{"D":["n",23,89,"uuuuubunbxxuuuunbubnzz","Day (horizonte diário): evidências divididas. O alinhamento de 23/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 11 apontam para alta, 4 para baixa e 3 são neutros."],"S":["n",10,83,"bbbbbubnuxxubbuuuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 10/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 9 para baixa e 2 são neutros."],"P":["b",38,88,"bxbbbbbbuzzbbbbbubnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 38/100. De 17 fatores com dados, 3 apontam para alta, 13 para baixa e 1 é neutro."]}},{"t":"XPL","n":"XPL","p":"0.02543","st":{"D":["n",19,89,"bbbunbnnuxxbnubbbnnnzz","Day (horizonte diário): evidências divididas. O alinhamento de 19/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 8 para baixa e 7 são neutros."],"S":["b",48,69,"bxbbnbbuxxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 48/100. De 16 fatores com dados, 3 apontam para alta, 11 para baixa e 2 são neutros."]}},{"t":"XRP","n":"XRP","p":"0.8016","st":{"D":["n",18,89,"ubbuuuunbxxuuuuuuubbzz","Day (horizonte diário): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 12 apontam para alta, 5 para baixa e 1 é neutro."],"S":["b",54,83,"bbbbnbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 54/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",42,88,"bxubbbnbuzzbbbbnbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."]}},{"t":"ZEC","n":"Zcash","p":"744.79","st":{"D":["n",27,89,"bbbbbubnuxxbbbbnbnnuzz","Day (horizonte diário): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 11 para baixa e 4 são neutros."],"S":["b",45,83,"bbubbubnbxxbbbbbbbnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 45/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"P":["n",0,88,"nxuunbbuuzzbbubbubnbxx","Position (horizonte mensal): evidências divididas. O alinhamento de 0/100 fica abaixo do mínimo de 30 para indicar direção. De 17 fatores com dados, 6 apontam para alta, 8 para baixa e 3 são neutros."]}},{"t":"ZRO","n":"ZRO","p":"0.65","st":{"D":["b",31,89,"bbbbbubnuxxbbbbbbbnuzz","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 31/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"S":["n",29,83,"bbubnbbnnxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",70,78,"xxxbbbbbbzzbbubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 70/100. De 15 fatores com dados, 1 aponta para alta, 11 para baixa e 3 são neutros."]}}];
 const $=id=>document.getElementById(id);
-const show=k=>{
-  const e=EX[k],col=C[e.d];
-  document.querySelectorAll('#summary .pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
-  $('summary').style.setProperty('--d',col);
-  $('sumtxt').textContent=e.txt;
-  const other=e.d==='u'?'b':'u';
-  $('h-pro').textContent='Apontam para '+NAME[e.d].toLowerCase();$('h-con').textContent='Apontam para '+NAME[other].toLowerCase();
-  $('pro').innerHTML=e.pro.map(t=>`<li class="${e.d}"></li>`).join('');[...$('pro').children].forEach((li,i)=>li.append(e.pro[i]));
-  $('con').innerHTML=e.con.map(t=>`<li class="${other}"></li>`).join('');[...$('con').children].forEach((li,i)=>li.append(e.con[i]));
-};
-document.querySelectorAll('#summary .pick button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
-show('btc');
+const NAME={u:'Alta',b:'Baixa',n:'Neutro'},MK={u:'▲',b:'▼',n:'●'};
+const TXT={u:'var(--up)',b:'var(--down)',n:'var(--flat)'},FILL={u:'var(--upf)',b:'var(--downf)',n:'var(--flatf)'};
+const ROWS=['Médias 21 e 50','Médias de 200','SMA 50 × SMA 200','EMA 9 × EMA 21','RSI','MACD','Bandas de Bollinger','Volume relativo','Suporte e resistência','Open interest','Funding'];
+const TFN={D:['1h','15m'],S:['1d','4h'],P:['1w','1d']},SN={D:'Day',S:'Swing',P:'Position'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const by=t=>DATA.find(a=>a.t===t);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const swing=DATA.filter(a=>a.st.S).map(a=>({s:a.t,d:a.st.S[0],v:a.st.S[1]})).sort((p,q)=>q.v-p.v);
+
+/* faixa de leituras */
+const one=swing.slice(0,30).map(a=>`<span><b>${esc(a.s)}</b><span class="${a.d==='u'?'up':a.d==='b'?'down':'flat'}">${MK[a.d]} ${NAME[a.d]} ${a.v}</span></span>`).join('');
+$('tape').innerHTML=one+one;
 
 /* ===== analisador da prévia =====
-   Dados reais da foto de 08/12/2026 (apps/web/demo/snapshot/assets_*.json), 60 ativos.
-   st: D/S/P -> [direção, alinhamento, cobertura, 22 sinais (11 do tempo principal + 11 do gatilho), resumo].
-   Limite da prévia guardado só neste navegador; no produto o limite seria controlado no servidor. */
-const DATA=[{"t":"AAVE","n":"Aave","k":"c","p":"92.57","st":{"D":["u",31,89,"uubunuubuxxuuuuubunbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 31/100. De 18 fatores com dados, 12 apontam para alta, 4 para baixa e 2 são neutros."],"S":["n",11,83,"bbubbubnbxxnbbuuunnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 11/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 8 para baixa e 4 são neutros."],"P":["b",41,88,"bxbbbbbnuxxbbubbubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 17 fatores com dados, 3 apontam para alta, 12 para baixa e 2 são neutros."]}},{"t":"ADA","n":"Cardano","k":"c","p":"0.1304","st":{"D":["n",15,89,"ubbuuuunbxxuubuubunnxx","Day (horizonte diário): evidências divididas. O alinhamento de 15/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 10 apontam para alta, 5 para baixa e 3 são neutros."],"S":["b",61,83,"bbbbbbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 61/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"P":["b",88,81,"bbbbbbbbxxxbbbbbbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 88/100. De 17 fatores com dados, 0 apontam para alta, 16 para baixa e 1 é neutro."]}},{"t":"APT","n":"Aptos","k":"c","p":"0.3637","st":{"D":["n",29,89,"uubuuuunnxxuubunbunnxx","Day (horizonte diário): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 10 apontam para alta, 3 para baixa e 5 são neutros."],"S":["b",43,83,"bbbbbubnbxxnbbunuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 43/100. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"P":["b",71,77,"bxbbbbbnxxxbbbbbubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 71/100. De 16 fatores com dados, 1 aponta para alta, 13 para baixa e 2 são neutros."]}},{"t":"ARB","n":"Arbitrum","k":"c","p":"0.1054","st":{"D":["b",62,89,"bbbbbubnnxxbbbbbbbnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 62/100. De 18 fatores com dados, 1 aponta para alta, 14 para baixa e 3 são neutros."],"S":["n",7,83,"bbubbubnuxxbbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 7/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 9 para baixa e 3 são neutros."],"P":["n",23,83,"bxxbbbbnuxxbbubbubnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 23/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 4 apontam para alta, 10 para baixa e 2 são neutros."]}},{"t":"ASTER","n":"ASTER","k":"c","p":"0.3896","st":{"D":["n",4,89,"ubbunbbnbxxnnubnuunuxx","Day (horizonte diário): evidências divididas. O alinhamento de 4/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 6 para baixa e 6 são neutros."],"S":["b",47,79,"bxbbbbbnnxxbbbbbuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."]}},{"t":"AVAX","n":"Avalanche","k":"c","p":"5.746","st":{"D":["n",24,89,"ubbuuuunuxxnuuunbbnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 24/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 5 para baixa e 4 são neutros."],"S":["b",51,83,"bbbbnbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",74,77,"bxbbbbbnxxxbbbbnbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 74/100. De 16 fatores com dados, 0 apontam para alta, 13 para baixa e 3 são neutros."]}},{"t":"BCH","n":"Bitcoin Cash","k":"c","p":"186.5","st":{"D":["n",22,89,"nbbunbbnnxxnuubbbbnnxx","Day (horizonte diário): evidências divididas. O alinhamento de 22/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 8 para baixa e 7 são neutros."],"S":["n",25,83,"bbbbbbbnuxxnbbuuuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 25/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 10 para baixa e 3 são neutros."],"P":["b",39,88,"bxbbbbbnuxxbbbbbbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 17 fatores com dados, 2 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"BNB","n":"BNB","k":"c","p":"446.38","st":{"D":["b",82,89,"bbbbbbbnbxxbbbbbbbnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 82/100. De 18 fatores com dados, 0 apontam para alta, 16 para baixa e 2 são neutros."],"S":["b",50,83,"bbbbnbbnnxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 50/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"P":["b",55,93,"bbubnbnbbxxbbbbnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 55/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."]}},{"t":"BTC","n":"Bitcoin","k":"c","p":"47633.11","st":{"D":["n",1,89,"ubbunbunnxxnuuunbbnnxx","Day (horizonte diário): evidências divididas. O alinhamento de 1/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 5 para baixa e 7 são neutros."],"S":["b",49,73,"bbbbnbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",35,85,"bbubnbnbuxxbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."]}},{"t":"CRCL","n":"Circle","k":"a","p":"45.91","st":{"D":["n",1,89,"ubbunbubuxxnuubbbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 1/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 8 para baixa e 3 são neutros."],"S":["n",12,75,"bxxbbubnuxxnbbuuuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 7 apontam para alta, 6 para baixa e 3 são neutros."]}},{"t":"DASH","n":"Dash","k":"c","p":"29.5","st":{"D":["b",68,89,"nbbbbbnnbxxbbubbbnnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 68/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."],"S":["b",58,73,"bbbbbbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 58/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",62,80,"nxubbbbnbxxbbbbbbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 62/100. De 16 fatores com dados, 1 aponta para alta, 12 para baixa e 3 são neutros."]}},{"t":"DOGE","n":"Dogecoin","k":"c","p":"0.049","st":{"D":["n",4,89,"ubbunuunbxxnnbunbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 4/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 6 para baixa e 6 são neutros."],"S":["b",62,73,"bbbbbbbnxxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 62/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",81,69,"bxbbbbnbxxxbbbbbbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 81/100. De 15 fatores com dados, 0 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"DOT","n":"Polkadot","k":"c","p":"0.535","st":{"D":["n",18,89,"ubbuuuunuxxnuubbbbnnxx","Day (horizonte diário): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",30,73,"bbbbnbbnxxxnbbbnuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 30/100. De 17 fatores com dados, 3 apontam para alta, 9 para baixa e 5 são neutros."],"P":["b",68,69,"bxbbnbbbxxxbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 68/100. De 15 fatores com dados, 0 apontam para alta, 12 para baixa e 3 são neutros."]}},{"t":"ENA","n":"Ethena","k":"c","p":"0.0938","st":{"D":["u",45,89,"nbbununuuxxuubuuuunuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 45/100. De 18 fatores com dados, 11 apontam para alta, 3 para baixa e 4 são neutros."],"S":["b",32,83,"bbubbubnnxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 32/100. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"P":["n",27,78,"xxxbbbbnuxxbbubbubnnxx","Position (horizonte mensal): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 3 apontam para alta, 9 para baixa e 3 são neutros."]}},{"t":"ETHFI","n":"ETHFI","k":"c","p":"0.3568","st":{"D":["b",56,89,"bbbbbubbuxxbbbbbbbnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 18 fatores com dados, 2 apontam para alta, 15 para baixa e 1 é neutro."],"S":["n",24,83,"bbubbbbnuxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 24/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 12 para baixa e 2 são neutros."],"P":["n",26,78,"xxxbbbbnuxxbbubbbbnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 26/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 3 apontam para alta, 10 para baixa e 2 são neutros."]}},{"t":"ETH","n":"Ethereum","k":"c","p":"1446.92","st":{"D":["n",18,89,"nbbbnuunnxxnbbbnbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 8 para baixa e 7 são neutros."],"S":["b",49,73,"bbbbnbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 17 fatores com dados, 2 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",66,74,"bbbbnbnbxxxbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 66/100. De 16 fatores com dados, 0 apontam para alta, 12 para baixa e 4 são neutros."]}},{"t":"FET","n":"Fetch.ai","k":"c","p":"0.0908","st":{"D":["b",35,89,"bbbbnubnbxxnbbunuunbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["n",28,83,"bbbbnbbnuxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 28/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",60,77,"bxbbbbbnxxxbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 60/100. De 16 fatores com dados, 1 aponta para alta, 12 para baixa e 3 são neutros."]}},{"t":"FIL","n":"Filecoin","k":"c","p":"0.4008","st":{"D":["b",49,89,"bbbbbubbnxxbbbbbbbnuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 49/100. De 18 fatores com dados, 2 apontam para alta, 14 para baixa e 2 são neutros."],"S":["b",42,83,"bbbbnbbnuxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",43,88,"bxbbbbbbuxxbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 43/100. De 17 fatores com dados, 2 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"GOOGL","n":"Google","k":"a","p":"290.08","st":{"D":["u",42,89,"uubuuuubuxxnuuunbbnuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 42/100. De 18 fatores com dados, 11 apontam para alta, 4 para baixa e 3 são neutros."],"S":["u",51,75,"nxxunuunuxxuuuuuuuubxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 51/100. De 16 fatores com dados, 12 apontam para alta, 1 para baixa e 3 são neutros."]}},{"t":"HBAR","n":"Hedera","k":"c","p":"0.04969","st":{"D":["n",12,89,"unuunuunbxxunbuubunbxx","Day (horizonte diário): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 4 para baixa e 5 são neutros."],"S":["n",20,83,"bbbbbubnuxxnbbunuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 20/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 9 para baixa e 4 são neutros."],"P":["b",41,88,"bxbbbbbbuxxbbbbbubnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 17 fatores com dados, 3 apontam para alta, 13 para baixa e 1 é neutro."]}},{"t":"ICP","n":"Internet Computer","k":"c","p":"1.609","st":{"D":["b",56,89,"bbbbbbnbnxxbbbbbbbuuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 18 fatores com dados, 2 apontam para alta, 14 para baixa e 2 são neutros."],"S":["b",42,83,"bbbbbbbnnxxbbbbbuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",67,88,"bxbbbbbbnxxbbbbbbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 67/100. De 17 fatores com dados, 0 apontam para alta, 14 para baixa e 3 são neutros."]}},{"t":"INIT","n":"INIT","k":"c","p":"0.165","st":{"D":["u",71,71,"uuuununuxxxuuuunuuuxxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 71/100. De 16 fatores com dados, 13 apontam para alta, 0 para baixa e 3 são neutros."],"S":["u",52,83,"nuubnuunuxxuubununuuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 52/100. De 18 fatores com dados, 11 apontam para alta, 2 para baixa e 5 são neutros."],"P":["u",61,71,"xxxunxuuuxxnuubnuunuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para alta, com alinhamento 61/100. De 14 fatores com dados, 9 apontam para alta, 1 para baixa e 4 são neutros."]}},{"t":"INJ","n":"Injective","k":"c","p":"5.008","st":{"D":["b",59,82,"bbbbbbbbuxxbbbbbbbnxxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 59/100. De 17 fatores com dados, 1 aponta para alta, 15 para baixa e 1 é neutro."],"S":["b",39,83,"bbubbbbnuxxbbbbbubnbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"P":["b",47,88,"bxbubbbnbxxbbubbbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 17 fatores com dados, 3 apontam para alta, 12 para baixa e 2 são neutros."]}},{"t":"INTC","n":"Intel","k":"a","p":"56.46","st":{"D":["b",30,89,"bbbunuunbxxnbbbbbbnuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 30/100. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"S":["b",33,75,"bxxbbubnnxxbbubnubnbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 33/100. De 16 fatores com dados, 3 apontam para alta, 9 para baixa e 4 são neutros."]}},{"t":"JST","n":"JST","k":"c","p":"0.1455","st":{"D":["n",27,89,"nbbunbbbuxxbuubbbbnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 11 para baixa e 3 são neutros."],"S":["n",5,83,"nuubnbbnnxxnuuunuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 5/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 4 para baixa e 7 são neutros."],"P":["u",41,77,"uxuuuuunxxxnuubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para alta, com alinhamento 41/100. De 16 fatores com dados, 8 apontam para alta, 3 para baixa e 5 são neutros."]}},{"t":"JUP","n":"Jupiter","k":"c","p":"0.1993","st":{"D":["b",46,82,"bbbbbubnuxxbbbbbbnnxxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 46/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."],"S":["b",39,83,"bbubbbbnuxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 4 apontam para alta, 12 para baixa e 2 são neutros."],"P":["n",2,78,"xxxunbbnuxxbbubbbbnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 2/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 4 apontam para alta, 8 para baixa e 3 são neutros."]}},{"t":"LINK","n":"Chainlink","k":"c","p":"7.484","st":{"D":["n",13,89,"nbbunuunbxxnbbunbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 13/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 7 para baixa e 6 são neutros."],"S":["b",41,83,"bbubnbbnnxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 18 fatores com dados, 3 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",71,88,"bxbbbbbbbxxbbubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 71/100. De 17 fatores com dados, 1 aponta para alta, 13 para baixa e 3 são neutros."]}},{"t":"LTC","n":"Litecoin","k":"c","p":"35.63","st":{"D":["n",17,89,"ubbuubunuxxnuubbbnnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 17/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",56,73,"bbbbbbbnxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",86,74,"bbbbbbbbxxxbbbbbbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 86/100. De 16 fatores com dados, 0 apontam para alta, 15 para baixa e 1 é neutro."]}},{"t":"MMT","n":"MMT","k":"c","p":"0.1071","st":{"D":["u",33,82,"ubbuuunubxxuuuununnxxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 33/100. De 17 fatores com dados, 10 apontam para alta, 3 para baixa e 4 são neutros."],"S":["n",18,79,"bxbbbbbnuxxnbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 17 fatores com dados, 4 apontam para alta, 9 para baixa e 4 são neutros."]}},{"t":"MSTR","n":"Strategy","k":"a","p":"65.16","st":{"D":["n",7,89,"ubbuuuunbxxuuuunbbnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 7/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 6 para baixa e 3 são neutros."],"S":["b",32,65,"bxxbnbbuxxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 32/100. De 15 fatores com dados, 3 apontam para alta, 8 para baixa e 4 são neutros."]}},{"t":"MU","n":"Micron","k":"a","p":"687.64","st":{"D":["n",26,89,"bbbunuunuxxnbbbbbbbbxx","Day (horizonte diário): evidências divididas. O alinhamento de 26/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 11 para baixa e 3 são neutros."],"S":["n",19,75,"bxxbbubnuxxnbubbbbnnxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 19/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 3 apontam para alta, 9 para baixa e 4 são neutros."]}},{"t":"NBIS","n":"Nebius","k":"a","p":"94.47","st":{"D":["b",57,89,"bbbbbubnbxxbbbbnbbbuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 57/100. De 18 fatores com dados, 2 apontam para alta, 14 para baixa e 2 são neutros."],"S":["b",33,75,"bxxbbubnuxxbbbbnbbnbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 33/100. De 16 fatores com dados, 2 apontam para alta, 11 para baixa e 3 são neutros."]}},{"t":"NEAR","n":"Near","k":"c","p":"2.946","st":{"D":["n",13,89,"ubbuuuunnxxnuuubbbnnxx","Day (horizonte diário): evidências divididas. O alinhamento de 13/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 5 para baixa e 5 são neutros."],"S":["n",5,83,"bnubbubnuxxnbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 5/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 7 para baixa e 5 são neutros."],"P":["n",18,88,"nxbunbbbnxxbnubbubnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 17 fatores com dados, 4 apontam para alta, 8 para baixa e 5 são neutros."]}},{"t":"NVDA","n":"Nvidia","k":"a","p":"132.25","st":{"D":["n",28,89,"bbbunuubnxxnbbbbbbbuxx","Day (horizonte diário): evidências divididas. O alinhamento de 28/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 11 para baixa e 3 são neutros."],"S":["n",14,75,"bxxbbubnuxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 14/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 4 apontam para alta, 10 para baixa e 2 são neutros."]}},{"t":"ONDO","n":"Ondo","k":"c","p":"0.2268","st":{"D":["n",29,89,"bbbbnuunbxxnbbunbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["b",39,83,"bbbbnbbnuxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 3 apontam para alta, 12 para baixa e 3 são neutros."],"P":["b",51,60,"xxxbbxbnxxxbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 13 fatores com dados, 1 aponta para alta, 9 para baixa e 3 são neutros."]}},{"t":"PENGU","n":"PENGU","k":"c","p":"0.003411","st":{"D":["n",3,89,"bbbbnuuuuxxubbunbbnnxx","Day (horizonte diário): evidências divididas. O alinhamento de 3/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 8 para baixa e 4 são neutros."],"S":["b",46,83,"bbbbnbbnuxxbbbbbubnbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 46/100. De 18 fatores com dados, 2 apontam para alta, 13 para baixa e 3 são neutros."],"P":["b",51,60,"xxxbbxbnxxxbbbbnbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 13 fatores com dados, 1 aponta para alta, 9 para baixa e 3 são neutros."]}},{"t":"PEPE","n":"Pepe","k":"c","p":"0.00000372","st":{"D":["u",54,89,"uuuuuuunbxxuuuuubunuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 54/100. De 18 fatores com dados, 14 apontam para alta, 2 para baixa e 2 são neutros."],"S":["n",16,83,"nnubnuunbxxubbuuuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 16/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 9 apontam para alta, 4 para baixa e 5 são neutros."],"P":["n",6,83,"bxxunbbunxxnnubnuunbxx","Position (horizonte mensal): evidências divididas. O alinhamento de 6/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 5 apontam para alta, 5 para baixa e 6 são neutros."]}},{"t":"POL","n":"Polygon","k":"c","p":"0.06072","st":{"D":["b",61,89,"bbbbnubnbxxbbbbnbbnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 61/100. De 18 fatores com dados, 1 aponta para alta, 13 para baixa e 4 são neutros."],"S":["b",41,73,"bbbbnbbnxxxbbbbbuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 41/100. De 17 fatores com dados, 3 apontam para alta, 11 para baixa e 3 são neutros."]}},{"t":"PUMP","n":"PUMP","k":"c","p":"0.002434","st":{"D":["u",32,89,"ubbuuuubnxxuuuuubunuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 32/100. De 18 fatores com dados, 12 apontam para alta, 4 para baixa e 2 são neutros."],"S":["n",12,83,"bbubbubnuxxnbbbuuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 9 para baixa e 3 são neutros."],"P":["n",10,71,"xxxbbxbnuxxbbubbubnuxx","Position (horizonte mensal): evidências divididas. O alinhamento de 10/100 fica abaixo do mínimo de 30 para indicar direção. De 14 fatores com dados, 4 apontam para alta, 8 para baixa e 2 são neutros."]}},{"t":"QNT","n":"Quant","k":"c","p":"121.19","st":{"D":["n",16,89,"ubbuuuunnxxnuubbbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 16/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",43,83,"bnubbbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 43/100. De 18 fatores com dados, 3 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",33,88,"nxbunbbnnxxbnubbbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 33/100. De 17 fatores com dados, 2 apontam para alta, 9 para baixa e 6 são neutros."]}},{"t":"QQQ","n":"Nasdaq 100","k":"a","p":"646.64","st":{"D":["b",52,89,"bbbunubnbxxnbbbbbbnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 52/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"S":["n",10,75,"bxxbbubnuxxbbubnbbnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 10/100 fica abaixo do mínimo de 30 para indicar direção. De 16 fatores com dados, 4 apontam para alta, 9 para baixa e 3 são neutros."]}},{"t":"RENDER","n":"Render","k":"c","p":"1.095","st":{"D":["n",12,89,"ubbuuuunuxxnuubbbnnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 6 para baixa e 4 são neutros."],"S":["b",47,83,"bbbbbbbnnxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",79,78,"xxxbbbbbbxxbbbbbbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 79/100. De 15 fatores com dados, 0 apontam para alta, 13 para baixa e 2 são neutros."]}},{"t":"SKHY","n":"SK Hynix","k":"a","p":"128.18","st":{"D":["n",8,89,"bbbunuunuxxnbbbbbnbuxx","Day (horizonte diário): evidências divididas. O alinhamento de 8/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 9 para baixa e 4 são neutros."],"S":["n",27,70,"xxxunuunnxxuuubnbbnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 15 fatores com dados, 7 apontam para alta, 3 para baixa e 5 são neutros."]}},{"t":"SKY","n":"SKY","k":"c","p":"0.04442","st":{"D":["b",45,89,"nbbbbbnnuxxbbbbnbbnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 45/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."],"S":["b",51,79,"bxbbbubnbxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 17 fatores com dados, 3 apontam para alta, 11 para baixa e 3 são neutros."],"P":["b",58,68,"xxxbbxbbnxxbxbbbubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 58/100. De 13 fatores com dados, 1 aponta para alta, 10 para baixa e 2 são neutros."]}},{"t":"SOL","n":"Solana","k":"c","p":"59.84","st":{"D":["n",29,89,"bbbbnuunbxxnbbunbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["b",59,83,"bbbbnbbnbxxbbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 59/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"P":["b",59,88,"bxbbbbbbuxxbbbbnbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 59/100. De 17 fatores com dados, 1 aponta para alta, 14 para baixa e 2 são neutros."]}},{"t":"SPCX","n":"SPCX","k":"a","p":"129.52","st":{"D":["b",56,89,"bbbbbubnnxxnbbbbbnnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 56/100. De 18 fatores com dados, 1 aponta para alta, 12 para baixa e 5 são neutros."],"S":["b",58,75,"bxxbbubbbxxbbbbbbbnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 58/100. De 16 fatores com dados, 2 apontam para alta, 13 para baixa e 1 é neutro."]}},{"t":"STRK","n":"Starknet","k":"c","p":"0.05165","st":{"D":["b",57,89,"nuubbbbnbxxbbbbbbnnbxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 57/100. De 18 fatores com dados, 2 apontam para alta, 12 para baixa e 4 são neutros."],"S":["u",55,83,"nuuuuuubuxxuuuunbbnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 55/100. De 18 fatores com dados, 12 apontam para alta, 3 para baixa e 3 são neutros."],"P":["u",40,78,"xxxunuuubxxnuuuuuubuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para alta, com alinhamento 40/100. De 15 fatores com dados, 11 apontam para alta, 2 para baixa e 2 são neutros."]}},{"t":"SUI","n":"Sui","k":"c","p":"0.5948","st":{"D":["n",22,89,"ubbunuunbxxnuubbbbnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 22/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 6 apontam para alta, 8 para baixa e 4 são neutros."],"S":["b",51,83,"bbbbbbbnbxxnbbbnuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",51,83,"bxxbbbbnuxxbbbbbbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 16 fatores com dados, 1 aponta para alta, 13 para baixa e 2 são neutros."]}},{"t":"TAO","n":"Bittensor","k":"c","p":"154.3","st":{"D":["n",24,89,"ubbunuunnxxnbbbbbbnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 24/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 9 para baixa e 5 são neutros."],"S":["b",39,83,"bbbbbbbnnxxnbbbnuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 39/100. De 18 fatores com dados, 2 apontam para alta, 10 para baixa e 6 são neutros."],"P":["b",47,78,"xxxbbbbbuxxbbbbbbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 47/100. De 15 fatores com dados, 1 aponta para alta, 12 para baixa e 2 são neutros."]}},{"t":"TIA","n":"Celestia","k":"c","p":"0.2543","st":{"D":["u",37,89,"nbbuuununxxuubuuununxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 37/100. De 18 fatores com dados, 10 apontam para alta, 3 para baixa e 5 são neutros."],"S":["n",21,83,"bbubnbbnnxxbbbbbuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 21/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 4 apontam para alta, 10 para baixa e 4 são neutros."],"P":["b",67,72,"bxxbbbbbxxxbbubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 67/100. De 15 fatores com dados, 1 aponta para alta, 11 para baixa e 3 são neutros."]}},{"t":"TRUMP","n":"Trump","k":"c","p":"0.76","st":{"D":["n",2,89,"ubbunuunnxxnuuunbbbbxx","Day (horizonte diário): evidências divididas. O alinhamento de 2/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 6 para baixa e 5 são neutros."],"S":["b",35,83,"bbbbbubnnxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 18 fatores com dados, 3 apontam para alta, 10 para baixa e 5 são neutros."],"P":["n",21,60,"xxxbnxbuxxxbbbbbubnnxx","Position (horizonte mensal): evidências divididas. O alinhamento de 21/100 fica abaixo do mínimo de 30 para indicar direção. De 13 fatores com dados, 2 apontam para alta, 8 para baixa e 3 são neutros."]}},{"t":"TRX","n":"Tron","k":"c","p":"0.2675","st":{"D":["u",33,89,"ubbuuuunuxxnuubnbbnuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para alta, com alinhamento 33/100. De 18 fatores com dados, 9 apontam para alta, 5 para baixa e 4 são neutros."],"S":["b",30,73,"bbbbnbbnxxxnbbbnuunuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 30/100. De 17 fatores com dados, 3 apontam para alta, 9 para baixa e 5 são neutros."],"P":["b",51,80,"nxubnbnbbxxbbbbnbbnxxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 51/100. De 16 fatores com dados, 1 aponta para alta, 10 para baixa e 5 são neutros."]}},{"t":"UNI","n":"Uniswap","k":"c","p":"3.96","st":{"D":["n",19,89,"nbbunuubbxxnbbunbbnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 19/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 8 para baixa e 5 são neutros."],"S":["n",12,83,"bbubbbbnuxxbbbbnuunuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 12/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 5 apontam para alta, 10 para baixa e 3 são neutros."],"P":["b",40,88,"nxbbbbbnnxxbbubbbbnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 40/100. De 17 fatores com dados, 2 apontam para alta, 11 para baixa e 4 são neutros."]}},{"t":"WLD","n":"Worldcoin","k":"c","p":"0.206","st":{"D":["n",1,89,"ubbunuuubxxuubunbbnbxx","Day (horizonte diário): evidências divididas. O alinhamento de 1/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 8 apontam para alta, 7 para baixa e 3 são neutros."],"S":["b",42,83,"bbbbnubnbxxbbbbnuunnxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 18 fatores com dados, 3 apontam para alta, 10 para baixa e 5 são neutros."],"P":["b",67,72,"bxxbbbbnxxxbbbbnubnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 67/100. De 15 fatores com dados, 1 aponta para alta, 11 para baixa e 3 são neutros."]}},{"t":"WLFI","n":"WLFI","k":"c","p":"0.0072","st":{"D":["b",35,89,"bbbbbbbnuxxbbbbbubnuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 35/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"S":["b",45,73,"bbbbnbbnxxxbbbbbubnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 45/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."]}},{"t":"XLM","n":"Stellar","k":"c","p":"0.124","st":{"D":["n",23,89,"uuuuubunbxxuuuunbubnxx","Day (horizonte diário): evidências divididas. O alinhamento de 23/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 11 apontam para alta, 4 para baixa e 3 são neutros."],"S":["n",10,83,"bbbbbubnuxxubbuuuunbxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 10/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 7 apontam para alta, 9 para baixa e 2 são neutros."],"P":["b",38,88,"bxbbbbbbuxxbbbbbubnuxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 38/100. De 17 fatores com dados, 3 apontam para alta, 13 para baixa e 1 é neutro."]}},{"t":"XPL","n":"XPL","k":"c","p":"0.02543","st":{"D":["n",19,89,"bbbunbnnuxxbnubbbnnnxx","Day (horizonte diário): evidências divididas. O alinhamento de 19/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 8 para baixa e 7 são neutros."],"S":["b",48,69,"bxbbnbbuxxxbbbbbuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 48/100. De 16 fatores com dados, 3 apontam para alta, 11 para baixa e 2 são neutros."]}},{"t":"XRP","n":"XRP","k":"c","p":"0.8016","st":{"D":["n",18,89,"ubbuuuunbxxuuuuuuubbxx","Day (horizonte diário): evidências divididas. O alinhamento de 18/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 12 apontam para alta, 5 para baixa e 1 é neutro."],"S":["b",54,83,"bbbbnbbnbxxnbbbnuunbxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 54/100. De 18 fatores com dados, 2 apontam para alta, 11 para baixa e 5 são neutros."],"P":["b",42,88,"bxubbbnbuxxbbbbnbbnbxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 42/100. De 17 fatores com dados, 2 apontam para alta, 12 para baixa e 3 são neutros."]}},{"t":"ZEC","n":"Zcash","k":"c","p":"744.79","st":{"D":["n",27,89,"bbbbbubnuxxbbbbnbnnuxx","Day (horizonte diário): evidências divididas. O alinhamento de 27/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 11 para baixa e 4 são neutros."],"S":["b",45,83,"bbubbubnbxxbbbbbbbnuxx","Swing (horizonte semanal): as evidências técnicas estão alinhadas para baixa, com alinhamento 45/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"P":["n",0,88,"nxuunbbuuxxbbubbubnbxx","Position (horizonte mensal): evidências divididas. O alinhamento de 0/100 fica abaixo do mínimo de 30 para indicar direção. De 17 fatores com dados, 6 apontam para alta, 8 para baixa e 3 são neutros."]}},{"t":"ZRO","n":"ZRO","k":"c","p":"0.65","st":{"D":["b",31,89,"bbbbbubnuxxbbbbbbbnuxx","Day (horizonte diário): as evidências técnicas estão alinhadas para baixa, com alinhamento 31/100. De 18 fatores com dados, 3 apontam para alta, 13 para baixa e 2 são neutros."],"S":["n",29,83,"bbubnbbnnxxbbbbbubnuxx","Swing (horizonte semanal): evidências divididas. O alinhamento de 29/100 fica abaixo do mínimo de 30 para indicar direção. De 18 fatores com dados, 3 apontam para alta, 11 para baixa e 4 são neutros."],"P":["b",70,78,"xxxbbbbbbxxbbubnbbnnxx","Position (horizonte mensal): as evidências técnicas estão alinhadas para baixa, com alinhamento 70/100. De 15 fatores com dados, 1 aponta para alta, 11 para baixa e 3 são neutros."]}}];
-const TFN={D:['1h','15m'],S:['1d','4h'],P:['1w','1d']},SN={D:'Day',S:'Swing',P:'Position'};
-const FREE=3,KEY='cryptoradar:demo:v1',MAX=3;
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const by=t=>DATA.find(a=>a.t===t);
-/* guarda só a contagem e se o e-mail já foi informado; o endereço fica apenas na memória da aba */
-let used=0,mailOk=false,mail='';try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');used=o.used||0;mailOk=!!o.mailOk}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({used,mailOk}))}catch(e){}};
-const L={sel:['BTC','GOOGL','SOL'],st:'S',busy:false,act:-1};
+   3 análises por visitante; depois da 2ª, convite opcional para novidades por e-mail.
+   O limite fica só neste navegador; no produto, viria do servidor. */
+const FREE=3,KEY='cryptoradar:demo:v2',MAX=3;
+let used=0,invited=false;try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');used=o.used||0;invited=!!o.invited}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({used,invited}))}catch(e){}};
+const L={sel:['BTC','ETH','SOL'],st:'S',busy:false,act:-1};
 const left=()=>Math.max(0,FREE-used);
-const POP=['BTC','ETH','SOL','XRP','DOGE','GOOGL','NVDA','MSTR','INTC'];
+const POP=['BTC','ETH','SOL','XRP','BNB','DOGE','ADA','LINK','PEPE'];
+const ARR='<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg>';
 const renderCtl=()=>{
-  const full=L.sel.length>=MAX;
-  $('sel').innerHTML=L.sel.map(t=>{const a=by(t);return`<span class="chipx">${esc(a.n)} <span class="kind">${esc(a.t)}</span><button type="button" data-rm="${esc(t)}" aria-label="Remover ${esc(a.n)}">×</button></span>`}).join('')+(full?'':`<span class="slot">${MAX-L.sel.length===MAX?'Nenhum ativo escolhido':'+ '+(MAX-L.sel.length)+' vaga'+(MAX-L.sel.length>1?'s':'')}</span>`);
+  const full=L.sel.length>=MAX,free=MAX-L.sel.length;
+  $('sel').innerHTML=L.sel.map(t=>{const a=by(t);return`<span class="chipx">${esc(a.n)} <span class="kind">${esc(a.t)}</span><button type="button" data-rm="${esc(t)}" aria-label="Remover ${esc(a.n)}">×</button></span>`}).join('')+(full?'':`<span class="slot">${free===MAX?'Nenhuma cripto escolhida':'+ '+free+' vaga'+(free>1?'s':'')}</span>`);
   $('pop').innerHTML=POP.map(t=>{const on=L.sel.includes(t);return`<button type="button" data-add="${t}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${t}</button>`}).join('');
-  $('q').disabled=full;$('q').placeholder=full?'Máximo de 3 ativos na prévia':'Buscar: Bitcoin, Nvidia, SOL…';
+  $('q').disabled=full;$('q').placeholder=full?'Máximo de 3 criptos na prévia':'Buscar: Bitcoin, Solana, PEPE…';
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.s===L.st)));
-  const n=left();$('quota').textContent=n+' de '+FREE+' análises grátis';$('quota').classList.toggle('zero',n===0);
-  $('go-t').textContent=n===0?'Liberar análises sem limite':used>=1&&!mailOk&&L.sel.length?'Continuar com e-mail':L.sel.length?'Analisar '+L.sel.length+' ativo'+(L.sel.length>1?'s':''):'Escolha um ativo';
+  const n=left();$('quota').textContent=n+' de '+FREE+' análises na prévia';$('quota').classList.toggle('zero',n===0);
+  $('go-t').textContent=n===0?'Abrir o radar completo':L.sel.length?'Analisar '+L.sel.length+' cripto'+(L.sel.length>1?'s':''):'Escolha uma cripto';
   $('go').disabled=L.busy||(n>0&&!L.sel.length);
 };
 const card=(t,st)=>{
-  const a=by(t),r=a.st[st],kind=a.k==='a'?'ação':'cripto',[p,g]=TFN[st];
-  if(!r)return`<div class="rc"><div class="rc-top"><div><div class="rc-name">${esc(a.n)}</div><span class="kind">${esc(a.t)} · ${kind}</span></div></div><p class="rc-na">Ainda sem histórico suficiente para a estratégia ${SN[st]} neste ativo. Experimente Day ou Swing.</p></div>`;
-  const [d,v,cov,sig,sum]=r,c=x=>sig.split(x).length-1;
-  const row=(lab,off)=>`<span>${lab}</span>`+[...sig.slice(off,off+11)].map((x,i)=>`<i class="${x}" title="${ROWS[i]} (${lab}): ${x==='x'?'sem dado':NAME[x]}" style="animation-delay:${(off?i*2+1:i*2)*45}ms"></i>`).join('');
-  const list=off=>ROWS.map((nm,i)=>{const x=sig[off+i];return`<li>${nm}<b class="${x==='u'?'up':x==='b'?'down':'flat'}">${x==='x'?'– sem dado':MK[x]+' '+NAME[x]}</b></li>`}).join('');
-  return`<div class="rc" style="--d:${C[d]}"><div class="rc-top"><div><div class="rc-name">${esc(a.n)}</div><span class="kind">${esc(a.t)} · ${kind}</span></div><div class="rc-dir">${MK[d]} ${NAME[d]}</div></div>
+  const a=by(t),r=a.st[st],[p,g]=TFN[st];
+  if(!r)return`<div class="rc"><div class="rc-top"><div><div class="rc-name">${esc(a.n)}</div><span class="kind">${esc(a.t)}</span></div></div><p class="rc-na">Ainda sem histórico suficiente para a estratégia ${SN[st]} nesta cripto. Experimente Day ou Swing.</p></div>`;
+  const [d,v,cov,sig,sum]=r,c=x=>sig.split(x).length-1,total=22-c('z');
+  let k=0;
+  const row=(lab,off)=>`<div class="mxr"><span>${lab}</span><div>`+[...sig.slice(off,off+11)].map((x,i)=>x==='z'?'':`<i class="${x}" title="${ROWS[i]} (${lab}): ${x==='x'?'sem dado':NAME[x]}" style="animation-delay:${(k++)*40}ms"></i>`).join('')+'</div></div>';
+  const list=off=>ROWS.map((nm,i)=>{const x=sig[off+i];return x==='z'?'':`<li>${nm}<b class="${x==='u'?'up':x==='b'?'down':'flat'}">${x==='x'?'– sem dado':MK[x]+' '+NAME[x]}</b></li>`}).join('');
+  const noDer=[9,10,20,21].some(i=>sig[i]==='x');
+  const text=sum.replace(/^[^:]+:\s*/,'');
+  return`<div class="rc" style="--d:${TXT[d]};--f:${FILL[d]}"><div class="rc-top"><div><div class="rc-name">${esc(a.n)}</div><span class="kind">${esc(a.t)}</span></div><div class="rc-dir">${MK[d]} ${NAME[d]}</div></div>
   <div class="rc-score">${v}<small>/100 alinhamento</small></div><div class="meter"><i style="width:${v}%"></i></div>
-  <div class="mx" aria-label="22 verificações">${row(p,0)}${row(g,11)}</div>
-  <div class="rc-tal"><span class="up">▲${c('u')}</span><span class="down">▼${c('b')}</span><span>●${c('n')}</span><span>–${c('x')} sem dado</span><span>cobertura ${cov}</span></div>
-  <p class="rc-sum">${esc((x=>x.charAt(0).toUpperCase()+x.slice(1))(sum.replace(/^[^:]+:\s*/,'')))}</p>
-  <details><summary>Ver as 22 verificações</summary><h5>${p}</h5><ul>${list(0)}</ul><h5>${g}</h5><ul>${list(11)}</ul></details></div>`;
+  <div class="mx" aria-label="${total} verificações">${row(p,0)}${row(g,11)}</div>
+  <div class="rc-tal"><span class="up">▲${c('u')}</span><span class="down">▼${c('b')}</span><span>●${c('n')}</span><span>–${c('x')} sem dado</span></div>
+  <div class="seals"><span class="seal">${total} verificações</span><span class="seal">cobertura ${cov}%</span>${noDer?'<span class="seal warn">sem derivativos</span>':''}</div>
+  <p class="rc-sum">${esc(text.charAt(0).toUpperCase()+text.slice(1))}</p>
+  <details><summary>Ver as ${total} verificações</summary><h5>${p}</h5><ul>${list(0)}</ul><h5>${g}</h5><ul>${list(11)}</ul></details></div>`;
 };
-const renderOut=(note)=>{$('out-h').textContent='Resultado · '+SN[L.st];$('out-w').textContent=note;$('out').innerHTML=L.sel.map(t=>card(t,L.st)).join('')};
-const gate=()=>{$('out-h').textContent='Prévia encerrada';$('out-w').textContent='';$('out').innerHTML=`<div class="gate"><h3>Você usou suas ${FREE} análises grátis</h3><p>Gostou do que viu? No CryptoRadar você acompanha as 22 verificações de todas as criptos e ações, nas três estratégias, sem limite e sempre atualizadas.</p><a class="btn pri lg" href="#oferta">Garantir preço de fundador${'<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg>'}</a><button class="linkbtn" type="button" id="reset">Protótipo: zerar o contador de análises</button></div>`;
-  $('reset').addEventListener('click',()=>{used=0;mailOk=false;save();renderCtl();renderOut('Contador zerado')})};
-const ARRJS='<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg>';
-const askMail=()=>{
-  $('out-h').textContent='Falta pouco';$('out-w').textContent='';
-  $('out').innerHTML=`<form class="gate mailgate" id="mf" novalidate><h3>Libere suas próximas ${left()} análises</h3><p>Sua primeira análise foi por nossa conta. Para continuar, informe seu e-mail: avisamos quando as assinaturas abrirem e reservamos o preço de fundador para você.</p>
-  <label for="me">Seu melhor e-mail</label><input id="me" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
-  <p class="err" id="merr" aria-live="polite"></p>
-  <button class="btn pri lg" type="submit">Continuar a análise${ARRJS}</button>
-  <span class="small">Sem spam. Você pode sair da lista quando quiser. Protótipo: nada é enviado nem guardado.</span></form>`;
-  const me=$('me');me.focus({preventScroll:true});
-  $('mf').addEventListener('submit',e=>{e.preventDefault();
-    if(!me.value||!me.checkValidity()){$('merr').textContent='Digite um e-mail válido.';me.focus();return}
-    mail=me.value.trim();mailOk=true;save();const fe=$('email');if(fe&&!fe.value)fe.value=mail;run()})};
+const invite=()=>`<div class="note" id="inv"><h3>Gostando da prévia?</h3><p>O radar completo é grátis e sem cadastro. Se quiser, deixe seu e-mail para saber das novidades do produto. É opcional: sua próxima análise continua liberada.</p>
+  <form id="inf" novalidate><label class="lbl" for="ie" style="width:100%;margin:0">Seu e-mail (opcional)</label><input class="field" id="ie" type="email" autocomplete="email" placeholder="voce@exemplo.com"><button class="btn pri" type="submit">Quero receber</button><button class="linkbtn" type="button" id="skip">Agora não</button><p class="err" id="ierr" aria-live="polite"></p></form></div>`;
+const bindInvite=()=>{const f=$('inf');if(!f)return;
+  const close=msg=>{invited=true;save();$('inv').innerHTML=`<p style="color:var(--acc-ink);font-weight:600">${msg}</p>`};
+  $('skip').addEventListener('click',()=>close('Tudo bem. Sua próxima análise continua liberada.'));
+  f.addEventListener('submit',e=>{e.preventDefault();const me=$('ie');
+    if(!me.value||!me.checkValidity()){$('ierr').textContent='Digite um e-mail válido ou clique em "Agora não".';me.focus();return}
+    const fe=$('email');if(fe&&!fe.value)fe.value=me.value.trim();close('Pronto! No protótipo, nenhum e-mail é enviado nem guardado.')})};
+const renderOut=note=>{$('out-h').textContent='Resultado · '+SN[L.st];$('out-w').textContent=note;
+  $('out').innerHTML=L.sel.map(t=>card(t,L.st)).join('')+(used===2&&!invited?invite():'');bindInvite()};
+const gate=()=>{$('out-h').textContent='Prévia concluída';$('out-w').textContent='';
+  $('out').innerHTML=`<div class="note"><h3>Você usou as ${FREE} análises da prévia</h3><p>No radar completo não há limite: as 50 criptos, nas três estratégias, sempre atualizadas. É grátis, sem cadastro e sem anúncios.</p><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a class="btn pri lg" href="#gratis">Abrir o radar completo${ARR}</a><button class="linkbtn" type="button" id="reset">Protótipo: zerar o contador</button></div></div>`;
+  $('reset').addEventListener('click',()=>{used=0;invited=false;save();renderCtl();renderOut('Contador zerado')})};
 const run=()=>{
   if(left()===0){gate();return}
-  if(used>=1&&!mailOk){askMail();return}
   if(!L.sel.length||L.busy)return;
   used++;save();L.busy=true;renderCtl();
-  const total=L.sel.length*22,names=L.sel.map(t=>by(t).n).join(', ');
+  const total=L.sel.length*(L.st==='S'?22:20),names=L.sel.map(t=>by(t).n).join(', ');
   $('out-h').textContent='Analisando…';$('out-w').textContent='';
   $('out').innerHTML=`<div class="run"><span class="small">Rodando as verificações de ${esc(names)} · ${SN[L.st]}</span><b id="cnt">0/${total}</b><div class="meter"><i id="pb" style="width:0"></i></div><span class="small" id="cur">Médias móveis</span></div>`;
   const dur=still?0:1300,t0=performance.now(),STEPS=['Médias móveis','RSI','MACD','Bandas de Bollinger','Volume relativo','Suporte e resistência','Derivativos'];
   const tick=now=>{const f=dur?Math.min(1,(now-t0)/dur):1;$('cnt').textContent=Math.round(f*total)+'/'+total;$('pb').style.width=f*100+'%';$('cur').textContent=STEPS[Math.min(STEPS.length-1,Math.floor(f*STEPS.length))];
-    if(f<1)requestAnimationFrame(tick);else{L.busy=false;renderCtl();renderOut(left()?left()+' análise'+(left()>1?'s':'')+' grátis restante'+(left()>1?'s':''):'Esta foi sua última análise grátis')}};
+    if(f<1)requestAnimationFrame(tick);else{L.busy=false;renderCtl();const n=left();renderOut(n?n+' análise'+(n>1?'s':'')+' restante'+(n>1?'s':'')+' na prévia':'Esta foi a última análise da prévia')}};
   requestAnimationFrame(tick);
 };
-const add=t=>{if(L.sel.includes(t)||L.sel.length>=MAX)return;L.sel.push(t);$('q').value='';closeS();renderCtl()};
 const closeS=()=>{$('sugg').classList.remove('open');L.act=-1};
+const add=t=>{if(L.sel.includes(t)||L.sel.length>=MAX)return;L.sel.push(t);$('q').value='';closeS();renderCtl()};
 const suggest=()=>{const q=norm($('q').value.trim());if(!q){closeS();return}
   const m=DATA.filter(a=>!L.sel.includes(a.t)&&(norm(a.n).includes(q)||norm(a.t).includes(q))).slice(0,6);
-  $('sugg').innerHTML=m.length?m.map((a,i)=>`<button type="button" role="option" data-add="${esc(a.t)}" class="${i===L.act?'act':''}">${esc(a.n)} <small>${esc(a.t)} · ${a.k==='a'?'ação':'cripto'}</small></button>`).join(''):'<div class="none">Nenhum ativo encontrado. A prévia tem 50 criptos e 10 ações.</div>';
+  $('sugg').innerHTML=m.length?m.map((a,i)=>`<button type="button" role="option" data-add="${esc(a.t)}" class="${i===L.act?'act':''}">${esc(a.n)} <span class="kind">${esc(a.t)}</span></button>`).join(''):'<div class="none">Nenhuma cripto encontrada. O radar cobre as 50 principais.</div>';
   $('sugg').classList.add('open')};
 $('q').addEventListener('input',()=>{L.act=-1;suggest()});
 $('q').addEventListener('keydown',e=>{const opts=[...$('sugg').querySelectorAll('button')];
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!opts.length)return;L.act=(L.act+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;suggest()}
   else if(e.key==='Enter'){e.preventDefault();const o=opts[Math.max(0,L.act)];if(o)add(o.dataset.add)}
   else if(e.key==='Escape')closeS()});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-add],[data-rm],#seg button');
-  if(!e.target.closest('.qwrap'))closeS();if(!t)return;
+document.addEventListener('click',e=>{if(!e.target.closest('.qwrap'))closeS();
+  const t=e.target.closest('[data-add],[data-rm],#seg button');if(!t)return;
   if(t.dataset.add){L.sel.includes(t.dataset.add)?(L.sel=L.sel.filter(x=>x!==t.dataset.add),renderCtl()):add(t.dataset.add)}
   else if(t.dataset.rm){L.sel=L.sel.filter(x=>x!==t.dataset.rm);renderCtl()}
   else if(t.dataset.s){L.st=t.dataset.s;renderCtl()}});
 $('go').addEventListener('click',run);
 renderCtl();
-if(left()===0)gate();else renderOut('Exemplo pronto: troque os ativos e clique em Analisar');
+if(left()===0)gate();else renderOut('Exemplo pronto: troque as criptos e clique em Analisar');
 
-/* radar: análise Swing de 50 criptos (radar_strategy_SWING_TRADE.json) */
-const D='DOGE b62 ADA b61 SOL b59 DASH b58 LTC b56 STRK u55 XRP b54 INIT u52 AVAX b51 SKY b51 SUI b51 BNB b50 BTC b49 ETH b49 XPL b48 ASTER b47 RENDER b47 PENGU b46 WLFI b45 ZEC b45 APT b43 QNT b43 FIL b42 ICP b42 WLD b42 LINK b41 POL b41 INJ b39 JUP b39 ONDO b39 TAO b39 TRUMP b35 ENA b32 DOT b30 TRX b30 ZRO n29 FET n28 BCH n25 ETHFI n24 TIA n21 HBAR n20 MMT n18 PEPE n16 PUMP n12 UNI n12 AAVE n11 XLM n10 ARB n7 JST n5 NEAR n5'.split(' ');
-const A=[];for(let i=0;i<D.length;i+=2)A.push({s:D[i],d:D[i+1][0],v:+D[i+1].slice(1)});
+/* regime de mercado (regra do site: 60% ou mais numa direção) */
+const cnt=k=>swing.filter(a=>a.d===k).length;
+for(const k of['u','b','n'])$('n-'+k).textContent=cnt(k);
+const top=['u','b','n'].sort((p,q)=>cnt(q)-cnt(p))[0],share=cnt(top)/swing.length;
+$('rg-n').textContent=cnt(top)+'/'+swing.length;$('rg-n').style.color=TXT[top];
+$('rg-t').textContent='Regime Swing: '+(share>=.6?(top==='n'?'Predomínio neutro':'Amplitude de '+NAME[top].toLowerCase()):'Leitura mista');
+$('rg-s').textContent=cnt(top)+' das '+swing.length+' criptos com leitura '+NAME[top].toLowerCase()+' em 08/12/2026.';
+
+/* radar */
 const SEC={u:[0,120],b:[120,240],n:[240,360]};
-for(const k of['up','down','flat'])document.getElementById('n-'+k).textContent=A.filter(a=>a.d===k[0].replace('d','b').replace('f','n')).length;
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const pos=A.map(a=>{const[s,e]=SEC[a.d];return{...a,ang:s+8+rnd()*(e-s-16),r:0.1+0.86*(1-a.v/70)}});
-const box=document.getElementById('radar');
+const pos=swing.map(a=>{const[s,e]=SEC[a.d];return{...a,ang:s+8+rnd()*(e-s-16),r:0.1+0.86*(1-a.v/70)}});
+const box=$('radar');
 const pt=(cx,cy,R,deg)=>{const t=(deg-90)*Math.PI/180;return[cx+R*Math.cos(t),cy+R*Math.sin(t)]};
 const arc=(cx,cy,R,a0,a1)=>{const[x0,y0]=pt(cx,cy,R,a0),[x1,y1]=pt(cx,cy,R,a1);return`M${cx},${cy}L${x0},${y0}A${R},${R} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}Z`};
 const labelled=new Set(['BTC','ETH','SOL','XRP','DOGE','BNB','STRK','PEPE','AAVE']);
 const draw=()=>{
   const W=box.clientWidth,H=box.clientHeight;if(!W)return;
   const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26,small=W<420;
-  let g='<defs><radialGradient id="glow"><stop offset="0" stop-color="oklch(0.3 0.05 210)"/><stop offset="1" stop-color="oklch(0.19 0.015 260)"/></radialGradient><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--pri)" stop-opacity="0"/><stop offset="1" stop-color="var(--pri)" stop-opacity=".28"/></linearGradient></defs>';
-  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#glow)" stroke="var(--line)"/>`;
-  for(const k of['u','b','n']){const[s,e]=SEC[k];g+=`<path d="${arc(cx,cy,R,s,e)}" fill="${C[k]}" opacity=".07"/>`;const[a,b]=pt(cx,cy,R,s);g+=`<line x1="${cx}" y1="${cy}" x2="${a}" y2="${b}" stroke="var(--line)"/>`}
-  [0.25,0.5,0.75].forEach(f=>g+=`<circle cx="${cx}" cy="${cy}" r="${R*f}" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>`);
-  g+=`<g class="sweep"><path d="${arc(cx,cy,R,-40,0)}" fill="url(#sw)"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R}" stroke="var(--pri)" stroke-width="2" opacity=".8"/></g>`;
-  for(const k of['u','b','n']){const[s,e]=SEC[k];const[x,y]=pt(cx,cy,R+14,(s+e)/2);g+=`<text x="${x}" y="${y+5}" text-anchor="middle" fill="${C[k]}" style="font-size:14px;font-weight:700">${NAME[k]}</text>`}
-  for(const p of pos){const[x,y]=pt(cx,cy,p.r*R,p.ang);const rr=3+p.v/14;
-    const sh=p.d==='u'?`<path d="M${x},${y-rr-1}L${x+rr},${y+rr*.8}L${x-rr},${y+rr*.8}Z" fill="${C.u}"/>`:p.d==='b'?`<path d="M${x},${y+rr+1}L${x+rr},${y-rr*.8}L${x-rr},${y-rr*.8}Z" fill="${C.b}"/>`:`<circle cx="${x}" cy="${y}" r="${rr*.8}" fill="${C.n}"/>`;
-    g+=`<g><title>${p.s}: ${NAME[p.d]} · alinhamento ${p.v}/100</title><circle cx="${x}" cy="${y}" r="${rr+5}" fill="${C[p.d]}" opacity=".14"/>${sh}</g>`;
-    if(labelled.has(p.s)&&!(small&&['BNB','XRP','AAVE'].includes(p.s))){const right=x>=cx;g+=`<text x="${x+(right?rr+6:-rr-6)}" y="${y+4}" text-anchor="${right?'start':'end'}" fill="var(--ink)">${p.s} ${p.v}</text>`}}
-  g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--pri)"/>`;
+  let g=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#e8f3ee"/><stop offset="1" stop-color="#ffffff"/></radialGradient><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#087f5b" stop-opacity="0"/><stop offset="1" stop-color="#087f5b" stop-opacity=".18"/></linearGradient></defs>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#glow)" stroke="#d5ddd9"/>`;
+  for(const k of['u','b','n']){const[s,e]=SEC[k];g+=`<path d="${arc(cx,cy,R,s,e)}" fill="${FILL[k]}" opacity=".07"/>`;const[a,b]=pt(cx,cy,R,s);g+=`<line x1="${cx}" y1="${cy}" x2="${a}" y2="${b}" stroke="#d5ddd9"/>`}
+  [0.25,0.5,0.75].forEach(f=>g+=`<circle cx="${cx}" cy="${cy}" r="${R*f}" fill="none" stroke="#d5ddd9" stroke-dasharray="3 5"/>`);
+  g+=`<g class="sweep"><path d="${arc(cx,cy,R,-40,0)}" fill="url(#sw)"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R}" stroke="#087f5b" stroke-width="2" opacity=".6"/></g>`;
+  for(const k of['u','b','n']){const[s,e]=SEC[k];const[x,y]=pt(cx,cy,R+14,(s+e)/2);g+=`<text x="${x}" y="${y+5}" text-anchor="middle" fill="${TXT[k]}" style="font-size:14px;font-weight:700">${NAME[k]}</text>`}
+  for(const p of pos){const[x,y]=pt(cx,cy,p.r*R,p.ang);const rr=3+p.v/14,F=FILL[p.d];
+    const sh=p.d==='u'?`<path d="M${x},${y-rr-1}L${x+rr},${y+rr*.8}L${x-rr},${y+rr*.8}Z" fill="${F}"/>`:p.d==='b'?`<path d="M${x},${y+rr+1}L${x+rr},${y-rr*.8}L${x-rr},${y-rr*.8}Z" fill="${F}"/>`:`<circle cx="${x}" cy="${y}" r="${rr*.8}" fill="${F}"/>`;
+    g+=`<g><title>${esc(p.s)}: ${NAME[p.d]} · alinhamento ${p.v}/100</title><circle cx="${x}" cy="${y}" r="${rr+5}" fill="${F}" opacity=".14"/>${sh}</g>`;
+    if(labelled.has(p.s)&&!(small&&['BNB','XRP','AAVE'].includes(p.s))){const right=x>=cx;g+=`<text x="${x+(right?rr+6:-rr-6)}" y="${y+4}" text-anchor="${right?'start':'end'}" fill="#111827">${esc(p.s)} ${p.v}</text>`}}
+  g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="#087f5b"/>`;
   box.innerHTML=`<svg aria-hidden="true">${g}</svg>`;
 };
 const ro=new ResizeObserver(draw);ro.observe(box);
-/* faixa de cotações: leituras reais da mesma foto (criptos + ações) */
-const ST=[['GOOGL','u',51],['NVDA','n',14],['MSTR','b',32],['INTC','b',33],['QQQ','n',10],['MU','n',19]];
-const items=A.slice(0,24).map(a=>[a.s,a.d,a.v]).concat(ST);
-const one=items.map(([s,d,v])=>`<span><b>${s}</b><span class="${d==='u'?'up':d==='b'?'down':'flat'}">${d==='u'?'▲ Alta':d==='b'?'▼ Baixa':'● Neutro'} ${v}</span></span>`).join('');
-document.getElementById('tape').innerHTML=one+one;
 
-/* pesos do motor v1.0.0 (meta.json) */
+/* mapa ativo × estratégia */
+const HM=['BTC','ETH','SOL','XRP','BNB','DOGE','ADA','LINK'];
+$('heat').insertAdjacentHTML('beforeend','<thead><tr><th>Cripto</th><th class="c">Day</th><th class="c">Swing</th><th class="c">Position</th></tr></thead><tbody>'+HM.map(t=>{const a=by(t);return`<tr><td class="nm">${esc(a.n)}<small>${esc(a.t)}</small></td>`+['D','S','P'].map(s=>{const r=a.st[s];if(!r)return'<td class="h-n">–</td>';const[d,v]=r;return`<td class="h-${d}" style="--a:${(0.18+v/100*0.7).toFixed(2)}" title="${SN[s]}: ${NAME[d]} ${v}/100">${MK[d]} ${v}</td>`}).join('')+'</tr>'}).join('')+'</tbody>');
+
+/* pesos do motor v1.0.0 */
 const WG=[['Tendência',.35],['Momento',.25],['Níveis',.2],['Derivativos',.2],['Volume',.1],['Volatilidade',.1]];
-document.getElementById('weights').innerHTML=WG.map(([n,w])=>`<div class="w"><span>${n}</span><div class="bar"><i style="width:${w/.35*100}%"></i></div><span>${w.toFixed(2).replace('.',',')}</span></div>`).join('');
+$('weights').innerHTML=WG.map(([n,w])=>`<div class="w"><span>${n}</span><div class="bar"><i style="width:${w/.35*100}%"></i></div><span>${w.toFixed(2).replace('.',',')}</span></div>`).join('');
 
-/* formulário: protótipo, nada é enviado */
-const f=document.getElementById('f'),err=document.getElementById('err');
-f.addEventListener('submit',e=>{e.preventDefault();const em=document.getElementById('email');
+/* novidades por e-mail: protótipo, nada é enviado */
+const f=$('f'),err=$('err');
+f.addEventListener('submit',e=>{e.preventDefault();const em=$('email');
   if(!em.value||!em.checkValidity()){err.textContent='Digite um e-mail válido.';em.focus();return}
-  err.textContent='';f.style.display='none';document.getElementById('done').style.display='block'});
+  err.textContent='';f.style.display='none';$('done').style.display='block'});
 }
 </script>
 </body>
