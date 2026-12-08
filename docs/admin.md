@@ -81,5 +81,6 @@ motivo, a lista com o volume mediano diário, a última tentativa de atualizaç�
 
 Migração `20261207224013_admin_panel`: seis tabelas novas (`auth_user`,
 `auth_session`, `auth_account`, `auth_verification`, `app_setting`,
-`setting_change`), sem mudar nenhuma existente. Aplicada só no PostgreSQL
-local. **No Supabase, só com autorização separada.**
+`setting_change`), sem mudar nenhuma existente. Aplicada no PostgreSQL
+local e, com autorização, no Supabase em 2026-12-08 (estrutura conferida idêntica
+à local; `anon` e `authenticated` sem acesso).

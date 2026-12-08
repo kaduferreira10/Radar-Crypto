@@ -1,6 +1,6 @@
 # Proposta 0005 — Painel do administrador
 
-- Status: **aprovada (A1–A5) em 2026-12-07 e implementada** — ver [docs/admin.md](../admin.md). Migração no Supabase pendente de autorização.
+- Status: **aprovada (A1–A5) em 2026-12-07 e implementada** — ver [docs/admin.md](../admin.md). Migração aplicada no Supabase com autorização em 2026-12-08.
 - Data: 2026-12-07
 - Nada desta proposta foi instalado. Custo: **zero** (biblioteca gratuita, MIT;
   tabelas pequenas no mesmo banco).

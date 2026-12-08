@@ -1,7 +1,7 @@
 # Proposta 0007 — Seleção do universo só com Spot
 
 - Status: **aprovada (U1–U4) em 2026-12-07**. Etapa 1 implementada; etapa 2
-  aprovada e implementada em 2026-12-08 (só no banco local); etapa 3 implementada
+  aprovada e implementada em 2026-12-08 (local e, em 2026-12-08, no Supabase); etapa 3 implementada
   em 2026-12-08.
 - Critérios detalhados: [docs/universe.md](../universe.md).
 
@@ -33,7 +33,7 @@ A seleção automática das 50 moedas exigia perpétuo de Futures, e a lista fix
    `instrument.first_daily_open_time` (só Spot, com CHECK). `saveUniverseSnapshot`
    grava método, diferença e datas; `knownFirstDailyOpenTimes` lê as datas.
    Para desfazer a coluna opcional é preciso que nenhum membro esteja sem
-   perpétuo. **Aplicação no Supabase só com autorização separada.**
+   perpétuo. Aplicada no Supabase com autorização em 2026-12-08.
 3. **Worker (feita).** Seleção só Spot na inicialização (`refreshUniverse` em
    `packages/ingestion`), job `universe-refresh` (segundas, 00:30 UTC; sem
    seleção vigente, nova tentativa a cada 30 min), troca da lista sem parar a
