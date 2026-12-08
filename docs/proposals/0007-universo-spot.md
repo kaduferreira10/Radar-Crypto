@@ -36,5 +36,7 @@ A seleção automática das 50 moedas exigia perpétuo de Futures, e a lista fix
 ## Resultado da simulação real
 
 Ver [docs/universe.md](../universe.md#simulação-com-dados-reais-2026-12-07).
-Dois pontos para decisão: o limite de volume (35 elegíveis com US$ 5 mi) e a
-regra para ações tokenizadas.
+Decidido em 2026-12-08 (critérios v2.1.0): volume mediano mínimo de **US$ 2 mi**
+(55 elegíveis em vez de 35) e **ações tokenizadas adiadas**, com proposta própria
+obrigatória antes de junho de 2027. Detalhes em
+[docs/universe.md](../universe.md#decisões-tomadas-após-a-simulação).

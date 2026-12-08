@@ -11,3 +11,11 @@
 | 4    | Integração com IA (adaptador desacoplado)                                                             | 🔄 resumo gratuito por regras ✅ ([interpretação](interpretation.md)); IA paga: [proposta 0004](proposals/0004-interpretacao-ia.md) aguardando aprovação; painel do administrador ✅ ([admin](admin.md), Supabase pendente) |
 | 5    | Autenticação, favoritos e preferências                                                                | —                                                                                                                                                                                                                           |
 | 6    | Hardening, observabilidade e deploy                                                                   | —                                                                                                                                                                                                                           |
+
+## Prazos marcados
+
+- **Até junho de 2027:** decidir as ações tokenizadas
+  ([docs/universe.md](universe.md#decisões-tomadas-após-a-simulação)). A partir
+  de julho de 2027 elas cumprem a regra de 365 dias de histórico.
+- **Seleção só com Spot** ([proposta 0007](proposals/0007-universo-spot.md)):
+  etapa 1 feita (critérios v2.1.0); etapas 2 (banco) e 3 (worker) pendentes.

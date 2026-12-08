@@ -96,12 +96,12 @@ export interface UniverseCriteria {
 }
 
 export const DEFAULT_UNIVERSE_CRITERIA: UniverseCriteria = {
-  version: '2.0.0',
+  version: '2.1.0',
   quoteAsset: 'USDT',
   targetSize: 50,
   volumeWindowDays: 30,
   minHistoryDays: 365,
-  minMedianQuoteVolume: '5000000',
+  minMedianQuoteVolume: '2000000',
   minMedianTrades: 10_000,
   retainUntilRank: 60,
   pegged: { band: 0.03, maxMedianRange: 0.01 },
