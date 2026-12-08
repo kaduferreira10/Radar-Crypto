@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CryptoRadar — página de vendas</title>
-<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar no formato AIDA: atenção, desejo, interesse e ação. Tema escuro; no topo, a promessa de 14 indicadores e 22 verificações automáticas, com um cartão real das verificações do Bitcoin ou do Google e o veredito. Depois, comparação do trabalho manual com o radar, radar do mercado, resumo em linguagem simples, oferta de fundador com planos, perguntas e lista de espera. Uma landing page de produto SaaS.">
+<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar no formato AIDA: atenção, desejo, interesse e ação. Tema escuro e tecnológico, com grade de fundo, brilhos e faixa de cotações rolando; no topo, a promessa de 14 indicadores e 22 verificações automáticas, com um cartão real das verificações do Bitcoin ou do Google e o veredito. Depois, comparação do trabalho manual com o radar, radar do mercado, resumo em linguagem simples, oferta de fundador com planos, perguntas e lista de espera. Uma landing page de produto SaaS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion: carta de vendas direta, no ritmo AIDA (atenção, desejo, interesse, ação)
    IDEA   a ficha de checagem de um analista: 22 caixas preenchidas que viram uma linha de conclusão
    PICTURE cartão real de Bitcoin ou Google (Swing, 08/12): 11 fatores x 2 tempos gráficos e o veredito no topo
    COLOUR fundo azul-noite do app, ciano primário, verde alta, vermelho baixa, cinza neutro, âmbar só na oferta
-   TYPE   Space Grotesk 700 nos títulos e números + Inter no texto
+   TYPE   Space Grotesk 700 nos títulos + Inter no texto + JetBrains Mono nos dados (placar, cotações, conta)
+   TECH   grade de fundo, brilhos na cor da direção, borda em gradiente, faixa de cotações, CTA fixo no celular
    LAYOUT laptop: promessa à esquerda, cartão das 22 verificações à direita; telefone: promessa, cartão, botão */
 :root{color-scheme:dark;--bg:oklch(0.16 0.01 260);--bg2:oklch(0.19 0.012 260);--card:oklch(0.22 0.013 260);--ink:oklch(0.96 0.005 260);--mute:oklch(0.74 0.015 260);--line:oklch(0.32 0.012 260);--pri:oklch(0.82 0.11 210);--pri-ink:oklch(0.18 0.02 260);--up:oklch(0.76 0.16 155);--down:oklch(0.7 0.19 25);--flat:oklch(0.72 0.015 260);--warn:oklch(0.84 0.14 85)}
 *{box-sizing:border-box;min-width:0}
@@ -180,6 +181,59 @@ footer a:hover{color:var(--ink)}
 @media(max-width:1000px){.gain,.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.hero .wrap,.split,.final .wrap,.vs{grid-template-columns:minmax(0,1fr)}.grid3,.plans{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .wrap>div:first-child{grid-column:1/-1}.math{grid-template-columns:repeat(3,auto);justify-content:start}.math .res{grid-column:1/-1}.math .eq{display:none}}
 @media(max-width:600px){nav .links{display:none}nav .wrap{flex-wrap:nowrap}nav .btn{padding:0 12px;font-size:14px;white-space:nowrap}.logo{font-size:17px}.gain,.perks{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.col+.col{border-left:0;border-top:1px solid var(--line)}.w{grid-template-columns:6.5em minmax(0,1fr) 2.6em}.verdict{grid-template-columns:minmax(0,1fr) auto}.verdict .ico{display:none}.side{padding:22px}}
+
+/* ===== camada tecnológica ===== */
+:root{--bg:oklch(0.13 0.014 255);--bg2:oklch(0.155 0.016 255);--card:oklch(0.19 0.018 255);--line:oklch(0.29 0.02 255);--pri2:oklch(0.78 0.15 185);--mono:"JetBrains Mono",ui-monospace,monospace}
+body{background:var(--bg)}
+.alt{background:var(--bg2);border-color:color-mix(in oklch,var(--line) 70%,transparent)}
+.grid-bg{position:relative;isolation:isolate}
+.grid-bg::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(color-mix(in oklch,var(--pri) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in oklch,var(--pri) 9%,transparent) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%)}
+.hero{overflow:hidden}
+.hero::after{content:"";position:absolute;z-index:-1;width:min(900px,120vw);aspect-ratio:1;right:-20%;top:-35%;background:radial-gradient(circle,color-mix(in oklch,var(--pri) 22%,transparent),transparent 60%);pointer-events:none}
+.grad{background:linear-gradient(100deg,var(--pri),var(--pri2) 60%,var(--up));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big22{color:inherit}
+.badge{display:inline-flex;align-items:center;gap:10px;justify-self:start;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid color-mix(in oklch,var(--pri) 40%,var(--line));background:color-mix(in oklch,var(--pri) 8%,transparent);font-size:14px;color:var(--ink)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 color-mix(in oklch,var(--up) 60%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.btn{transition:transform .15s,box-shadow .2s,background .2s,border-color .2s;gap:10px}
+.btn.pri{background:linear-gradient(100deg,var(--pri),var(--pri2));color:var(--pri-ink);box-shadow:0 0 0 1px color-mix(in oklch,var(--pri) 60%,transparent),0 10px 30px -8px color-mix(in oklch,var(--pri) 55%,transparent)}
+.btn.pri:hover{background:linear-gradient(100deg,oklch(0.88 0.1 210),var(--pri2));transform:translateY(-1px);box-shadow:0 0 0 1px var(--pri),0 14px 40px -8px color-mix(in oklch,var(--pri) 70%,transparent)}
+.btn.pri.lg{min-height:56px;padding:0 28px;font-size:17px}
+.arr{transition:transform .15s}
+.btn:hover .arr{transform:translateX(3px)}
+.btn.ghost{background:color-mix(in oklch,var(--ink) 4%,transparent)}
+.ticker{border-bottom:1px solid var(--line);background:color-mix(in oklch,var(--bg) 70%,black);overflow:hidden;font:500 13px var(--mono);white-space:nowrap}
+.ticker .track{display:inline-flex;gap:28px;padding:9px 0;animation:tape 60s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.ticker span{display:inline-flex;gap:8px;color:var(--mute)}
+.ticker b{color:var(--ink);font-weight:700}
+@keyframes tape{to{transform:translateX(-50%)}}
+.sheet{--d:var(--up);position:relative;border:1px solid transparent;border-radius:18px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(150deg,color-mix(in oklch,var(--d) 70%,transparent),var(--line) 35%,var(--line) 65%,color-mix(in oklch,var(--pri) 60%,transparent)) border-box;box-shadow:0 0 0 1px color-mix(in oklch,var(--d) 10%,transparent),0 30px 80px -30px color-mix(in oklch,var(--d) 45%,transparent);transition:box-shadow .4s}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:80px;background:linear-gradient(transparent,color-mix(in oklch,var(--pri) 14%,transparent),transparent);pointer-events:none;opacity:0}
+.sheet.scan::after{animation:scan 1.4s ease-out}
+@keyframes scan{0%{opacity:1;transform:translateY(-80px)}100%{opacity:0;transform:translateY(620px)}}
+.verdict .score,.math .n,.price,.ticker,.chip,.pick .when,.tally{font-family:var(--mono)}
+.verdict .score{letter-spacing:-.04em;text-shadow:0 0 24px color-mix(in oklch,var(--d) 50%,transparent)}
+.meter i{box-shadow:0 0 12px var(--d)}
+.chk .m{box-shadow:inset 0 0 0 1px color-mix(in oklch,currentColor 25%,transparent)}
+.math .n{letter-spacing:-.04em}
+.math .res{background:linear-gradient(100deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.math .res small{-webkit-text-fill-color:var(--mute)}
+.card,.side.before,.plan,.summary{background:linear-gradient(180deg,color-mix(in oklch,var(--ink) 3%,var(--card)),var(--card));box-shadow:inset 0 1px 0 color-mix(in oklch,var(--ink) 7%,transparent)}
+.card{transition:border-color .2s,transform .2s}
+.gain .card:hover,.grid3 .card:hover{border-color:color-mix(in oklch,var(--pri) 50%,var(--line));transform:translateY(-2px)}
+.ico{box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--pri) 35%,transparent)}
+.side.after{background:linear-gradient(160deg,color-mix(in oklch,var(--pri) 16%,var(--card)),var(--card) 70%);box-shadow:0 30px 70px -40px color-mix(in oklch,var(--pri) 60%,transparent)}
+.plan.hl{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(160deg,var(--pri),var(--pri2) 40%,var(--line) 80%) border-box;box-shadow:0 30px 80px -30px color-mix(in oklch,var(--pri) 55%,transparent);transform:translateY(-8px)}
+.tag{background:linear-gradient(100deg,var(--pri),var(--pri2))}
+.offer{background:radial-gradient(90% 60% at 50% 0%,oklch(0.24 0.06 215),var(--bg) 70%)}
+.final{background:radial-gradient(70% 90% at 0% 50%,oklch(0.22 0.05 200),var(--bg) 70%)}
+.final .card{border-color:color-mix(in oklch,var(--pri) 35%,var(--line))}
+input[type=email]{background:color-mix(in oklch,black 25%,var(--bg))}
+input[type=email]:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in oklch,var(--pri) 20%,transparent);outline:none}
+.mbar{display:none}
+@media(max-width:600px){.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;gap:12px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in oklch,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}.mbar .btn{flex:1;min-height:48px}.mbar span{font-size:13px;color:var(--mute);line-height:1.3}body{padding-bottom:76px}.plan.hl{transform:none}}
+@media(prefers-reduced-motion:reduce){.ticker .track,.pulse,.sheet.scan::after{animation:none}.btn,.card{transition:none}}
 </style>
 </head>
 <body>
@@ -190,14 +244,16 @@ footer a:hover{color:var(--ink)}
   <div class="links"><a href="#por-que">Por que usar</a><a href="#como">Como funciona</a><a href="#oferta">Oferta</a><a href="#faq">Perguntas</a></div>
   <a class="btn pri" href="#oferta">Garantir minha vaga</a>
 </div></nav>
+<div class="ticker" aria-label="Últimas leituras do radar, Swing, 08/12/2026"><div class="track" id="tape"></div></div>
 
 <!-- ATENÇÃO -->
-<header class="band hero" id="topo"><div class="wrap">
+<header class="band hero grid-bg" id="topo"><div class="wrap">
   <div class="hero-txt">
-    <h1><span class="big22">14 indicadores</span>, 1 cripto e <span class="big22">22 verificações</span> automáticas.</h1>
+    <span class="badge"><span class="pulse" aria-hidden="true"></span>Análise refeita a cada nova vela</span>
+    <h1><span class="grad">14 indicadores</span>, 1 cripto e <span class="grad">22 verificações</span> automáticas.</h1>
     <p class="lead" style="font-size:clamp(19px,1.8vw,22px);color:var(--ink)">Descubra o que os indicadores dizem e a tendência de uma ação ou criptomoeda.</p>
     <p class="lead">Médias móveis, RSI, MACD, Bandas de Bollinger, volume, suporte e resistência, conferidos em dois tempos gráficos. O resultado vem numa linha: alta, baixa ou neutro, com a força do alinhamento.</p>
-    <div class="cta"><a class="btn pri" href="#oferta">Quero acesso antecipado</a><a class="btn ghost" href="#como">Ver por dentro</a></div>
+    <div class="cta"><a class="btn pri lg" href="#oferta">Quero acesso antecipado<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a><a class="btn ghost" href="#como">Ver por dentro</a></div>
     <ul class="ticks"><li>Criptos e ações</li><li>Dados públicos da Binance</li><li>Sem conectar sua conta</li></ul>
   </div>
   <div class="sheet" aria-label="Exemplo real: as 22 verificações na estratégia Swing">
@@ -222,7 +278,7 @@ footer a:hover{color:var(--ink)}
 </div></section>
 
 <!-- DESEJO -->
-<section class="band" id="por-que"><div class="wrap">
+<section class="band grid-bg" id="por-que"><div class="wrap">
   <div class="head"><h2>Pare de montar gráfico por gráfico. Comece o dia sabendo onde olhar.</h2><p class="lead">Uma análise técnica completa de uma única moeda já dá trabalho. Fazer isso para o mercado inteiro, todos os dias e com o mesmo rigor, é impossível. Até agora.</p></div>
   <div class="vs">
     <div class="side before">
@@ -247,7 +303,7 @@ footer a:hover{color:var(--ink)}
         <li>Clicar numa moeda e ler o porquê, em português claro</li>
       </ul>
       <p style="font:700 22px 'Space Grotesk',sans-serif">Tudo pronto antes do seu café esfriar.</p>
-      <a class="btn pri" href="#oferta" style="justify-self:start">Quero ter isso</a>
+      <a class="btn pri" href="#oferta" style="justify-self:start">Quero ter isso<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a>
     </div>
   </div>
   <div class="gain">
@@ -313,7 +369,7 @@ footer a:hover{color:var(--ink)}
       <a class="btn ghost" href="#espera">Começar grátis</a></div>
     <div class="plan hl"><span class="tag" style="margin-bottom:-6px">Preço de fundador</span><h3>Pro mensal</h3><div class="price"><s>R$ 39</s>R$ 29 <small>/mês</small></div><ul>
       <li>Tudo do Grátis</li><li>Histórico completo de cada moeda</li><li class="soon">Conta com favoritos em todos os aparelhos</li><li class="soon">Interpretação escrita por IA</li><li class="soon">Derivativos (open interest e funding) no radar</li></ul>
-      <a class="btn pri" href="#espera">Garantir preço de fundador</a></div>
+      <a class="btn pri lg" href="#espera">Garantir preço de fundador<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a></div>
     <div class="plan"><h3>Pro anual</h3><p class="for">Tudo do Pro mensal, pagando uma vez por ano.</p><div class="price"><s>R$ 468</s>R$ 290 <small>/ano</small></div><ul>
       <li>Equivale a 2 meses grátis sobre o mensal de fundador</li><li>Mesmo preço de fundador nas renovações</li><li>Prioridade nos novos recursos</li></ul>
       <a class="btn ghost" href="#espera">Quero o anual</a></div>
@@ -348,12 +404,13 @@ footer a:hover{color:var(--ink)}
       <span class="small">Plano de interesse</span>
       <div class="opt" role="radiogroup"><label><input type="radio" name="p" value="gratis"> Grátis</label><label><input type="radio" name="p" value="mensal" checked> Pro mensal</label><label><input type="radio" name="p" value="anual"> Pro anual</label></div>
       <p class="err" id="err" aria-live="polite"></p>
-      <button class="btn pri" type="submit">Reservar meu preço de fundador</button>
+      <button class="btn pri lg" type="submit">Reservar meu preço de fundador<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></button>
     </form>
     <div class="ok" id="done" role="status">Vaga reservada. No protótipo, nenhum e-mail é enviado nem guardado.</div>
   </div>
 </div></section>
 
+<div class="mbar"><span>Preço de fundador<br><b style="color:var(--ink)">R$ 29/mês</b></span><a class="btn pri" href="#oferta">Garantir vaga<svg class="arr" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5"/></svg></a></div>
 <footer><div class="wrap">
   <div><a class="logo" href="#topo" style="margin-bottom:10px">CryptoRadar</a><p class="small">14 indicadores, 1 cripto e 22 verificações automáticas. Gráficos por <a href="https://www.tradingview.com/">TradingView Lightweight Charts</a>.</p></div>
   <div><h3>Produto</h3><ul><li><a href="#por-que">Por que usar</a></li><li><a href="#como">Como funciona</a></li><li><a href="#oferta">Planos</a></li></ul></div>
@@ -386,7 +443,7 @@ let timers=[];
 const show=k=>{
   const e=EX[k],col=C[e.d];
   document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
-  $('verdict').style.setProperty('--d',col);$('summary').style.setProperty('--d',col);
+  $('verdict').style.setProperty('--d',col);document.querySelector('.sheet').style.setProperty('--d',col);const sh=document.querySelector('.sheet');sh.classList.remove('scan');void sh.offsetWidth;if(!still)sh.classList.add('scan');$('summary').style.setProperty('--d',col);
   $('sym').textContent=e.sym;$('tick').textContent=e.tick;$('score').textContent=e.v;
   $('dir').textContent=(e.d==='u'?'▲ ':'▼ ')+NAME[e.d];
   $('tri').setAttribute('d',e.d==='u'?'M20 11 L29 27 H11 Z':'M20 29 L29 13 H11 Z');
@@ -438,6 +495,11 @@ const draw=()=>{
   box.innerHTML=`<svg aria-hidden="true">${g}</svg>`;
 };
 const ro=new ResizeObserver(draw);ro.observe(box);
+/* faixa de cotações: leituras reais da mesma foto (criptos + ações) */
+const ST=[['GOOGL','u',51],['NVDA','n',14],['MSTR','b',32],['INTC','b',33],['QQQ','n',10],['MU','n',19]];
+const items=A.slice(0,24).map(a=>[a.s,a.d,a.v]).concat(ST);
+const one=items.map(([s,d,v])=>`<span><b>${s}</b><span class="${d==='u'?'up':d==='b'?'down':'flat'}">${d==='u'?'▲ Alta':d==='b'?'▼ Baixa':'● Neutro'} ${v}</span></span>`).join('');
+document.getElementById('tape').innerHTML=one+one;
 
 /* pesos do motor v1.0.0 (meta.json) */
 const WG=[['Tendência',.35],['Momento',.25],['Níveis',.2],['Derivativos',.2],['Volume',.1],['Volatilidade',.1]];
