@@ -86,21 +86,23 @@ enum RunStatus {
 
 /// Um par negociável em um mercado (ex.: BTCUSDT no Spot, BTCUSDT no USDⓈ-M).
 model Instrument {
-  id           Int       @id @default(autoincrement())
-  market       Market
-  symbol       String    @db.VarChar(40)
-  baseAsset    String    @map("base_asset") @db.VarChar(40)
-  quoteAsset   String    @map("quote_asset") @db.VarChar(20)
+  id                 Int       @id @default(autoincrement())
+  market             Market
+  symbol             String    @db.VarChar(40)
+  baseAsset          String    @map("base_asset") @db.VarChar(40)
+  quoteAsset         String    @map("quote_asset") @db.VarChar(20)
   /// status informado pela Binance (TRADING, BREAK, ...)
-  status       String    @db.VarChar(20)
+  status             String    @db.VarChar(20)
   /// somente USDM (PERPETUAL, ...)
-  contractType String?   @map("contract_type") @db.VarChar(30)
-  onboardDate  DateTime? @map("onboard_date") @db.Timestamptz(3)
+  contractType       String?   @map("contract_type") @db.VarChar(30)
+  onboardDate        DateTime? @map("onboard_date") @db.Timestamptz(3)
+  /// somente SPOT: openTime do primeiro candle diário (idade do par, proposta 0007)
+  firstDailyOpenTime DateTime? @map("first_daily_open_time") @db.Timestamptz(3)
   /// PRICE_FILTER.tickSize e LOT_SIZE.stepSize (nunca pricePrecision)
-  tickSize     Decimal?  @map("tick_size") @db.Decimal(38, 18)
-  stepSize     Decimal?  @map("step_size") @db.Decimal(38, 18)
-  firstSeenAt  DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz(3)
-  lastSyncedAt DateTime  @map("last_synced_at") @db.Timestamptz(3)
+  tickSize           Decimal?  @map("tick_size") @db.Decimal(38, 18)
+  stepSize           Decimal?  @map("step_size") @db.Decimal(38, 18)
+  firstSeenAt        DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSyncedAt       DateTime  @map("last_synced_at") @db.Timestamptz(3)
 
   candles             Candle[]
   fundingRates        FundingRate[]
@@ -130,6 +132,10 @@ model UniverseSnapshot {
   eligibleCount Int      @map("eligible_count")
   /// true para o snapshot vigente (no máximo um, garantido por índice parcial no SQL)
   isActive      Boolean  @default(false) @map("is_active")
+  /// SPOT_ONLY | SPOT_WITH_PERPETUAL (CHECK no SQL); null nas seleções anteriores à proposta 0007
+  method        String?  @db.VarChar(30)
+  /// { added, removed: [{ spotSymbol, reason }], kept } em relação à seleção vigente anterior
+  changes       Json?
 
   members UniverseMember[]
 
@@ -142,12 +148,13 @@ model UniverseMember {
   snapshotId        Int     @map("snapshot_id")
   rank              Int
   spotInstrumentId  Int     @map("spot_instrument_id")
-  usdmInstrumentId  Int     @map("usdm_instrument_id")
+  /// null: moeda acompanhada só pelo Spot (sem perpétuo associado)
+  usdmInstrumentId  Int?    @map("usdm_instrument_id")
   medianQuoteVolume Decimal @map("median_quote_volume") @db.Decimal(38, 18)
 
   snapshot  UniverseSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Restrict)
   spot      Instrument       @relation("UniverseSpot", fields: [spotInstrumentId], references: [id], onDelete: Restrict)
-  perpetual Instrument       @relation("UniversePerpetual", fields: [usdmInstrumentId], references: [id], onDelete: Restrict)
+  perpetual Instrument?      @relation("UniversePerpetual", fields: [usdmInstrumentId], references: [id], onDelete: Restrict)
 
   @@id([snapshotId, rank])
   @@unique([snapshotId, spotInstrumentId])

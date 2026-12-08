@@ -186,7 +186,7 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
         ),
         usdm: await sync(
           'USDM',
-          active.members.map((m) => m.usdm.symbol),
+          active.members.flatMap((m) => (m.usdm ? [m.usdm.symbol] : [])),
         ),
       };
     }
@@ -199,8 +199,9 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     }
     if (usdm) {
       const result = await withIngestionRun(db, 'universe:select', async () => {
-        // Etapa 1 da proposta 0007: até a migração da etapa 2 (perpétuo opcional no
-        // banco), o worker mantém o critério antigo de perpétuo obrigatório.
+        // Proposta 0007: o banco já aceita moeda sem perpétuo (etapa 2), mas o
+        // worker só passa a selecionar com Spot na etapa 3 (com job semanal e
+        // travas de sanidade). Até lá mantém o critério antigo.
         const selection = await collectUniverse({
           spot: deps.spot,
           usdm,
@@ -222,7 +223,7 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
         result.selection.members.flatMap((m) => (m.usdmSymbol ? [m.usdmSymbol] : [])),
       );
       const ids = (list: CandleTarget[]) => new Map(list.map((t) => [t.symbol, t.instrumentId]));
-      const snapshotId = await saveUniverseSnapshot(db, result.selection, {
+      const { snapshotId } = await saveUniverseSnapshot(db, result.selection, {
         spot: ids(spot),
         usdm: ids(perps),
       });

@@ -56,6 +56,16 @@ Uma seleção nova é **recusada**, e a vigente continua valendo, se:
 
 A primeira seleção (sem vigente) só passa pela primeira regra.
 
+## O que fica gravado
+
+Cada seleção vira uma linha em `universe_snapshot` (critérios com a versão,
+motivo de cada exclusão, número de elegíveis, `method` = `SPOT_ONLY` ou
+`SPOT_WITH_PERPETUAL`, e `changes` = quem entrou, quem saiu com o motivo e quem
+ficou em relação à seleção anterior). Os membros ficam em `universe_member`, com
+o perpétuo opcional. A seleção anterior nunca é apagada: só deixa de ser a
+vigente. A data do primeiro candle diário de cada par escolhido fica em
+`instrument.first_daily_open_time`, para não ser consultada de novo.
+
 ## Custo na Binance
 
 `exchangeInfo` (peso 20) + 2 por candidato para a janela de 30 dias + 2 por
