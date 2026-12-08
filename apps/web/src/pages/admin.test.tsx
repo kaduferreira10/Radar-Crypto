@@ -77,6 +77,44 @@ const STATUS = {
   database: { sizeBytes: 440 * 1_048_576, limitBytes: 500 * 1_048_576, usedPercent: 88 },
   aiUsage: null,
 };
+const UNIVERSE = {
+  active: {
+    snapshotId: 2,
+    selectedAt: now,
+    criteriaVersion: '2.1.0',
+    method: 'SPOT_ONLY',
+    eligibleCount: 55,
+    changes: {
+      added: ['DDDUSDT'],
+      removed: [{ spotSymbol: 'CCCUSDT', reason: 'LOW_VOLUME' }],
+      kept: ['AAAUSDT'],
+    },
+    members: [
+      {
+        rank: 1,
+        symbol: 'AAAUSDT',
+        baseAsset: 'AAA',
+        medianQuoteVolume: '9000000',
+        perpetual: null,
+      },
+      {
+        rank: 2,
+        symbol: 'DDDUSDT',
+        baseAsset: 'DDD',
+        medianQuoteVolume: '2500000',
+        perpetual: null,
+      },
+    ],
+  },
+  lastAttempt: {
+    status: 'FAILED',
+    startedAt: now,
+    finishedAt: now,
+    errorCode: 'UniverseChangeRejectedError',
+    problems: ['apenas 12 elegíveis (mínimo 30)'],
+  },
+  nextScheduledAt: now,
+};
 const VALUE = {
   mode: 'rules',
   aiModel: 'claude-haiku-5-5',
@@ -164,6 +202,7 @@ describe('Painel do administrador', () => {
       '/admin/setup': () => ({ body: { needed: false, codeConfigured: false } }),
       '/admin/me': () => ({ body: ME }),
       '/admin/status': () => ({ body: STATUS }),
+      '/admin/universe': () => ({ body: UNIVERSE }),
       '/admin/settings': () => ({ body: SETTINGS }),
       '/admin/changes': () => ({ body: { items: [] } }),
       '/admin/settings/interpretation': () => ({ body: { changed: true } }),
@@ -175,6 +214,12 @@ describe('Painel do administrador', () => {
     expect(screen.getByText(/Acima de 80%/)).toBeTruthy();
     expect(screen.getByText('nenhum ciclo ainda')).toBeTruthy();
     expect(screen.getByText(/1 com falha/)).toBeTruthy();
+    expect(await screen.findByText(/2 moedas/)).toBeTruthy();
+    expect(screen.getByText(/Futures indisponível nesta seleção/)).toBeTruthy();
+    expect(screen.getByText('Entraram: DDDUSDT')).toBeTruthy();
+    expect(screen.getByText('Saiu CCCUSDT: volume abaixo do mínimo')).toBeTruthy();
+    expect(screen.getByText(/US\$ 2,5 mi\/dia/)).toBeTruthy();
+    expect(screen.getByText(/apenas 12 elegíveis.*A lista atual continua valendo/)).toBeTruthy();
     expect(await screen.findByText(/Indisponível: A proposta 0004/)).toBeTruthy();
     const radios = screen.getAllByRole('radio');
     expect((radios[1] as HTMLInputElement).disabled).toBe(true);

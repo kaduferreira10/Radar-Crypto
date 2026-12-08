@@ -66,6 +66,18 @@ o perpétuo opcional. A seleção anterior nunca é apagada: só deixa de ser a
 vigente. A data do primeiro candle diário de cada par escolhido fica em
 `instrument.first_daily_open_time`, para não ser consultada de novo.
 
+## Quando a seleção roda (worker)
+
+- **Sem seleção vigente** (primeira vez): logo ao iniciar o worker; se falhar,
+  nova tentativa a cada 30 minutos.
+- **Toda segunda-feira às 00:30 UTC.** Se o worker estava parado no horário,
+  roda assim que ele voltar.
+- Recusada pelas travas: a vigente continua valendo até a semana seguinte.
+- Futures desligado ou bloqueado (HTTP 451): a seleção sai `SPOT_ONLY` e as
+  análises seguem só com Spot até a seleção seguinte.
+
+Detalhes da troca da lista sem parar a coleta em [docs/ingestion.md](ingestion.md#troca-da-lista-sem-parar-a-coleta).
+
 ## Custo na Binance
 
 `exchangeInfo` (peso 20) + 2 por candidato para a janela de 30 dias + 2 por
@@ -91,6 +103,21 @@ têm a janela buscada. Limite publicado pela Binance: 6.000 de peso por minuto.
 - Excluídos: 334 por volume baixo, 257 sem negociação (inclui os antigos tokens
   alavancados, já deslistados), 151 com histórico curto, 13 stablecoins/fiat/ouro,
   3 embrulhados.
+
+### Validação do fluxo completo (2026-12-08)
+
+`refreshUniverse` contra o Spot real, gravando no banco de **teste local**:
+**55 elegíveis, 50 escolhidas**, `SPOT_ONLY`, peso 1.796 na primeira seleção e
+1.696 na segunda (as datas de primeiro candle dos membros já estavam gravadas).
+Lista: BTC, ETH, SOL, ZEC, XRP, BNB, NEAR, PEPE, UNI, DOGE, TRX, ENA, SUI, LINK,
+ADA, LTC, TAO, AVAX, AAVE, WLD, INJ, PUMP, ARB, QNT, TRUMP, FET, ZRO, XLM, ASTER,
+WLFI, BCH, ONDO, HBAR, MMT, INIT, XPL, FIL, ICP, PENGU, DOT, DASH, JUP, RENDER,
+APT, STRK, ETHFI, POL, JST, TIA, SKY. A segunda seleção, logo em seguida, não
+mudou nada.
+
+Só as datas dos **membros** ficam gravadas (`instrument` só existe para quem é
+acompanhado), então os demais candidatos ainda custam 2 de peso por semana.
+Cerca de 1.700 de peso por semana é pouco perto do limite de 6.000 por minuto.
 
 ## Decisões tomadas após a simulação
 

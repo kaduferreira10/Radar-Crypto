@@ -18,4 +18,4 @@
   ([docs/universe.md](universe.md#decisões-tomadas-após-a-simulação)). A partir
   de julho de 2027 elas cumprem a regra de 365 dias de histórico.
 - **Seleção só com Spot** ([proposta 0007](proposals/0007-universo-spot.md)):
-  etapa 1 feita (critérios v2.1.0); etapa 2 (banco) feita no local, Supabase pendente; etapa 3 (worker) pendente.
+  etapas 1 a 3 feitas (critérios v2.1.0); migração da etapa 2 pendente no Supabase.

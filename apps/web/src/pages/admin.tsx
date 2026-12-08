@@ -11,6 +11,7 @@ import {
   adminApi,
   type AdminSettings,
   type AdminStatus,
+  type AdminUniverse,
   type InterpretationValue,
   type SettingChange,
 } from '../lib/admin-api.ts';
@@ -264,6 +265,7 @@ function LoginForm() {
 function Panel({ name, email }: { name: string; email: string }) {
   const client = useQueryClient();
   const status = useQuery({ queryKey: ['admin', 'status'], queryFn: adminApi.status });
+  const universe = useQuery({ queryKey: ['admin', 'universe'], queryFn: adminApi.universe });
   const settings = useQuery({ queryKey: ['admin', 'settings'], queryFn: adminApi.settings });
   const changes = useQuery({ queryKey: ['admin', 'changes'], queryFn: adminApi.changes });
   const logout = useMutation({
@@ -289,6 +291,11 @@ function Panel({ name, email }: { name: string; email: string }) {
         </Button>
       </div>
       {status.data ? <StatusCard status={status.data} /> : <ErrorText error={status.error} />}
+      {universe.data ? (
+        <UniverseCard universe={universe.data} />
+      ) : (
+        <ErrorText error={universe.error} />
+      )}
       {settings.data ? (
         <InterpretationCard
           key={JSON.stringify(settings.data.interpretation.value)}
@@ -389,6 +396,99 @@ function StatusCard({ status }: { status: AdminStatus }) {
         <div className="text-muted-foreground sm:col-span-2">
           Lacunas de dados abertas: {status.openDataGaps}
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Motivos de saída da lista (docs/universe.md), em linguagem simples. */
+const REMOVAL_REASON: Record<string, string> = {
+  SPOT_NOT_TRADING: 'deixou de ser negociada',
+  EXCLUDED_BASE_ASSET: 'stablecoin, moeda fiduciária ou ouro',
+  WRAPPED_ASSET: 'versão embrulhada de outra moeda',
+  LEVERAGED_TOKEN: 'token alavancado',
+  INCOMPLETE_VOLUME_WINDOW: 'dados incompletos nos últimos 30 dias',
+  INSUFFICIENT_HISTORY: 'histórico curto',
+  ZERO_VOLUME_DAY: 'dia sem negociação',
+  PEGGED_PRICE: 'preço preso como stablecoin',
+  LOW_VOLUME: 'volume abaixo do mínimo',
+  LOW_TRADES: 'poucos negócios por dia',
+  BELOW_CUTOFF: 'saiu das primeiras posições',
+  NOT_LISTED: 'não está mais listada',
+};
+
+function usdMillions(value: string) {
+  return `US$ ${(Number(value) / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+}
+
+function UniverseCard({ universe }: { universe: AdminUniverse }) {
+  const { active, lastAttempt } = universe;
+  const failed = lastAttempt && lastAttempt.status === 'FAILED';
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Moedas acompanhadas</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        {active ? (
+          <>
+            <p>
+              <span className="font-medium">{active.members.length} moedas</span>, escolhidas por
+              volume no Spot entre {active.eligibleCount} que passaram nos critérios
+              {active.criteriaVersion ? ` (v${active.criteriaVersion})` : ''}.{' '}
+              {active.method === 'SPOT_ONLY'
+                ? 'Futures indisponível nesta seleção: análises só com Spot.'
+                : `${active.members.filter((m) => m.perpetual).length} com dados de Futures.`}
+            </p>
+            <DualTime iso={active.selectedAt} prefix="Selecionadas em:" />
+            {active.changes &&
+              (active.changes.added.length > 0 || active.changes.removed.length > 0) && (
+                <div className="flex flex-col gap-1">
+                  <span className="font-medium">Mudanças na última seleção</span>
+                  {active.changes.added.length > 0 && (
+                    <span>Entraram: {active.changes.added.join(', ')}</span>
+                  )}
+                  {active.changes.removed.length > 0 && (
+                    <ul className="flex flex-col">
+                      {active.changes.removed.map((r) => (
+                        <li key={r.spotSymbol}>
+                          Saiu {r.spotSymbol}: {REMOVAL_REASON[r.reason] ?? r.reason}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            <details>
+              <summary className="cursor-pointer font-medium">Ver a lista</summary>
+              <ol className="mt-2 flex flex-col gap-0.5">
+                {active.members.map((m) => (
+                  <li key={m.symbol} className="flex flex-wrap gap-x-2">
+                    <span className="w-6 text-right text-muted-foreground">{m.rank}.</span>
+                    <span className="font-medium">{m.baseAsset}</span>
+                    <span className="text-muted-foreground">
+                      {usdMillions(m.medianQuoteVolume)}/dia
+                      {m.perpetual ? ' · com Futures' : ''}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </>
+        ) : (
+          <p className="text-muted-foreground">
+            Nenhuma seleção ainda. O worker escolhe as moedas assim que conseguir consultar a
+            Binance.
+          </p>
+        )}
+        {failed && (
+          <p className="text-warning">
+            A última tentativa de atualizar a lista foi recusada ou falhou
+            {lastAttempt.problems.length > 0 ? `: ${lastAttempt.problems.join('; ')}` : ''}.{' '}
+            {active ? 'A lista atual continua valendo.' : 'O worker tenta de novo em 30 minutos.'}
+          </p>
+        )}
+        <DualTime iso={universe.nextScheduledAt} prefix="Próxima atualização:" />
       </CardContent>
     </Card>
   );

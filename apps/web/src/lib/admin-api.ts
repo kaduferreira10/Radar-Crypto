@@ -37,6 +37,45 @@ const StatusSchema = z.object({
 });
 export type AdminStatus = z.infer<typeof StatusSchema>;
 
+const UniverseSchema = z.object({
+  active: z
+    .object({
+      snapshotId: z.number(),
+      selectedAt: IsoDate,
+      criteriaVersion: z.string().nullable(),
+      method: z.enum(['SPOT_ONLY', 'SPOT_WITH_PERPETUAL']).nullable(),
+      eligibleCount: z.number(),
+      changes: z
+        .object({
+          added: z.array(z.string()),
+          removed: z.array(z.object({ spotSymbol: z.string(), reason: z.string() })),
+          kept: z.array(z.string()),
+        })
+        .nullable(),
+      members: z.array(
+        z.object({
+          rank: z.number(),
+          symbol: z.string(),
+          baseAsset: z.string(),
+          medianQuoteVolume: z.string(),
+          perpetual: z.string().nullable(),
+        }),
+      ),
+    })
+    .nullable(),
+  lastAttempt: z
+    .object({
+      status: z.string(),
+      startedAt: IsoDate,
+      finishedAt: IsoDate.nullable(),
+      errorCode: z.string().nullable(),
+      problems: z.array(z.string()),
+    })
+    .nullable(),
+  nextScheduledAt: IsoDate,
+});
+export type AdminUniverse = z.infer<typeof UniverseSchema>;
+
 const InterpretationValueSchema = z.object({
   mode: z.enum(['rules', 'ai']),
   aiModel: z.string(),
@@ -138,6 +177,7 @@ export const adminApi = {
   signOut: () => request('POST', '/auth/sign-out', null, {}),
   me: () => request('GET', '/admin/me', MeSchema),
   status: () => request('GET', '/admin/status', StatusSchema),
+  universe: () => request('GET', '/admin/universe', UniverseSchema),
   settings: () => request('GET', '/admin/settings', SettingsSchema),
   saveInterpretation: (value: InterpretationValue) =>
     request('PUT', '/admin/settings/interpretation', z.object({ changed: z.boolean() }), value),

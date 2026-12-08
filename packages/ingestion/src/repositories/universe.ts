@@ -87,7 +87,10 @@ export async function knownFirstDailyOpenTimes(db: PrismaClient): Promise<Record
 
 export async function activeUniverse(
   db: PrismaClient,
-): Promise<{ snapshotId: number; asOf: number; members: ActiveUniverseMember[] } | undefined> {
+): Promise<
+  | { snapshotId: number; asOf: number; createdAt: number; members: ActiveUniverseMember[] }
+  | undefined
+> {
   const snapshot = await db.universeSnapshot.findFirst({
     where: { isActive: true },
     include: {
@@ -104,6 +107,7 @@ export async function activeUniverse(
   return {
     snapshotId: snapshot.id,
     asOf: snapshot.asOf.getTime(),
+    createdAt: snapshot.createdAt.getTime(),
     members: snapshot.members.map((m) => ({ rank: m.rank, spot: m.spot, usdm: m.perpetual })),
   };
 }

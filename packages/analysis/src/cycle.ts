@@ -79,6 +79,32 @@ export async function cycleDone(
   return run !== null;
 }
 
+/**
+ * Ativos ainda sem análise para este gatilho e versão do motor (qualquer status,
+ * inclusive FAILED, conta como feito). Permite analisar na hora uma moeda que
+ * entrou no universo depois que o ciclo do gatilho já rodou.
+ */
+export async function assetsWithoutAnalysis(
+  db: PrismaClient,
+  strategy: Strategy,
+  triggerOpenTime: number,
+  assets: readonly AnalysisAsset[],
+): Promise<AnalysisAsset[]> {
+  if (assets.length === 0) return [];
+  const asOf = triggerOpenTime + INTERVAL_MS[ANALYSIS_CADENCE[strategy]];
+  const done = await db.analysis.findMany({
+    where: {
+      strategy,
+      engineVersion: ENGINE_CONFIG.version,
+      asOf: new Date(asOf),
+      spotInstrumentId: { in: assets.map((a) => a.spotInstrumentId) },
+    },
+    select: { spotInstrumentId: true },
+  });
+  const analyzed = new Set(done.map((d) => d.spotInstrumentId));
+  return assets.filter((a) => !analyzed.has(a.spotInstrumentId));
+}
+
 async function timeframeInput(
   db: PrismaClient,
   asset: AnalysisAsset,

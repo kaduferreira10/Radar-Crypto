@@ -4,8 +4,6 @@ import {
   BinanceIpBanError,
   BinanceRestrictedLocationError,
   chunkStreams,
-  collectUniverse,
-  DEFAULT_UNIVERSE_CRITERIA,
   combinedStreamUrl,
   createStreamConnection,
   KLINE_LIMITS,
@@ -14,9 +12,11 @@ import {
   type SpotMarketClient,
   type StreamConnection,
   type StreamConnectionOptions,
+  type UniverseCriteria,
+  type UniverseSanityLimits,
   type UsdmMarketClient,
 } from '@cryptoradar/binance';
-import { REQUIRED_INTERVALS, type Market } from '@cryptoradar/core';
+import { lastUniverseRefreshAt, REQUIRED_INTERVALS, type Market } from '@cryptoradar/core';
 import type { PrismaClient } from '@cryptoradar/db';
 import {
   activeUniverse,
@@ -26,12 +26,14 @@ import {
   createLiquidationAggregator,
   createRealtimeCandleHandler,
   DEFAULT_RETENTION,
+  refreshUniverse,
   repairCandleGaps,
   runRetention,
-  saveUniverseSnapshot,
   scanCandleGaps,
   syncInstruments,
+  UniverseChangeRejectedError,
   withIngestionRun,
+  type UniversePair,
   type CandleSource,
   type CandleTarget,
   type RetentionPolicy,
@@ -39,7 +41,7 @@ import {
 import type { Logger } from '@cryptoradar/logger';
 import {
   applyAnalysisRetention,
-  cycleDone,
+  assetsWithoutAnalysis,
   dueTriggerOpenTime,
   ensureEngineConfig,
   runAnalysisCycle,
@@ -60,6 +62,10 @@ export const SCHEDULE = {
   retentionMs: 24 * HOUR,
   /** Verifica se há ciclo de análise devido (o ciclo em si roda por fechamento de candle). */
   analysisMs: MINUTE,
+  /** Verifica se a seleção semanal do universo está devida (segundas, 00:30 UTC). */
+  universeCheckMs: 5 * MINUTE,
+  /** Espera entre tentativas de seleção que falharam (ou sem universo ainda). */
+  universeRetryMs: 30 * MINUTE,
 } as const;
 
 /** Streams por conexão: bem abaixo do máximo de 1024 da Binance. */
@@ -73,6 +79,9 @@ export interface IngestionConfig {
   symbolsOverride?: readonly string[] | undefined;
   storageLimitBytes: number;
   retention?: RetentionPolicy;
+  /** Critérios e travas da seleção; padrão: os documentados em docs/universe.md. */
+  universeCriteria?: UniverseCriteria;
+  universeLimits?: UniverseSanityLimits;
 }
 
 export interface IngestionDependencies {
@@ -99,8 +108,11 @@ export interface IngestionDependencies {
 export interface IngestionRuntime {
   start(): Promise<void>;
   stop(): Promise<void>;
-  /** Executa um job imediatamente (testes e operação manual). */
-  runJob(name: JobName): Promise<void>;
+  /**
+   * Executa um job imediatamente (testes e operação manual). Com `wait`, se o
+   * job já estiver rodando, espera terminar e roda de novo em vez de pular.
+   */
+  runJob(name: JobName, options?: { wait?: boolean }): Promise<void>;
 }
 
 export type JobName =
@@ -110,13 +122,30 @@ export type JobName =
   | 'liquidation-flush'
   | 'storage-check'
   | 'retention'
-  | 'analysis';
+  | 'analysis'
+  | 'universe-refresh';
 
 interface Targets {
-  source: 'universe' | 'override' | 'new-universe';
+  source: 'universe' | 'override';
+  /** Quando a seleção vigente foi gravada (null em INGESTION_SYMBOLS). */
+  selectedAt: number | null;
   /** Instrumentos por mercado, na ordem do ranking. */
   spot: CandleTarget[];
   usdm: CandleTarget[];
+  /** Símbolo Spot → símbolo do perpétuo associado (só quem tem). */
+  perpetualOf: ReadonlyMap<string, string>;
+}
+
+function targetsFromPairs(pairs: readonly UniversePair[], selectedAt: number): Targets {
+  return {
+    source: 'universe',
+    selectedAt,
+    spot: pairs.map((p) => ({ instrumentId: p.spot.id, symbol: p.spot.symbol, market: 'SPOT' })),
+    usdm: pairs.flatMap((p) =>
+      p.usdm ? [{ instrumentId: p.usdm.id, symbol: p.usdm.symbol, market: 'USDM' as const }] : [],
+    ),
+    perpetualOf: new Map(pairs.flatMap((p) => (p.usdm ? [[p.spot.symbol, p.usdm.symbol]] : []))),
+  };
 }
 
 /** Erros que indicam que repetir não adianta (bloqueio regional, banimento de IP). */
@@ -132,12 +161,24 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
   const createConnection = deps.createConnection ?? createStreamConnection;
 
   let targets: Targets | undefined;
+  /**
+   * Todos os instrumentos já acompanhados nesta execução, inclusive os que saíram
+   * do universo: as lacunas abertas deles continuam sendo reparadas.
+   */
   const byId = new Map<number, CandleTarget>();
+  /** Só os instrumentos atuais: mensagens de WebSocket de quem saiu são ignoradas. */
   const byMarketSymbol = new Map<string, number>();
+  /** Pares Spot já com histórico em dia, liberados para análise. */
+  const analysisReady = new Set<number>();
   const connections: StreamConnection[] = [];
   const timers: NodeJS.Timeout[] = [];
-  const running = new Set<JobName>();
+  const running = new Map<JobName, Promise<void>>();
   let stopped = false;
+  let analysisScheduled = false;
+  /** Trocas de universo rodam uma de cada vez, na ordem. */
+  let activation: Promise<void> = Promise.resolve();
+  /** Última tentativa de seleção: quando, para qual agenda e se pode repetir. */
+  let lastAttempt: { at: number; scheduledAt: number; retry: boolean } | undefined;
 
   const instrumentIdFor = (market: Market, symbol: string) =>
     byMarketSymbol.get(`${market}:${symbol}`);
@@ -175,63 +216,26 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
       .sort((a, b) => order.get(a.symbol)! - order.get(b.symbol)!);
   }
 
+  /** Universo vigente no banco ou INGESTION_SYMBOLS (desenvolvimento). */
   async function resolveTargets(): Promise<Targets | undefined> {
     const active = await activeUniverse(db);
     if (active) {
-      return {
-        source: 'universe',
-        spot: await sync(
-          'SPOT',
-          active.members.map((m) => m.spot.symbol),
-        ),
-        usdm: await sync(
-          'USDM',
-          active.members.flatMap((m) => (m.usdm ? [m.usdm.symbol] : [])),
-        ),
-      };
+      // Usa os instrumentos já gravados: iniciar não depende da Binance responder.
+      // Status e filtros são atualizados na próxima seleção semanal.
+      return targetsFromPairs(
+        active.members.map((m) => ({ spot: m.spot, usdm: usdm ? m.usdm : null })),
+        active.createdAt,
+      );
     }
     if (config.symbolsOverride && config.symbolsOverride.length > 0) {
+      const usdmTargets = await sync('USDM', config.symbolsOverride);
       return {
         source: 'override',
+        selectedAt: null,
         spot: await sync('SPOT', config.symbolsOverride),
-        usdm: await sync('USDM', config.symbolsOverride),
+        usdm: usdmTargets,
+        perpetualOf: new Map(usdmTargets.map((t) => [t.symbol, t.symbol])),
       };
-    }
-    if (usdm) {
-      const result = await withIngestionRun(db, 'universe:select', async () => {
-        // Proposta 0007: o banco já aceita moeda sem perpétuo (etapa 2), mas o
-        // worker só passa a selecionar com Spot na etapa 3 (com job semanal e
-        // travas de sanidade). Até lá mantém o critério antigo.
-        const selection = await collectUniverse({
-          spot: deps.spot,
-          usdm,
-          now: now(),
-          criteria: { ...DEFAULT_UNIVERSE_CRITERIA, requirePerpetual: true },
-        });
-        return {
-          itemsWritten: selection.members.length,
-          selection,
-          details: { eligible: selection.eligibleCount },
-        };
-      });
-      const spot = await sync(
-        'SPOT',
-        result.selection.members.map((m) => m.spotSymbol),
-      );
-      const perps = await sync(
-        'USDM',
-        result.selection.members.flatMap((m) => (m.usdmSymbol ? [m.usdmSymbol] : [])),
-      );
-      const ids = (list: CandleTarget[]) => new Map(list.map((t) => [t.symbol, t.instrumentId]));
-      const { snapshotId } = await saveUniverseSnapshot(db, result.selection, {
-        spot: ids(spot),
-        usdm: ids(perps),
-      });
-      logger.info('universo selecionado e registrado', {
-        snapshotId,
-        members: result.selection.members.length,
-      });
-      return { source: 'new-universe', spot, usdm: perps };
     }
     return undefined;
   }
@@ -264,15 +268,20 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     };
   }
 
-  /** Ativos analisados: cada Spot com o perpétuo de mesmo símbolo, se coletado. */
+  /** Ativos analisados: cada Spot já em dia, com o perpétuo associado, se coletado. */
   function analysisAssets(): AnalysisAsset[] {
     if (!targets) return [];
     const perps = new Map(targets.usdm.map((t) => [t.symbol, t.instrumentId]));
-    return targets.spot.map((t) => ({
-      spotInstrumentId: t.instrumentId,
-      usdmInstrumentId: perps.get(t.symbol) ?? null,
-      symbol: t.symbol,
-    }));
+    return targets.spot
+      .filter((t) => analysisReady.has(t.instrumentId))
+      .map((t) => {
+        const perpetual = targets!.perpetualOf.get(t.symbol);
+        return {
+          spotInstrumentId: t.instrumentId,
+          usdmInstrumentId: (perpetual === undefined ? undefined : perps.get(perpetual)) ?? null,
+          symbol: t.symbol,
+        };
+      });
   }
 
   const allTargets = () => (targets ? [...targets.spot, ...targets.usdm] : []);
@@ -303,6 +312,7 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     },
 
     async 'gap-repair'() {
+      if (byId.size === 0) return;
       await withIngestionRun(db, 'gaps:scan', async () => {
         let found = 0;
         for (const target of allTargets()) {
@@ -396,11 +406,14 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
       for (const strategy of StrategySchema.options) {
         if (stopped) return;
         const triggerOpenTime = dueTriggerOpenTime(strategy, now());
-        if (await cycleDone(db, strategy, triggerOpenTime)) continue;
+        // Só quem ainda não tem análise deste gatilho: moedas que entraram no
+        // universo depois do ciclo são analisadas na hora, sem esperar o próximo.
+        const pending = await assetsWithoutAnalysis(db, strategy, triggerOpenTime, assets);
+        if (pending.length === 0) continue;
         const result = await runAnalysisCycle(db, {
           strategy,
           triggerOpenTime,
-          assets,
+          assets: pending,
           onAssetError: (symbol, error) =>
             logger.error('falha ao analisar ativo', { strategy, symbol, err: error }),
         });
@@ -414,14 +427,87 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
         });
       }
     },
+
+    /**
+     * Seleciona o universo quando ainda não há um (com novas tentativas) e toda
+     * segunda às 00:30 UTC. Uma seleção recusada ou com falha nunca derruba a
+     * vigente: a coleta segue com a lista atual.
+     */
+    async 'universe-refresh'() {
+      await activation;
+      if (stopped || targets?.source === 'override') return;
+      const t = now();
+      const scheduledAt = lastUniverseRefreshAt(t);
+      if (targets) {
+        if ((targets.selectedAt ?? 0) >= scheduledAt) return;
+        if (lastAttempt?.scheduledAt === scheduledAt) {
+          if (!lastAttempt.retry || t - lastAttempt.at < SCHEDULE.universeRetryMs) return;
+        }
+      } else if (lastAttempt && t - lastAttempt.at < SCHEDULE.universeRetryMs) {
+        return;
+      }
+      lastAttempt = { at: t, scheduledAt, retry: true };
+      logger.info(targets ? 'atualização semanal do universo' : 'selecionando o universo', {
+        current: targets?.spot.length ?? 0,
+      });
+      let result;
+      try {
+        result = await refreshUniverse({
+          db,
+          spot: deps.spot,
+          usdm,
+          now: t,
+          ...(config.universeCriteria ? { criteria: config.universeCriteria } : {}),
+          ...(config.universeLimits ? { limits: config.universeLimits } : {}),
+        });
+      } catch (error) {
+        if (error instanceof UniverseChangeRejectedError) {
+          // Recusa pelas travas: repetir na mesma semana daria o mesmo resultado.
+          // Sem universo ainda, tenta de novo mais tarde (os dados mudam).
+          lastAttempt.retry = !targets;
+          logger.error('nova seleção recusada; a lista atual continua valendo', {
+            reason: error.message,
+          });
+          return;
+        }
+        throw error;
+      }
+      logger.info('universo selecionado e registrado', {
+        snapshotId: result.snapshotId,
+        method: result.method,
+        members: result.pairs.length,
+        added: result.changes.added,
+        removed: result.changes.removed.map((r) => r.spotSymbol),
+      });
+      await switchTo(targetsFromPairs(result.pairs, now()));
+    },
   };
 
-  async function runJob(name: JobName): Promise<void> {
-    if (running.has(name)) {
-      logger.warn('job anterior ainda em execução; ciclo pulado', { job: name });
-      return;
+  /**
+   * Executa um job registrando falhas no log. Se o mesmo job já estiver rodando,
+   * o disparo é pulado; com `wait`, espera terminar e roda de novo (usado na
+   * troca de universo, que precisa de um ciclo completo com a lista nova).
+   */
+  async function runJob(name: JobName, options: { wait?: boolean } = {}): Promise<void> {
+    const current = running.get(name);
+    if (current) {
+      if (!options.wait) {
+        logger.warn('job anterior ainda em execução; ciclo pulado', { job: name });
+        return;
+      }
+      await current;
+      return runJob(name, options);
     }
-    running.add(name);
+    const execution = executeJob(name);
+    running.set(name, execution);
+    try {
+      await execution;
+    } finally {
+      running.delete(name);
+    }
+  }
+
+  async function executeJob(name: JobName): Promise<void> {
     try {
       await jobs[name]();
     } catch (error) {
@@ -433,8 +519,6 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
       } else {
         logger.error('job falhou', { job: name, err: error });
       }
-    } finally {
-      running.delete(name);
     }
   }
 
@@ -483,54 +567,95 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
     timers.push(setInterval(() => void runJob(name), ms));
   }
 
+  function closeStreams() {
+    for (const c of connections) c.stop();
+    connections.length = 0;
+  }
+
+  function openAllStreams(current: Targets) {
+    openStreams('SPOT', current.spot);
+    if (usdm && current.usdm.length > 0)
+      openStreams('USDM', current.usdm, [ALL_LIQUIDATIONS_STREAM]);
+  }
+
+  /**
+   * Passa a coletar a lista `next` sem parar a coleta da lista atual:
+   * 1. registra os instrumentos novos e troca a lista dos jobs REST;
+   * 2. faz o backfill (moedas que ficaram só completam o que falta);
+   * 3. só então troca os WebSockets (o backfill usa o último candle gravado como
+   *    cursor; um candle recente do WebSocket antes dele faria pular o histórico).
+   *    Os segundos entre fechar e reabrir são cobertos pelo REST e pela varredura;
+   * 4. libera as moedas novas para análise e roda o ciclo devido para elas.
+   */
+  async function activate(next: Targets): Promise<void> {
+    const previous = targets;
+    for (const t of [...next.spot, ...next.usdm]) {
+      byId.set(t.instrumentId, t);
+      byMarketSymbol.set(`${t.market}:${t.symbol}`, t.instrumentId);
+    }
+    const nextSpot = new Set(next.spot.map((t) => t.instrumentId));
+    for (const id of analysisReady) if (!nextSpot.has(id)) analysisReady.delete(id);
+    targets = next;
+    logger.info('ingestão com nova lista', {
+      source: next.source,
+      spot: next.spot.length,
+      usdm: next.usdm.length,
+      futures: Boolean(usdm),
+    });
+
+    await runJob('catch-up', { wait: true });
+    if (stopped || targets !== next) return;
+    closeStreams();
+    if (previous) {
+      const current = new Set([...next.spot, ...next.usdm].map((t) => `${t.market}:${t.symbol}`));
+      for (const key of [...byMarketSymbol.keys()])
+        if (!current.has(key)) byMarketSymbol.delete(key);
+    }
+    openAllStreams(next);
+    for (const id of nextSpot) analysisReady.add(id);
+
+    await runJob('gap-repair', { wait: true });
+    if (usdm) await runJob('futures-metrics', { wait: true });
+    if (stopped) return;
+    if (!analysisScheduled) {
+      analysisScheduled = true;
+      every(SCHEDULE.analysisMs, 'analysis');
+    }
+    await runJob('analysis', { wait: true });
+  }
+
+  function switchTo(next: Targets): Promise<void> {
+    activation = activation.then(() => activate(next));
+    return activation;
+  }
+
   return {
     runJob,
 
     async start() {
-      targets = await resolveTargets();
-      if (!targets) {
-        logger.warn(
-          'nenhum ativo para coletar: sem universo ativo, sem INGESTION_SYMBOLS e Futures desligado',
-        );
-        return;
-      }
-      for (const t of allTargets()) {
-        byId.set(t.instrumentId, t);
-        byMarketSymbol.set(`${t.market}:${t.symbol}`, t.instrumentId);
-      }
-      logger.info('ingestão iniciando', {
-        source: targets.source,
-        spot: targets.spot.length,
-        usdm: targets.usdm.length,
-        futures: Boolean(usdm),
-      });
-
       await ensureEngineConfig(db);
+      const initial = await resolveTargets();
       every(SCHEDULE.catchUpMs, 'catch-up');
       every(SCHEDULE.gapRepairMs, 'gap-repair');
       every(SCHEDULE.liquidationFlushMs, 'liquidation-flush');
       every(SCHEDULE.storageCheckMs, 'storage-check');
       every(SCHEDULE.retentionMs, 'retention');
       if (usdm) every(SCHEDULE.futuresMetricsMs, 'futures-metrics');
+      if (initial?.source !== 'override') every(SCHEDULE.universeCheckMs, 'universe-refresh');
 
-      // Backfill inicial em segundo plano (pode levar minutos); não bloqueia o worker.
-      // Os streams só abrem depois dele: o backfill usa o último candle gravado
-      // como cursor, e um candle recente vindo do WebSocket faria pular o
-      // histórico. Buracos curtos entre um e outro são achados pela varredura.
-      const current = targets;
+      // Tudo em segundo plano (o backfill pode levar minutos); não bloqueia o worker.
       void (async () => {
         await runJob('storage-check');
-        await runJob('catch-up');
+        if (initial) {
+          await switchTo(initial);
+        } else {
+          logger.warn('nenhum universo vigente: selecionando moedas pelo Spot', {
+            futures: Boolean(usdm),
+          });
+        }
+        // Seleção inicial (sem universo) ou atualização semanal atrasada.
+        if (initial?.source !== 'override') await runJob('universe-refresh', { wait: true });
         if (stopped) return;
-        openStreams('SPOT', current.spot);
-        if (usdm && current.usdm.length > 0)
-          openStreams('USDM', current.usdm, [ALL_LIQUIDATIONS_STREAM]);
-        await runJob('gap-repair');
-        if (usdm) await runJob('futures-metrics');
-        // Análises só depois do backfill: antes disso tudo sairia STALE.
-        if (stopped) return;
-        every(SCHEDULE.analysisMs, 'analysis');
-        await runJob('analysis');
         await runJob('retention');
       })();
     },
@@ -539,8 +664,7 @@ export function createIngestionRuntime(deps: IngestionDependencies): IngestionRu
       stopped = true;
       for (const t of timers) clearInterval(t);
       timers.length = 0;
-      for (const c of connections) c.stop();
-      connections.length = 0;
+      closeStreams();
       try {
         await liquidations.flush();
       } catch (error) {

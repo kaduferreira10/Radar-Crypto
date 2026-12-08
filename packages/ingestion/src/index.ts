@@ -16,3 +16,4 @@ export * from './services/futures-metrics.ts';
 export * from './services/liquidation-aggregator.ts';
 export * from './services/realtime-candles.ts';
 export * from './services/maintenance.ts';
+export * from './services/universe-refresh.ts';

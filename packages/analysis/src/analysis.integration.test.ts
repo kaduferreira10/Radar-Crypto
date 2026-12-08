@@ -7,6 +7,7 @@ import { lastClosedOpenTime, toDbInterval } from '@cryptoradar/ingestion';
 import { applyAnalysisRetention } from './retention.ts';
 import {
   analyzeAsset,
+  assetsWithoutAnalysis,
   cycleDone,
   dueTriggerOpenTime,
   ensureEngineConfig,
@@ -207,6 +208,24 @@ describe('ciclo de análise', () => {
     ).rejects.toThrow();
     expect(await db.analysisRun.findFirstOrThrow()).toMatchObject({ status: 'FAILED' });
     expect(await cycleDone(db, 'SWING_TRADE', TRIGGER)).toBe(false); // será tentado de novo
+  });
+
+  it('moeda que entra depois do ciclo é analisada no mesmo gatilho, só ela', async () => {
+    await ensureEngineConfig(db);
+    const aaa = await instrument('AAAUSDT');
+    const bbb = await instrument('BBBUSDT');
+    const a = { spotInstrumentId: aaa, usdmInstrumentId: null, symbol: 'AAAUSDT' };
+    const b = { spotInstrumentId: bbb, usdmInstrumentId: null, symbol: 'BBBUSDT' };
+    await runAnalysisCycle(db, { strategy: 'SWING_TRADE', triggerOpenTime: TRIGGER, assets: [a] });
+    expect(await cycleDone(db, 'SWING_TRADE', TRIGGER)).toBe(true);
+    // BBB entrou no universo depois: só ela fica pendente neste gatilho.
+    expect(await assetsWithoutAnalysis(db, 'SWING_TRADE', TRIGGER, [a, b])).toEqual([b]);
+    // Outra estratégia ou outro gatilho não contam como feito.
+    expect(await assetsWithoutAnalysis(db, 'DAY_TRADE', TRIGGER, [a])).toEqual([a]);
+    expect(await assetsWithoutAnalysis(db, 'SWING_TRADE', TRIGGER + H4, [a])).toEqual([a]);
+    await runAnalysisCycle(db, { strategy: 'SWING_TRADE', triggerOpenTime: TRIGGER, assets: [b] });
+    expect(await assetsWithoutAnalysis(db, 'SWING_TRADE', TRIGGER, [a, b])).toEqual([]);
+    expect(await db.analysis.count()).toBe(2);
   });
 
   it('gatilho devido respeita a carência de 2 min', () => {

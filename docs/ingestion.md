@@ -9,15 +9,16 @@ em `packages/binance`.
 
 1. **Saúde do banco.** Se o banco estiver fora, o worker não inicia (fail fast).
 2. **Quais ativos coletar**, nesta ordem:
-   1. o universo **ativo** registrado no banco (`universe_snapshot`);
+   1. o universo **ativo** registrado no banco (`universe_snapshot`), com os
+      instrumentos já gravados: iniciar não depende da Binance responder;
    2. em desenvolvimento, `INGESTION_SYMBOLS`, que é recusado em produção;
-   3. se `BINANCE_FUTURES_ENABLED=true`, uma seleção nova do universo, registrada
-      no banco com critérios e exclusões. Até a etapa 2 da
-      [proposta 0007](proposals/0007-universo-spot.md), o worker ainda exige
-      perpétuo; a seleção em si já funciona só com Spot ([docs/universe.md](universe.md));
-   4. se nada disso existir, o worker segue só com o heartbeat e registra um aviso.
+   3. sem nenhum dos dois, o job `universe-refresh` faz a **seleção só com Spot**
+      ([docs/universe.md](universe.md)), com Futures ligado ou não. Se falhar ou
+      for recusada pelas travas, tenta de novo a cada 30 minutos; enquanto isso o
+      worker segue só com o heartbeat.
 3. **Sincronização dos instrumentos.** Os metadados (tickSize, stepSize, status)
-   vêm do `exchangeInfo`. O limite de peso REST também é ajustado pelo valor que a
+   vêm do `exchangeInfo`, em cada seleção. Com `INGESTION_SYMBOLS`, também na
+   inicialização, quando o limite de peso REST é ajustado pelo valor que a
    Binance publica ali.
 4. **Backfill inicial em segundo plano.** Cada série começa no último candle
    gravado ou, se estiver vazia, no início da janela de retenção.
@@ -34,6 +35,27 @@ em `packages/binance`.
 | `liquidation-flush` | 1 min (só com Futures)         | Grava os agregados de liquidação por hora e lado.                                                             |
 | `storage-check`     | 1 h                            | Mede o tamanho do banco e alerta em 70% (warn) e 85% (error) do limite.                                       |
 | `retention`         | 24 h                           | Expurga, em lotes de 5.000 linhas, os dados fora da janela de retenção.                                       |
+| `analysis`          | 1 min                          | Roda o ciclo devido de cada estratégia, só para os ativos que ainda não têm análise daquele gatilho.          |
+| `universe-refresh`  | verifica a cada 5 min          | Seleção inicial e atualização semanal (segundas, 00:30 UTC). Ver "Troca da lista" abaixo.                     |
+
+### Troca da lista sem parar a coleta
+
+Quando uma seleção nova é gravada (inicial ou semanal):
+
+1. os instrumentos novos passam a fazer parte da coleta REST; quem ficou segue
+   normalmente;
+2. o backfill traz o histórico das moedas novas;
+3. só então os WebSockets são trocados pela lista nova (alguns segundos sem
+   stream, cobertos pelo REST e pela varredura de lacunas). Mensagens de moedas
+   que saíram passam a ser ignoradas. As lacunas abertas delas continuam sendo
+   reparadas;
+4. as moedas novas são analisadas **na hora**, no gatilho atual de cada
+   estratégia, sem esperar o próximo fechamento.
+
+Seleção recusada pelas travas (menos de 30 elegíveis ou mais da metade saindo):
+a lista atual continua valendo, o motivo fica em `ingestion_run`
+(`universe:refresh`) e aparece no painel; não há nova tentativa na mesma
+semana. Falha de rede ou da Binance: nova tentativa em 30 minutos.
 
 Os jobs não se sobrepõem: se um ciclo ainda está rodando, o seguinte é pulado e
 registrado no log. Toda execução fica em `ingestion_run` com status, itens
@@ -103,9 +125,9 @@ NODE_USE_ENV_PROXY=1 INGESTION_SYMBOLS=BTCUSDT,ETHUSDT pnpm --filter @cryptorada
 
 ## Pendências para produção
 
-- **Onde hospedar o worker.** Ele precisa rodar onde a Binance oferece Futures
-  (USDⓈ-M) e respeitando os termos dela. Daqui, `fapi.binance.com` responde 451.
-  Sem Futures, não há seleção automática do universo nem métricas de derivativos.
+- **Onde hospedar o worker.** Precisa respeitar os termos da Binance. Daqui,
+  `fapi.binance.com` responde 451. Sem Futures o worker funciona (seleção e
+  análises só com Spot), mas sem os fatores de derivativos.
 - **Antes da primeira coleta em produção:**
   - validar o fluxo de Futures com dados reais;
   - medir o tamanho real das métricas.

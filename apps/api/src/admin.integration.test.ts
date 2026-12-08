@@ -186,6 +186,87 @@ describe('painel do administrador', () => {
     expect(body.lastRuns).toHaveLength(3);
   });
 
+  it('moedas acompanhadas: seleção vigente, última tentativa e próxima atualização', async () => {
+    // Dados SINTÉTICOS: moedas fictícias AAA e BBB.
+    await db.$executeRawUnsafe(`TRUNCATE cryptoradar.universe_member, cryptoradar.universe_snapshot,
+      cryptoradar.ingestion_run, cryptoradar.instrument RESTART IDENTITY CASCADE`);
+    const empty = await call('GET', '/admin/universe', undefined, cookie);
+    expect(empty.res.status).toBe(200);
+    expect(empty.body).toMatchObject({ active: null, lastAttempt: null });
+
+    const instrument = (market: 'SPOT' | 'USDM', base: string) =>
+      db.instrument.create({
+        data: {
+          market,
+          symbol: `${base}USDT`,
+          baseAsset: base,
+          quoteAsset: 'USDT',
+          status: 'TRADING',
+          lastSyncedAt: new Date(),
+        },
+      });
+    const aaa = await instrument('SPOT', 'AAA');
+    const aaaPerp = await instrument('USDM', 'AAA');
+    const bbb = await instrument('SPOT', 'BBB');
+    await db.universeSnapshot.create({
+      data: {
+        asOf: new Date(Date.UTC(2026, 11, 7)),
+        criteria: { version: '2.1.0' },
+        exclusions: [],
+        eligibleCount: 40,
+        isActive: true,
+        method: 'SPOT_WITH_PERPETUAL',
+        changes: { added: ['BBBUSDT'], removed: [], kept: ['AAAUSDT'] },
+        members: {
+          create: [
+            {
+              rank: 1,
+              spotInstrumentId: aaa.id,
+              usdmInstrumentId: aaaPerp.id,
+              medianQuoteVolume: '9000000',
+            },
+            {
+              rank: 2,
+              spotInstrumentId: bbb.id,
+              usdmInstrumentId: null,
+              medianQuoteVolume: '3000000',
+            },
+          ],
+        },
+      },
+    });
+    await db.ingestionRun.create({
+      data: {
+        job: 'universe:refresh',
+        status: 'FAILED',
+        finishedAt: new Date(),
+        errorCode: 'UniverseChangeRejectedError',
+        details: { problems: ['apenas 10 elegíveis (mínimo 30)'] },
+      },
+    });
+
+    const { body } = await call('GET', '/admin/universe', undefined, cookie);
+    expect(body).toMatchObject({
+      active: {
+        criteriaVersion: '2.1.0',
+        method: 'SPOT_WITH_PERPETUAL',
+        eligibleCount: 40,
+        changes: { added: ['BBBUSDT'] },
+        members: [
+          { rank: 1, symbol: 'AAAUSDT', perpetual: 'AAAUSDT', medianQuoteVolume: '9000000' },
+          { rank: 2, symbol: 'BBBUSDT', perpetual: null },
+        ],
+      },
+      lastAttempt: {
+        status: 'FAILED',
+        errorCode: 'UniverseChangeRejectedError',
+        problems: ['apenas 10 elegíveis (mínimo 30)'],
+      },
+    });
+    expect(new Date(body.nextScheduledAt as string).getUTCDay()).toBe(1);
+    expect((await call('GET', '/admin/universe')).res.status).toBe(401);
+  });
+
   it('configuração começa no padrão gratuito e a IA aparece indisponível', async () => {
     const { body } = await call('GET', '/admin/settings', undefined, cookie);
     expect(body).toMatchObject({

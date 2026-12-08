@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { StrategySchema } from '@cryptoradar/core';
+import { nextUniverseRefreshAt, StrategySchema } from '@cryptoradar/core';
 import { Prisma, type PrismaClient } from '@cryptoradar/db';
 import { MIN_PASSWORD_LENGTH, type Auth } from './auth.ts';
 import {
@@ -37,6 +37,9 @@ const SetupBody = z
     password: z.string().min(MIN_PASSWORD_LENGTH).max(128),
   })
   .strict();
+
+/** Job da seleção do universo em ingestion_run (gravado pelo worker). */
+const UNIVERSE_REFRESH_JOB = 'universe:refresh';
 
 const ChangesQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).default(50) });
 
@@ -208,6 +211,64 @@ export function createAdminRoutes(deps: AdminDependencies) {
       },
       // Sem provedor de IA implementado não há consumo a mostrar.
       aiUsage: null,
+    });
+  });
+
+  // Moedas acompanhadas: seleção vigente, última tentativa e próxima atualização.
+  app.get('/universe', async (c) => {
+    const [snapshot, attempt] = await Promise.all([
+      deps.db.universeSnapshot.findFirst({
+        where: { isActive: true },
+        include: {
+          members: {
+            orderBy: { rank: 'asc' },
+            select: {
+              rank: true,
+              medianQuoteVolume: true,
+              spot: { select: { symbol: true, baseAsset: true } },
+              perpetual: { select: { symbol: true } },
+            },
+          },
+        },
+      }),
+      deps.db.ingestionRun.findFirst({
+        where: { job: UNIVERSE_REFRESH_JOB },
+        orderBy: { startedAt: 'desc' },
+        select: { status: true, startedAt: true, finishedAt: true, errorCode: true, details: true },
+      }),
+    ]);
+    const criteria = snapshot?.criteria as { version?: unknown } | undefined;
+    const details = attempt?.details as { problems?: unknown } | null | undefined;
+    return c.json({
+      active: snapshot
+        ? {
+            snapshotId: snapshot.id,
+            selectedAt: snapshot.createdAt.toISOString(),
+            criteriaVersion: typeof criteria?.version === 'string' ? criteria.version : null,
+            method: snapshot.method,
+            eligibleCount: snapshot.eligibleCount,
+            changes: snapshot.changes ?? null,
+            members: snapshot.members.map((m) => ({
+              rank: m.rank,
+              symbol: m.spot.symbol,
+              baseAsset: m.spot.baseAsset,
+              medianQuoteVolume: m.medianQuoteVolume.toString(),
+              perpetual: m.perpetual?.symbol ?? null,
+            })),
+          }
+        : null,
+      lastAttempt: attempt
+        ? {
+            status: attempt.status,
+            startedAt: attempt.startedAt.toISOString(),
+            finishedAt: attempt.finishedAt?.toISOString() ?? null,
+            errorCode: attempt.errorCode,
+            problems: Array.isArray(details?.problems)
+              ? details.problems.filter((p): p is string => typeof p === 'string')
+              : [],
+          }
+        : null,
+      nextScheduledAt: new Date(nextUniverseRefreshAt(now().getTime())).toISOString(),
     });
   });
 
