@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CryptoRadar — página de vendas</title>
+<meta name="claude:search" content="Protótipo de página de vendas do CryptoRadar, plataforma informativa de análise técnica de criptomoedas. Tema escuro com um radar desenhado onde cada ativo aparece no setor de alta, baixa ou neutro. Seções de como funciona, metodologia aberta, planos ilustrativos, perguntas frequentes e lista de espera. Uma landing page de produto SaaS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: landing page de um produto sério de dados; confiante, sem promessa de ganho
+   IDEA   a tela de um radar de navegação: setores, anéis, varredura, cada ativo é um eco
+   PICTURE radar grande com os 50 ativos reais da foto de 08/12 (Swing), por direção e alinhamento
+   COLOUR fundo do app (azul-noite), ciano primário do app, verde alta, vermelho baixa, cinza neutro
+   TYPE   Space Grotesk 700 nos títulos + Inter no texto
+   LAYOUT laptop: título em cima à esquerda, radar grande à direita ocupando a altura; telefone: título, radar, botões */
+:root{color-scheme:dark;--bg:oklch(0.16 0.01 260);--bg2:oklch(0.19 0.012 260);--card:oklch(0.22 0.013 260);--ink:oklch(0.96 0.005 260);--mute:oklch(0.74 0.015 260);--line:oklch(0.32 0.012 260);--pri:oklch(0.82 0.11 210);--pri-ink:oklch(0.18 0.02 260);--up:oklch(0.76 0.16 155);--down:oklch(0.7 0.19 25);--flat:oklch(0.72 0.015 260);--warn:oklch(0.82 0.14 85)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.2vw,58px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:var(--pri)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,6vw,96px);padding-inline:max(5vw,16px)}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+.small{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.pri{background:var(--pri);color:var(--pri-ink)}
+.btn.pri:hover{background:oklch(0.88 0.1 210)}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:transparent}
+.btn.ghost:hover{border-color:var(--pri)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+/* navegação */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in oklch,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav .links a{color:var(--mute);text-decoration:none;font-size:15px;padding:8px 0}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero-txt{display:grid;gap:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.ticks{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:0;list-style:none;color:var(--mute);font-size:15px}
+.ticks li::before{content:"✓ ";color:var(--pri)}
+.radar{position:relative;aspect-ratio:1;width:100%;max-width:600px;justify-self:center}
+.radar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.radar svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:600 13px Inter,sans-serif}
+.sweep{transform-origin:50% 50%;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none}html{scroll-behavior:auto}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px;justify-content:center}
+.legend b{font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--flat)}
+/* faixa de números */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.facts div{background:var(--bg);padding:20px 22px;display:grid;gap:4px}
+.facts strong{font:700 clamp(26px,3vw,34px) "Space Grotesk",sans-serif;white-space:nowrap}
+.facts span{color:var(--mute);font-size:14px}
+/* seções */
+.head{display:grid;gap:14px;margin-bottom:36px;max-width:780px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:12px;align-content:start}
+.card .tf{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute);white-space:nowrap}
+/* exemplo de linha do radar */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.demo-top{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{font-size:14px;padding:6px 12px;border-radius:8px;color:var(--mute)}
+.tab.on{background:var(--bg);color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row b{font-family:"Space Grotesk",sans-serif}
+.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.val{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+.weights{display:grid;gap:10px}
+.w{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
+.w .bar{height:12px}
+.w .bar i{background:var(--pri)}
+.w span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.list{display:grid;gap:14px;padding:0;margin:0;list-style:none}
+.list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.list .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.ic.y{background:color-mix(in oklch,var(--pri) 20%,transparent);color:var(--pri)}
+.ic.n{background:color-mix(in oklch,var(--down) 18%,transparent);color:var(--down)}
+/* planos */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:18px;grid-template-rows:auto auto 1fr auto}
+.plan.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.price{font:700 40px "Space Grotesk",sans-serif;white-space:nowrap}
+.price small{font:400 15px Inter,sans-serif;color:var(--mute)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px}
+.plan li{padding-left:24px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--pri)}
+.plan li.soon::before{content:"◷";color:var(--warn)}
+.tag{justify-self:start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--pri);color:var(--pri-ink)}
+/* perguntas */
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 0;font:600 17px Inter,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--pri);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding:0 0 18px;color:var(--mute);max-width:70ch}
+/* lista de espera */
+.final{background:linear-gradient(160deg,oklch(0.24 0.04 220),var(--bg) 70%)}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+form{display:grid;gap:12px}
+label{font-size:14px;color:var(--mute)}
+input[type=email]{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute)}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pri);flex:none}
+.ok{display:none;padding:14px 16px;border-radius:10px;border:1px solid var(--up);color:var(--ink);background:color-mix(in oklch,var(--up) 12%,transparent)}
+.err{color:var(--down);font-size:14px;min-height:1.2em}
+/* aviso e rodapé */
+.disc{border:1px solid color-mix(in oklch,var(--warn) 45%,var(--line));background:color-mix(in oklch,var(--warn) 8%,transparent);border-radius:12px;padding:14px 18px;font-size:14px;color:var(--ink)}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px;padding:40px max(5vw,16px)}
+footer h3{font-size:15px;margin-bottom:10px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+footer a{color:var(--mute);text-decoration:none}
+footer a:hover{color:var(--ink)}
+.proto{background:var(--warn);color:oklch(0.2 0.03 85);text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+@media(max-width:900px){.hero .wrap,.split,.final .wrap{grid-template-columns:minmax(0,1fr)}.grid3,.plans{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .wrap>div:first-child{grid-column:1/-1}.radar{max-width:520px}}
+@media(max-width:600px){nav .links{display:none}.row{grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;padding:12px}.w{grid-template-columns:6.5em minmax(0,1fr) 2.6em}.radar svg text{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="proto">Protótipo de página de vendas. Planos e preços são ilustrativos e ainda não foram decididos.</div>
+
+<nav aria-label="Principal"><div class="wrap">
+  <a class="logo" href="#topo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--pri)" stroke-width="1.6"/><circle cx="13" cy="13" r="6" fill="none" stroke="var(--pri)" stroke-width="1.2" opacity=".6"/><path d="M13 13 L22 6" stroke="var(--pri)" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="16" r="2" fill="var(--up)"/></svg>CryptoRadar</a>
+  <div class="links"><a href="#como">Como funciona</a><a href="#metodo">Metodologia</a><a href="#planos">Planos</a><a href="#faq">Perguntas</a></div>
+  <a class="btn pri" href="#espera">Entrar na lista</a>
+</div></nav>
+
+<header class="band hero" id="topo"><div class="wrap">
+  <div class="hero-txt">
+    <h1>Veja para onde as evidências técnicas apontam, em dezenas de criptos de uma vez</h1>
+    <p class="lead">O CryptoRadar lê tendência, momento, volume, volatilidade e níveis de preço de cada ativo e mostra, em linguagem simples, se o quadro técnico está em alta, em baixa ou neutro. Com a conta toda aberta.</p>
+    <div class="cta"><a class="btn pri" href="#espera">Quero acesso antecipado</a><a class="btn ghost" href="#como">Ver como funciona</a></div>
+    <ul class="ticks"><li>Sem conectar sua exchange</li><li>Sem executar ordens</li><li>Metodologia publicada</li></ul>
+  </div>
+  <div>
+    <div class="radar" id="radar" role="img" aria-label="Radar com 50 criptomoedas da foto de 8 de dezembro de 2026, estratégia Swing: 33 em baixa, 2 em alta e 15 neutras. Quanto mais perto do centro, maior o alinhamento."></div>
+    <div class="legend"><span class="up">▲ <b>Alta</b> <span id="n-up"></span></span><span class="down">▼ <b>Baixa</b> <span id="n-down"></span></span><span class="flat">● <b>Neutro</b> <span id="n-flat"></span></span></div>
+    <p class="small" style="text-align:center;margin-top:6px">Dados reais da Binance Spot, estratégia Swing, análise de 08/12/2026 12:00 UTC. Mais perto do centro = mais alinhamento.</p>
+  </div>
+</div></header>
+
+<section class="band" style="padding-top:0" aria-label="Números"><div class="wrap">
+  <div class="facts">
+    <div><strong>3</strong><span>estratégias: Day, Swing e Position</span></div>
+    <div><strong>6</strong><span>categorias de evidência por ativo</span></div>
+    <div><strong>0–100</strong><span>escala de alinhamento, explicada fator a fator</span></div>
+    <div><strong>Todas</strong><span>as análises guardadas em histórico auditável</span></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="como"><div class="wrap">
+  <div class="head"><h2>Uma leitura para cada horizonte</h2><p class="lead">O mesmo ativo pode estar em baixa no curto prazo e em alta no longo. Por isso o radar analisa cada um em três estratégias, cada uma com seus próprios tempos gráficos.</p></div>
+  <div class="grid3">
+    <div class="card"><h3>Day Trade</h3><div class="tf"><span class="chip">gráfico principal 1h</span><span class="chip">gatilho 15m</span></div><p>Para quem acompanha o dia. Mostra o quadro das próximas horas, atualizado a cada nova vela.</p></div>
+    <div class="card"><h3>Swing Trade</h3><div class="tf"><span class="chip">gráfico principal 1d</span><span class="chip">gatilho 4h</span></div><p>Para quem olha a semana. Filtra o ruído do intradiário e destaca tendências de alguns dias.</p></div>
+    <div class="card"><h3>Position Trade</h3><div class="tf"><span class="chip">gráfico principal 1w</span><span class="chip">gatilho 1d</span></div><p>Para quem pensa em meses. Usa velas semanais e diárias para mostrar a direção de fundo.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div class="head" style="margin:0">
+    <h2>Tudo numa lista, ordenado pelo que está mais alinhado</h2>
+    <p class="lead">Cada linha diz a direção em texto, cor e ícone, a força do alinhamento e quanto dos dados estava disponível. Clicando no ativo, você vê o gráfico com médias móveis, suporte e resistência, os fatores que pesaram e um resumo em português claro.</p>
+    <p class="small">Favoritos e preferências ficam só no seu navegador. Nada sai do seu aparelho.</p>
+  </div>
+  <div class="demo" aria-label="Exemplo do radar">
+    <div class="demo-top"><span class="tab">Day</span><span class="tab on">Swing</span><span class="tab">Position</span><span class="tab" style="margin-left:auto">Ações tokenizadas</span></div>
+    <div id="rows"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="metodo"><div class="wrap split">
+  <div class="head" style="margin:0">
+    <h2>A conta fica à vista. Nada de caixa-preta.</h2>
+    <p class="lead">O alinhamento é uma soma ponderada de fatores técnicos conhecidos (médias móveis, RSI, MACD, Bandas de Bollinger, volume relativo e níveis de preço). Os pesos, os limiares e a versão do motor ficam publicados, e cada análise registra a versão que a gerou.</p>
+    <p class="small">Motor v1.0.0. Derivativos (open interest e funding) entram quando disponíveis; sem eles, a cobertura cai e isso aparece na tela.</p>
+  </div>
+  <div class="card"><h3>Peso de cada categoria</h3><div class="weights" id="weights"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap split" style="align-items:start">
+  <div class="card"><h3>O que você recebe</h3><ul class="list">
+    <li><span class="ic y">✓</span><span>Direção, força e cobertura de cada ativo nas três estratégias</span></li>
+    <li><span class="ic y">✓</span><span>Gráfico de velas com EMAs 21, 50 e 200 e os níveis usados na análise</span></li>
+    <li><span class="ic y">✓</span><span>Resumo em linguagem simples, gerado por regras fixas</span></li>
+    <li><span class="ic y">✓</span><span>Histórico de como o quadro mudou ao longo do tempo</span></li>
+    <li><span class="ic y">✓</span><span>Seção separada de ações tokenizadas, com o aviso próprio delas</span></li>
+  </ul></div>
+  <div class="card"><h3>O que o CryptoRadar não faz</h3><ul class="list">
+    <li><span class="ic n">✕</span><span>Não pede chave de API nem acesso à sua conta em corretora</span></li>
+    <li><span class="ic n">✕</span><span>Não compra, não vende e não executa ordens</span></li>
+    <li><span class="ic n">✕</span><span>Não dá sinal de compra ou venda nem recomendação de investimento</span></li>
+    <li><span class="ic n">✕</span><span>Não promete rentabilidade. Alinhamento não é chance de lucro</span></li>
+  </ul></div>
+</div></section>
+
+<section class="band alt" id="planos"><div class="wrap">
+  <div class="head"><h2>Comece grátis. Assine quando quiser mais.</h2><p class="lead">Proposta de planos para validação. Valores ilustrativos; nada é cobrado nesta fase.</p></div>
+  <div class="plans">
+    <div class="plan"><h3>Grátis</h3><div class="price">R$ 0</div><ul>
+      <li>Radar das três estratégias</li><li>Página de cada ativo com gráfico e fatores</li><li>Resumo em linguagem simples</li><li>Favoritos no navegador</li><li>Metodologia completa</li></ul>
+      <a class="btn ghost" href="#espera">Usar grátis</a></div>
+    <div class="plan hl"><span class="tag">Proposta principal</span><h3 style="margin-top:-6px">Pro</h3><div class="price">R$ 29 <small>/mês</small></div><ul>
+      <li>Tudo do Grátis</li><li>Conta com favoritos em todos os aparelhos</li><li>Histórico completo de cada ativo</li><li class="soon">Interpretação escrita por IA (em avaliação)</li><li class="soon">Dados de derivativos no score (em breve)</li></ul>
+      <a class="btn pri" href="#espera">Entrar na lista do Pro</a></div>
+    <div class="plan"><h3>Equipes</h3><div class="price">Sob consulta</div><ul>
+      <li>Tudo do Pro</li><li>Várias contas num só plano</li><li>Acesso à API de leitura</li><li>Suporte por e-mail</li></ul>
+      <a class="btn ghost" href="#espera">Falar com a gente</a></div>
+  </div>
+  <p class="small" style="margin-top:16px">◷ marca recursos planejados que ainda não estão disponíveis.</p>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap split" style="align-items:start">
+  <div class="head"><h2>Perguntas frequentes</h2><p class="lead">Ficou alguma dúvida? Deixe seu e-mail na lista de espera e responderemos.</p></div>
+  <div>
+    <details><summary>Alinhamento 62/100 em alta quer dizer que a moeda vai subir?</summary><p>Não. O número mede quanto as evidências técnicas concordam entre si na mesma direção. Não é probabilidade de lucro, e o mercado pode ir contra qualquer leitura técnica.</p></details>
+    <details><summary>Preciso conectar minha conta da Binance?</summary><p>Não. O CryptoRadar usa apenas dados públicos de mercado. Ele nunca pede chave de API, senha ou acesso a saldo.</p></details>
+    <details><summary>De onde vêm os dados e com que frequência atualizam?</summary><p>Das velas públicas da Binance Spot. A análise é refeita a cada nova vela do tempo gráfico de cada estratégia, e o preço exibido é o último fechamento de 15 minutos.</p></details>
+    <details><summary>Quais moedas aparecem no radar?</summary><p>Uma seleção dos pares mais líquidos negociados em USDT, revista periodicamente com critérios publicados na página de metodologia. Stablecoins e pares sem histórico suficiente ficam de fora.</p></details>
+    <details><summary>O que são as ações tokenizadas?</summary><p>Títulos tokenizados (bStocks) que acompanham ações americanas. Eles ficam numa seção separada, com aviso próprio: não dão posse direta da ação e a disponibilidade depende do país.</p></details>
+    <details><summary>Posso usar isso para decidir uma compra?</summary><p>O conteúdo é exclusivamente informativo e não é recomendação de investimento. Use como uma das fontes da sua própria análise e nunca invista o que não pode perder.</p></details>
+  </div>
+</div></section>
+
+<section class="band final" id="espera"><div class="wrap">
+  <div class="head" style="margin:0"><h2>Entre na lista de acesso antecipado</h2><p class="lead">Avisamos quando as contas abrirem e você ajuda a definir o plano Pro.</p></div>
+  <div class="card">
+    <form id="f" novalidate>
+      <label for="email">Seu e-mail</label>
+      <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+      <label class="chk"><input id="ok" type="checkbox"> Entendo que o CryptoRadar é informativo e não recomenda investimentos.</label>
+      <p class="err" id="err" aria-live="polite"></p>
+      <button class="btn pri" type="submit">Entrar na lista</button>
+    </form>
+    <div class="ok" id="done" role="status">Pronto, esse é o comportamento previsto. No protótipo nenhum e-mail é enviado nem guardado.</div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-block:28px"><div class="wrap">
+  <p class="disc" id="disc">Conteúdo exclusivamente informativo. Não é recomendação de investimento. O score de confluência mede o alinhamento de evidências técnicas e não representa probabilidade de lucro. Criptoativos são voláteis e podem causar perdas.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <div><a class="logo" href="#topo" style="margin-bottom:10px">CryptoRadar</a><p class="small">Inteligência de mercado de criptomoedas, exclusivamente informativa. Gráficos por <a href="https://www.tradingview.com/">TradingView Lightweight Charts</a>.</p></div>
+  <div><h3>Produto</h3><ul><li><a href="#como">Como funciona</a></li><li><a href="#metodo">Metodologia</a></li><li><a href="#planos">Planos</a></li></ul></div>
+  <div><h3>Ajuda</h3><ul><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#espera">Lista de espera</a></li><li><span class="small">Contato: a definir</span></li></ul></div>
+</div></footer>
+
+<script>
+{
+/* Foto real: radar_strategy_SWING_TRADE.json (apps/web/demo/snapshot), análise 2026-12-08 12:00 UTC */
+const D='DOGE b62 ADA b61 SOL b59 DASH b58 LTC b56 STRK u55 XRP b54 INIT u52 AVAX b51 SKY b51 SUI b51 BNB b50 BTC b49 ETH b49 XPL b48 ASTER b47 RENDER b47 PENGU b46 WLFI b45 ZEC b45 APT b43 QNT b43 FIL b42 ICP b42 WLD b42 LINK b41 POL b41 INJ b39 JUP b39 ONDO b39 TAO b39 TRUMP b35 ENA b32 DOT b30 TRX b30 ZRO n29 FET n28 BCH n25 ETHFI n24 TIA n21 HBAR n20 MMT n18 PEPE n16 PUMP n12 UNI n12 AAVE n11 XLM n10 ARB n7 JST n5 NEAR n5';
+const A=D.split(' ').reduce((o,t,i,a)=>{if(i%2===0)o.push({s:t,d:a[i+1][0],v:+a[i+1].slice(1)});return o},[]);
+const C={u:'var(--up)',b:'var(--down)',n:'var(--flat)'};
+/* setores: alta em cima à direita, baixa embaixo, neutro à esquerda (graus, 0 = topo, sentido horário) */
+const SEC={u:[0,120],b:[120,240],n:[240,360]};
+const NAME={u:'Alta',b:'Baixa',n:'Neutro'};
+const cnt=k=>A.filter(a=>a.d===k).length;
+document.getElementById('n-up').textContent=cnt('u');
+document.getElementById('n-down').textContent=cnt('b');
+document.getElementById('n-flat').textContent=cnt('n');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const pos=A.map(a=>{const[s,e]=SEC[a.d];return{...a,ang:s+8+rnd()*(e-s-16),r:0.1+0.86*(1-a.v/70)}});
+const box=document.getElementById('radar');
+const pt=(cx,cy,R,deg)=>{const t=(deg-90)*Math.PI/180;return[cx+R*Math.cos(t),cy+R*Math.sin(t)]};
+const arc=(cx,cy,R,a0,a1)=>{const[x0,y0]=pt(cx,cy,R,a0),[x1,y1]=pt(cx,cy,R,a1);return`M${cx},${cy}L${x0},${y0}A${R},${R} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}Z`};
+const draw=()=>{
+  const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26,small=W<420;
+  let g='<defs><radialGradient id="glow"><stop offset="0" stop-color="oklch(0.3 0.05 210)"/><stop offset="1" stop-color="oklch(0.18 0.015 260)"/></radialGradient><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--pri)" stop-opacity="0"/><stop offset="1" stop-color="var(--pri)" stop-opacity=".28"/></linearGradient></defs>';
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#glow)" stroke="var(--line)"/>`;
+  for(const k of['u','b','n']){const[s,e]=SEC[k];g+=`<path d="${arc(cx,cy,R,s,e)}" fill="${C[k]}" opacity=".07"/>`;const[a,b]=pt(cx,cy,R,s);g+=`<line x1="${cx}" y1="${cy}" x2="${a}" y2="${b}" stroke="var(--line)"/>`}
+  [0.25,0.5,0.75].forEach(f=>g+=`<circle cx="${cx}" cy="${cy}" r="${R*f}" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>`);
+  g+=`<g class="sweep"><path d="${arc(cx,cy,R,-40,0)}" fill="url(#sw)"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R}" stroke="var(--pri)" stroke-width="2" opacity=".8"/></g>`;
+  /* rótulos dos setores, na borda de fora */
+  for(const k of['u','b','n']){const[s,e]=SEC[k];const[x,y]=pt(cx,cy,R+14,(s+e)/2);g+=`<text x="${x}" y="${y+5}" text-anchor="middle" fill="${C[k]}" style="font-size:14px;font-weight:700">${NAME[k]}</text>`}
+  const top=new Set(A.slice().sort((p,q)=>q.v-p.v).filter((a,i,arr)=>a.d!=='b'||arr.filter(x=>x.d==='b').indexOf(a)<(small?3:5)).filter(a=>a.d!=='n'||a.v>=24).map(a=>a.s));
+  for(const p of pos){const[x,y]=pt(cx,cy,p.r*R,p.ang);const rr=3+p.v/14;
+    const sh=p.d==='u'?`<path d="M${x},${y-rr-1}L${x+rr},${y+rr*.8}L${x-rr},${y+rr*.8}Z" fill="${C.u}"/>`:p.d==='b'?`<path d="M${x},${y+rr+1}L${x+rr},${y-rr*.8}L${x-rr},${y-rr*.8}Z" fill="${C.b}"/>`:`<circle cx="${x}" cy="${y}" r="${rr*.8}" fill="${C.n}"/>`;
+    g+=`<g><title>${p.s}: ${NAME[p.d]} · alinhamento ${p.v}/100</title><circle cx="${x}" cy="${y}" r="${rr+5}" fill="${C[p.d]}" opacity=".14"/>${sh}</g>`;
+    if(top.has(p.s)){const right=x>=cx;g+=`<text x="${x+(right?rr+6:-rr-6)}" y="${y+4}" text-anchor="${right?'start':'end'}" fill="var(--ink)">${p.s} ${p.v}</text>`}}
+  g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--pri)"/>`;
+  box.innerHTML=`<svg aria-hidden="true">${g}</svg>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(box);
+
+/* linhas de exemplo: as mais alinhadas de cada direção na mesma foto */
+const P={DOGE:'0.049',STRK:'0.05165',SOL:'59.84',INIT:'0.165',BTC:'47,633.11',ETH:'1,446.92',BCH:'186.5'};
+const pick=['DOGE','STRK','SOL','INIT','BTC','ETH','BCH'].map(s=>A.find(a=>a.s===s));
+const ICON={u:'▲',b:'▼',n:'●'};const CLS={u:'up',b:'down',n:'flat'};
+document.getElementById('rows').innerHTML=pick.map(a=>`<div class="row"><b>${a.s}</b><div><div class="${CLS[a.d]}" style="font-size:14px;margin-bottom:4px">${ICON[a.d]} ${NAME[a.d]} · Alinhamento ${a.v}/100</div><div class="bar"><i style="width:${a.v}%;background:${C[a.d]}"></i></div></div><span class="val">$${P[a.s]}</span></div>`).join('')+'<div class="row small" style="display:block">Linhas reais da mesma foto. Preço: último fechamento de 15m em USDT.</div>';
+
+/* pesos do motor v1.0.0 (meta.json) */
+const WG=[['Tendência',.35],['Momento',.25],['Níveis',.2],['Derivativos',.2],['Volume',.1],['Volatilidade',.1]];
+document.getElementById('weights').innerHTML=WG.map(([n,w])=>`<div class="w"><span>${n}</span><div class="bar"><i style="width:${w/.35*100}%"></i></div><span>${w.toFixed(2).replace('.',',')}</span></div>`).join('');
+
+/* formulário: protótipo, nada é enviado */
+const f=document.getElementById('f'),err=document.getElementById('err');
+f.addEventListener('submit',e=>{e.preventDefault();const em=document.getElementById('email');
+  if(!em.value||!em.checkValidity()){err.textContent='Digite um e-mail válido.';em.focus();return}
+  if(!document.getElementById('ok').checked){err.textContent='Marque a confirmação para continuar.';return}
+  err.textContent='';f.style.display='none';document.getElementById('done').style.display='block'});
+}
+</script>
+</body>
+</html>
