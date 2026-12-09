@@ -12,6 +12,11 @@ export type DatabaseSslOptions =
       mode: 'verify-full';
       /** Caminho do certificado CA (ex.: prod-ca-2021.crt do Supabase). */
       caPath: string;
+    }
+  | {
+      mode: 'verify-full';
+      /** Conteúdo PEM do certificado CA (hospedagens sem arquivos, ex.: Railway). */
+      ca: string;
     };
 
 export interface CreatePrismaClientOptions {
@@ -45,7 +50,9 @@ export function buildPoolConfig(
     idleTimeoutMillis: 30_000,
     application_name: options.applicationName ?? 'cryptoradar',
     ssl:
-      ssl.mode === 'verify-full' ? { ca: readFile(ssl.caPath), rejectUnauthorized: true } : false,
+      ssl.mode === 'verify-full'
+        ? { ca: 'ca' in ssl ? ssl.ca : readFile(ssl.caPath), rejectUnauthorized: true }
+        : false,
   };
 }
 

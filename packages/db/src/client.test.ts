@@ -43,6 +43,18 @@ describe('buildPoolConfig', () => {
     });
   });
 
+  it('com verify-full aceita o CA como conteúdo, sem ler arquivo', () => {
+    const config = buildPoolConfig(
+      { databaseUrl: url, ssl: { mode: 'verify-full', ca: 'PEM' } },
+      {
+        readFile: () => {
+          throw new Error('não deveria ler arquivo');
+        },
+      },
+    );
+    expect(config.ssl).toEqual({ ca: 'PEM', rejectUnauthorized: true });
+  });
+
   it('falha de forma explícita se o arquivo CA não existir', () => {
     expect(() =>
       buildPoolConfig({

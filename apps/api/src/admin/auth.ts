@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth/minimal';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import type { PrismaClient } from '@cryptoradar/db';
+import { INTERNAL_CLIENT_IP_HEADER } from '../http/client-ip.ts';
 
 export interface AuthOptions {
   db: PrismaClient;
@@ -37,7 +38,14 @@ export function createAuth(options: AuthOptions) {
       maxPasswordLength: 128,
     },
     session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
-    advanced: { useSecureCookies: options.production },
+    advanced: {
+      useSecureCookies: options.production,
+      // O IP vem resolvido pela API (CLIENT_IP_HEADER ou conexão), nunca do
+      // x-forwarded-for enviado pelo visitante, que pode ser inventado.
+      ipAddress: { ipAddressHeaders: [INTERNAL_CLIENT_IP_HEADER] },
+    },
+    // Limite de tentativas da biblioteca (login: poucas por janela, por IP), em produção.
+    rateLimit: { enabled: options.production, storage: 'memory' },
     telemetry: { enabled: false },
   });
 }

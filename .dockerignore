@@ -1,0 +1,18 @@
+# Nunca enviar segredos nem artefatos locais para a imagem.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+certs/
+secrets/
+.git/
+**/node_modules/
+**/dist/
+**/dist-demo/
+coverage/
+packages/db/src/generated/
+apps/web/demo/
+reports/
+research_notes/

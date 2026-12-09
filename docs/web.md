@@ -59,8 +59,9 @@ pnpm --filter @cryptoradar/web dev      # desenvolvimento
 pnpm --filter @cryptoradar/web build    # arquivos estáticos em apps/web/dist
 ```
 
-A hospedagem será escolhida na Fase 6 (F5). Por ser SPA, o servidor estático
-precisa devolver `index.html` para rotas desconhecidas.
+Em produção a API entrega o site no mesmo endereço e devolve `index.html` para as
+rotas do React ([deploy-railway.md](deploy-railway.md)). Assim `VITE_API_BASE_URL`
+fica vazia e `API_CORS_ORIGINS` não é necessária.
 
 ## Testes
 
