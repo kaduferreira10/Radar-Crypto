@@ -20,7 +20,7 @@ do texto.
 
 ## Versionamento
 
-`RULES_VERSION` (hoje `1.0.0`) acompanha cada resumo. Mudou uma frase ou uma
+`RULES_VERSION` (hoje `1.1.0`; a 1.1.0 trocou "alta/baixa" por leitura positiva/negativa) acompanha cada resumo. Mudou uma frase ou uma
 regra, a versão sobe. Os limiares vêm de `ENGINE_CONFIG`, então o texto usa os
 mesmos cortes do motor.
 

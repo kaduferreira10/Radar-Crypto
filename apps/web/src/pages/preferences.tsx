@@ -119,7 +119,7 @@ export function PreferencesPage() {
             label="Estratégia"
             value={prefs.defaultStrategy}
             options={[
-              { value: null, label: 'Padrão (Swing)' },
+              { value: null, label: 'Padrão (Semanal)' },
               ...StrategySchema.options.map((s) => ({ value: s, label: STRATEGY_LABEL[s] })),
             ]}
             onChange={setDefaultStrategy}
@@ -135,7 +135,7 @@ export function PreferencesPage() {
             onChange={setDefaultAssetClass}
           />
           <p className="text-xs text-muted-foreground">
-            Um link com a estratégia ou a seção no endereço continua abrindo do jeito do link.
+            Um link com o horizonte ou a seção no endereço continua abrindo do jeito do link.
           </p>
         </CardContent>
       </Card>

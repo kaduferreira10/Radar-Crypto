@@ -241,7 +241,7 @@ export function ScoreHistoryChart({
         lineStyle: LineStyle.Dotted,
         lineWidth: 1,
         axisLabelVisible: false,
-        title: price > 0 ? `Alta ≥ ${threshold}` : `Baixa ≤ −${threshold}`,
+        title: price > 0 ? `Positivo ≥ ${threshold}` : `Negativo ≤ −${threshold}`,
       });
     }
     chart.timeScale().fitContent();

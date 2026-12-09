@@ -94,7 +94,7 @@ export function ComparePage() {
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
         title="Comparar"
-        description={`Até ${MAX_ASSETS} ativos lado a lado: as leituras das três estratégias e o mesmo contexto histórico. Não há ranking nem veredito: a comparação é sua.`}
+        description={`Até ${MAX_ASSETS} ativos lado a lado: as leituras dos três horizontes e o mesmo contexto histórico. Não há ranking nem veredito: a comparação é sua.`}
       />
       {meta.data && <DisclaimerNotice text={meta.data.disclaimer} />}
 
@@ -268,7 +268,7 @@ export function ComparePage() {
         </Card>
       )}
       <p className="text-xs text-muted-foreground">
-        O contexto histórico usa os últimos 90 candles fechados do timeframe principal da estratégia
+        O contexto histórico usa os últimos 90 candles fechados do timeframe principal do horizonte
         escolhida, calculado no navegador; não entra no score.
       </p>
     </div>

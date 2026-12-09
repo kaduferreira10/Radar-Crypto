@@ -257,7 +257,7 @@ describe('API pública v1', () => {
     // Resumo automático por regras (gratuito, sem IA), calculado da análise gravada.
     const summary = (body.analyses.SWING_TRADE as unknown as { summary: Record<string, unknown> })
       .summary;
-    expect(summary).toMatchObject({ kind: 'rules', version: '1.0.0' });
+    expect(summary).toMatchObject({ kind: 'rules', version: '1.1.0' });
     expect(String(summary.summary)).toContain('alinhamento 62/100');
     expect(body.analyses.DAY_TRADE).toBeNull();
     // Decimal sem notação exponencial (1e-8 quebraria a formatação no frontend).

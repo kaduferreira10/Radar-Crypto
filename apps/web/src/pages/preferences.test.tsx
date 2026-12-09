@@ -12,13 +12,13 @@ describe('Preferências (proposta 0010)', () => {
     stubApi({ '/v1/meta': () => ({ body: syntheticMeta(new Date().toISOString()) }) });
     renderAt('/preferencias');
     expect(await screen.findByText(/Guardadas só neste navegador/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Position' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mensal' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ações tokenizadas' }));
     expect(stored()).toMatchObject({
       defaultStrategy: 'POSITION_TRADE',
       defaultAssetClass: 'TOKENIZED_STOCK',
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Padrão (Swing)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Padrão (Semanal)' }));
     expect(stored()).toMatchObject({ defaultStrategy: null });
   });
 

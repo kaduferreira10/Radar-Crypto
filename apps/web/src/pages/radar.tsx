@@ -3,12 +3,11 @@ import {
   StrategySchema,
   TOKENIZED_STOCK_DISCLAIMER,
   type AssetClass,
-  type Direction,
   type Strategy,
 } from '@cryptoradar/core';
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUp, ArrowUpRight, Star } from 'lucide-react';
+import { ArrowDown, ArrowUp, Star } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { DirectionLabel, StrengthBar } from '../components/direction.tsx';
+import { DirectionLabel, LEANING_ICON, StrengthBar } from '../components/direction.tsx';
 import { FavoriteButton } from '../components/favorite.tsx';
 import { DisclaimerNotice } from '../components/notices.tsx';
 import {
@@ -151,7 +150,7 @@ export function RadarPage() {
           <span className="hidden sm:inline">
             Onde as evidências técnicas de cada ativo estão alinhadas, por quê, e com que cobertura.
             O alinhamento vai de 0 a 100 e <strong className="text-foreground">não</strong> é
-            probabilidade de alta nem de lucro.
+            probabilidade de valorização nem de lucro.
           </span>
         }
       />
@@ -176,7 +175,7 @@ export function RadarPage() {
           value={strategy}
           onValueChange={(v) => update('estrategia', paramOf(STRATEGY_PARAM, v as Strategy))}
         >
-          <TabsList aria-label="Estratégia" className="w-full md:w-auto">
+          <TabsList aria-label="Horizonte" className="w-full md:w-auto">
             {StrategySchema.options.map((s) => (
               <TabsTrigger key={s} value={s} className="flex-1 md:flex-none">
                 {STRATEGY_LABEL[s]}
@@ -191,9 +190,9 @@ export function RadarPage() {
           <p className="rounded-xl border border-dashed bg-card/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Só dados brutos.</strong> Ações tokenizadas
             representam valores mobiliários; por cautela regulatória, o CryptoRadar não publica
-            direção nem alinhamento delas, só preço, variação, cobertura e os valores de cada
-            indicador. Negociadas na Binance desde junho de 2026, ainda têm pouco histórico: a
-            estratégia Swing usa menos indicadores e a Position fica com dados insuficientes até
+            leitura nem alinhamento delas, só preço, variação, cobertura e os valores de cada
+            indicador. Negociadas na Binance desde junho de 2026, ainda têm pouco histórico: o
+            horizonte Semanal usa menos indicadores e o Mensal fica com dados insuficientes até
             acumular velas.
           </p>
         </>
@@ -228,7 +227,7 @@ export function RadarPage() {
                     Lista
                   </TabsTrigger>
                   <TabsTrigger value="mapa" className="h-7 text-xs">
-                    Mapa das 3 estratégias
+                    Mapa dos 3 horizontes
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
@@ -279,8 +278,8 @@ export function RadarPage() {
         {radar.data && view === 'lista' && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted-foreground">
-              {STRATEGY_LABEL[strategy]}: {HORIZON_LABEL[radar.data.horizon]} · motor v
-              {radar.data.engineVersion} · {items.length} ativos
+              Leitura do {HORIZON_LABEL[radar.data.horizon]} · motor v{radar.data.engineVersion} ·{' '}
+              {items.length} ativos
               {allWithoutDerivatives && (
                 <>
                   {' · '}
@@ -341,7 +340,7 @@ export function RadarPage() {
             {undirected.length > 0 && (
               <>
                 <p className="pt-3 text-xs text-muted-foreground">{UNDIRECTED_NOTE}</p>
-                <ul aria-label="Ativos sem direção" className="flex flex-col gap-2">
+                <ul aria-label="Ativos sem leitura" className="flex flex-col gap-2">
                   {undirected.map((item) => (
                     <RadarCard key={item.symbol} item={item} {...rowProps} />
                   ))}
@@ -356,7 +355,7 @@ export function RadarPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <SortHead label="Ativo" sortKey="nome" sort={sort} onSort={update} />
-                  {directional && <TableHead>Direção</TableHead>}
+                  {directional && <TableHead>Leitura</TableHead>}
                   {directional && (
                     <SortHead
                       label="Alinhamento"
@@ -482,8 +481,8 @@ const FILL: Record<(typeof DIRECTION_ORDER)[number] | 'NONE', string> = {
 
 /**
  * Panorama: regime de mercado (amplitude nas três estratégias), contagem da
- * estratégia aberta e os maiores alinhamentos. Só contagens e ordenações dos
- * dados já publicados (nada é recalculado); destaques não são recomendações.
+ * estratégia aberta. Só contagens dos dados já publicados (nada é recalculado).
+ * Não há lista de "destaques": ranquear ativos por leitura pareceria indicação.
  */
 function MarketOverview({
   items,
@@ -499,11 +498,6 @@ function MarketOverview({
   onStrategy: (s: Strategy) => void;
 }) {
   const current = marketBreadth(items);
-  const top = (d: Direction) =>
-    items
-      .filter((i) => i.direction === d && i.strength !== null)
-      .sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0))
-      .slice(0, 3);
 
   return (
     <section aria-label="Panorama" className="grid gap-3 lg:grid-cols-5">
@@ -511,8 +505,8 @@ function MarketOverview({
         <CardHeader className="pb-1 sm:pb-2">
           <CardTitle>Regime de mercado</CardTitle>
           <CardDescription>
-            Amplitude técnica do universo acompanhado: quantos ativos estão com evidências alinhadas
-            para cada lado. Regime = 60% ou mais dos ativos com direção numa mesma leitura.
+            Amplitude técnica do universo acompanhado: quantos ativos têm leitura positiva, negativa
+            ou neutra. Regime = 60% ou mais dos ativos com leitura numa mesma categoria.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -542,21 +536,21 @@ function MarketOverview({
           </ul>
         </CardContent>
       </Card>
-      <Card className="lg:col-span-2">
+      <Card className="lg:col-span-5">
         <CardHeader>
           <CardTitle>Panorama · {STRATEGY_LABEL[strategy]}</CardTitle>
           <CardDescription>
-            Direção das análises mais recentes ({HORIZON_LABEL[horizon]}).
+            Leitura das análises mais recentes ({HORIZON_LABEL[horizon]}).
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <dl className="grid grid-cols-4 gap-2 text-center sm:text-left">
             {(
               [
-                ['BULLISH', 'Em alta', 'text-bullish'],
+                ['BULLISH', 'Positivos', 'text-bullish'],
                 ['NEUTRAL', 'Neutros', 'text-foreground'],
-                ['BEARISH', 'Em baixa', 'text-bearish'],
-                ['NONE', 'Sem direção', 'text-muted-foreground'],
+                ['BEARISH', 'Negativos', 'text-bearish'],
+                ['NONE', 'Sem leitura', 'text-muted-foreground'],
               ] as const
             ).map(([k, label, color]) => (
               <div key={k} className="flex flex-col gap-0.5">
@@ -597,27 +591,14 @@ function MarketOverview({
           </dl>
         </CardContent>
       </Card>
-      <Card className="lg:col-span-3">
-        <CardHeader>
-          <CardTitle>Maior alinhamento agora</CardTitle>
-          <CardDescription>
-            Os ativos cujas evidências mais concordam entre si em cada direção. Não é recomendação.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          {(['BULLISH', 'BEARISH'] as const).map((d) => (
-            <Highlights key={d} direction={d} items={top(d)} strategy={strategy} />
-          ))}
-        </CardContent>
-      </Card>
     </section>
   );
 }
 
 function breadthColor(b: Breadth | null) {
   if (!b) return 'text-muted-foreground';
-  if (b.label === 'Amplitude de alta') return 'text-bullish';
-  if (b.label === 'Amplitude de baixa') return 'text-bearish';
+  if (b.label === 'Predomínio positivo') return 'text-bullish';
+  if (b.label === 'Predomínio negativo') return 'text-bearish';
   return 'text-foreground';
 }
 
@@ -636,55 +617,15 @@ function BreadthBar({ breadth }: { breadth: Breadth | null }) {
         ))}
       </span>
       <span className="text-[11px] text-muted-foreground tabular-nums">
-        {breadth.counts.BULLISH} alta · {breadth.counts.NEUTRAL} neutros · {breadth.counts.BEARISH}{' '}
-        baixa{breadth.counts.NONE > 0 ? ` · ${breadth.counts.NONE} sem direção` : ''}
+        {breadth.counts.BULLISH} positivos · {breadth.counts.NEUTRAL} neutros ·{' '}
+        {breadth.counts.BEARISH} negativos
+        {breadth.counts.NONE > 0 ? ` · ${breadth.counts.NONE} sem leitura` : ''}
       </span>
     </span>
   );
 }
 
-function Highlights({
-  direction,
-  items,
-  strategy,
-}: {
-  direction: Direction;
-  items: readonly RadarItem[];
-  strategy: Strategy;
-}) {
-  const title = direction === 'BULLISH' ? 'Em alta' : 'Em baixa';
-  return (
-    <div className="flex flex-col gap-1.5">
-      <DirectionLabel direction={direction} status="COMPLETE" className="text-xs">
-        {title}
-      </DirectionLabel>
-      {items.length === 0 ? (
-        <p className="py-2 text-xs text-muted-foreground">Nenhum ativo nesta direção agora.</p>
-      ) : (
-        <ol className="flex flex-col divide-y rounded-lg border">
-          {items.map((i) => (
-            <li key={i.symbol}>
-              <Link
-                to={assetHref(i.symbol, strategy)}
-                className="flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors hover:bg-secondary/50"
-              >
-                <span className="font-medium">{i.baseAsset}</span>
-                <span className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                  <span className={changeClass(i.price?.change24hPercent ?? null)}>
-                    {formatChange(i.price?.change24hPercent ?? null)}
-                  </span>
-                  <span className="font-medium text-foreground">{i.strength}/100</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  );
-}
-
-/** Intensidade da célula do mapa pela força do alinhamento (cor + número + seta). */
+/** Intensidade da célula do mapa pela força do alinhamento (cor + número + ícone de sinal). */
 function cellClass(item: RadarItem | undefined) {
   if (!item || item.direction === null || item.strength === null) return 'text-muted-foreground';
   if (item.direction === 'NEUTRAL') return 'bg-secondary text-foreground';
@@ -707,8 +648,6 @@ function cellClass(item: RadarItem | undefined) {
   return cn('text-foreground', item.direction === 'BULLISH' ? bull[step] : bear[step]);
 }
 
-const ARROW = { BULLISH: ArrowUpRight, BEARISH: ArrowDownRight, NEUTRAL: ArrowRight } as const;
-
 /** Mapa ativo × estratégia: as três leituras lado a lado, sem 150 cliques. */
 function StrategyHeatmap({
   radars,
@@ -725,13 +664,13 @@ function StrategyHeatmap({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs text-muted-foreground">
         <span>Score com sinal (−100 a +100). Mais forte = cor mais intensa. Toque para abrir.</span>
         <span className="flex items-center gap-3">
-          <Legend className="bg-bullish-fill/45">Alta</Legend>
+          <Legend className="bg-bullish-fill/45">Positivo</Legend>
           <Legend className="bg-secondary">Neutro</Legend>
-          <Legend className="bg-bearish-fill/45">Baixa</Legend>
+          <Legend className="bg-bearish-fill/45">Negativo</Legend>
         </span>
       </div>
       <div className="relative w-full overflow-x-auto">
-        <table aria-label="Mapa ativo × estratégia" className="w-full text-sm">
+        <table aria-label="Mapa ativo × horizonte" className="w-full text-sm">
           <thead className="bg-secondary/50 text-[11px] tracking-wide text-muted-foreground uppercase">
             <tr className="border-b">
               <th className="sticky left-0 z-10 bg-secondary px-4 py-2.5 text-left font-medium">
@@ -761,7 +700,7 @@ function StrategyHeatmap({
                 </th>
                 {StrategySchema.options.map((s, i) => {
                   const item = bySymbol[i]?.get(row.symbol);
-                  const Icon = item?.direction ? ARROW[item.direction] : null;
+                  const Icon = item?.direction ? LEANING_ICON[item.direction] : null;
                   return (
                     <td key={s} className="p-1">
                       {radars[i] === null ? (
@@ -773,7 +712,7 @@ function StrategyHeatmap({
                             item?.direction
                               ? `${DIRECTION_LABEL[item.direction]}, alinhamento ${item.strength}/100`
                               : item
-                                ? `sem direção (${STATUS_LABEL[item.status]})`
+                                ? `sem leitura (${STATUS_LABEL[item.status]})`
                                 : 'sem análise'
                           }`}
                           className={cn(
@@ -809,7 +748,7 @@ function Legend({ className, children }: { className: string; children: string }
 }
 
 const UNDIRECTED_NOTE =
-  'Sem direção publicada: os dados estão desatualizados ou as evidências não cobrem o mínimo de 60%.';
+  'Sem leitura publicada: os dados estão desatualizados ou as evidências não cobrem o mínimo de 60%.';
 
 interface RowProps {
   item: RadarItem;

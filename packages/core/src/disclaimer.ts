@@ -3,9 +3,11 @@
  * acompanhar qualquer exibição de análise, score ou interpretação de IA.
  */
 export const INFORMATIONAL_DISCLAIMER =
-  'Conteúdo exclusivamente informativo. Não é recomendação de investimento. ' +
-  'O score de confluência mede o alinhamento de evidências técnicas e não representa ' +
-  'probabilidade de lucro. Criptoativos são voláteis e podem causar perdas.';
+  'Conteúdo exclusivamente informativo e educacional. Não é recomendação, consultoria ' +
+  'nem análise de investimento, e não é oferta de compra ou venda de nenhum ativo. ' +
+  'Os dados descrevem o passado e não preveem preços: o score mede o alinhamento de ' +
+  'evidências técnicas e não representa probabilidade de lucro. Criptoativos são ' +
+  'voláteis e podem causar perdas. As decisões são suas.';
 
 /**
  * Proposta 0008 (S4): acompanha toda exibição de ação tokenizada (bStock),

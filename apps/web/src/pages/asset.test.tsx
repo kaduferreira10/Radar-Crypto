@@ -37,7 +37,7 @@ describe('Ativo', () => {
   it('mostra cartões, gráfico do timeframe principal com os níveis do motor e fatores', async () => {
     const calls = stubApi(routes());
     renderAt('/ativo/AAAUSDT?estrategia=swing');
-    expect(await screen.findByText('Alinhamento 62/100 · Alta')).toBeTruthy();
+    expect(await screen.findByText('Alinhamento 62/100 · Positivo')).toBeTruthy();
     expect(screen.getByLabelText('Aviso informativo')).toBeTruthy();
     // Swing ⇒ principal 1d; suporte do fator level_room; resistência indisponível.
     expect((await screen.findByTestId('candle-chart')).textContent).toBe('1d|95.5|null');
@@ -49,8 +49,8 @@ describe('Ativo', () => {
     expect(screen.getByText('Indisponível')).toBeTruthy();
     expect(screen.getAllByText('Sem análise ainda.')).toHaveLength(2);
     // Leitura geral: só a contagem dos sinais publicados.
-    expect(screen.getByText('Leitura geral · Swing')).toBeTruthy();
-    expect(screen.getByText('Concordância entre estratégias')).toBeTruthy();
+    expect(screen.getByText('Leitura geral · Semanal')).toBeTruthy();
+    expect(screen.getByText('Concordância entre horizontes')).toBeTruthy();
     expect(screen.getByText('110,10')).toBeTruthy();
     // Resumo automático por regras, rotulado como "sem IA".
     expect(screen.getByText('Swing (horizonte semanal): resumo sintético de teste.')).toBeTruthy();
@@ -96,7 +96,7 @@ describe('Ativo', () => {
     try {
       stubApi(routes());
       renderAt('/ativo/AAAUSDT?estrategia=swing');
-      await screen.findByText('Alinhamento 62/100 · Alta');
+      await screen.findByText('Alinhamento 62/100 · Positivo');
       expect(screen.getAllByText('Ver valores usados').length).toBeGreaterThan(0);
       expect(screen.getByText('Indisponível')).toBeTruthy();
       expect(screen.getByText('110,10')).toBeTruthy();
@@ -104,7 +104,7 @@ describe('Ativo', () => {
       expect(
         screen.getByText('Swing (horizonte semanal): resumo sintético de teste.'),
       ).toBeTruthy();
-      const favor = screen.getByLabelText('A favor da direção');
+      const favor = screen.getByLabelText('A favor da leitura');
       expect(favor.tagName).toBe('DETAILS');
       expect(favor.hasAttribute('open')).toBe(false);
     } finally {

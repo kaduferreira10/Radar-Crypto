@@ -35,20 +35,20 @@ describe('Radar: leituras derivadas', () => {
     renderAt('/?secao=acoes');
     expect(await screen.findByText('Só dados brutos.')).toBeTruthy();
     expect(await screen.findByText('AAAUSDT')).toBeTruthy();
-    expect(screen.queryByText('Alta')).toBeNull();
-    expect(screen.queryByText('Baixa')).toBeNull();
+    expect(screen.queryByText('Positivo')).toBeNull();
+    expect(screen.queryByText('Negativo')).toBeNull();
     expect(screen.queryByRole('meter')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Baixa' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Negativo' })).toBeNull();
   });
 
   it('o mapa ativo × estratégia mostra as três leituras e leva ao ativo', async () => {
     stubApi({ '/v1/meta': meta, '/v1/radar': () => ({ body: syntheticRadar() }) });
     renderAt('/?visao=mapa');
-    const table = await screen.findByRole('table', { name: 'Mapa ativo × estratégia' });
+    const table = await screen.findByRole('table', { name: 'Mapa ativo × horizonte' });
     const header = within(table)
       .getAllByRole('columnheader')
       .map((c) => c.textContent);
-    expect(header.join('|')).toMatch(/Day.*Swing.*Position/);
+    expect(header.join('|')).toMatch(/Diário.*Semanal.*Mensal/);
     const links = await within(table).findAllByRole('link', { name: /AAA/ });
     expect(links.some((l) => l.getAttribute('href')?.startsWith('/ativo/AAAUSDT'))).toBe(true);
   });
@@ -163,6 +163,12 @@ describe('Linguagem', () => {
     /sinal de (compra|venda)/i,
     /\bcompre\b|\bvenda agora\b/i,
     /lucro garantido/i,
+    // Produto informativo: "dados" e "monitoramento", nunca "sinais" ou "oportunidades".
+    /\bsinais\b/i,
+    /\boportunidades?\b/i,
+    /alta provável|baixa provável/i,
+    // Setas de direção sugerem para onde o preço vai; o score usa +, − e =.
+    /\b(ArrowUpRight|ArrowDownRight|TrendingUp|TrendingDown)\b/,
   ];
 
   it('nenhum texto da interface usa linguagem de recomendação', () => {

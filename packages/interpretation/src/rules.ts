@@ -8,14 +8,14 @@ import type { InterpretationInput, InterpretationOutput, Interpreter } from './t
  * já estão na análise e os limiares publicados do motor. Mudou uma frase ou
  * regra? Suba RULES_VERSION.
  */
-export const RULES_VERSION = '1.0.0';
+export const RULES_VERSION = '1.1.0';
 
 const T = ENGINE_CONFIG.thresholds;
 
 const STRATEGY_TEXT: Record<Strategy, string> = {
-  DAY_TRADE: 'Day (horizonte diário)',
-  SWING_TRADE: 'Swing (horizonte semanal)',
-  POSITION_TRADE: 'Position (horizonte mensal)',
+  DAY_TRADE: 'Horizonte diário',
+  SWING_TRADE: 'Horizonte semanal',
+  POSITION_TRADE: 'Horizonte mensal',
 };
 
 const FACTOR_NAME: Record<string, string> = {
@@ -37,7 +37,7 @@ const FLAG_TEXT: Record<string, string> = {
   sobrevendido: 'RSI em sobrevenda',
   fora_das_bandas: 'preço fora das Bandas de Bollinger',
   compressao:
-    'volatilidade comprimida (movimentos fortes costumam vir depois, em qualquer direção)',
+    'volatilidade comprimida (Bandas de Bollinger estreitas em relação ao histórico recente)',
   funding_alto: 'funding alto: muitas posições compradas no mercado futuro',
   funding_negativo: 'funding negativo: muitas posições vendidas no mercado futuro',
   dados_desatualizados: 'dados desatualizados',
@@ -93,12 +93,12 @@ function describe(id: string, tf: string, signal: number, v: Values): string {
       if (signal > 0)
         return (
           head +
-          `${n(rsi, 1)}, na faixa de ${T.rsi.bullishFrom} a ${T.rsi.overbought}, que favorece alta.`
+          `${n(rsi, 1)}, na faixa de ${T.rsi.bullishFrom} a ${T.rsi.overbought}, que conta como positivo no score.`
         );
       if (signal < 0)
         return (
           head +
-          `${n(rsi, 1)}, na faixa de ${T.rsi.oversold} a ${T.rsi.bearishTo}, que favorece baixa.`
+          `${n(rsi, 1)}, na faixa de ${T.rsi.oversold} a ${T.rsi.bearishTo}, que conta como negativo no score.`
         );
       if (rsi !== null && rsi >= T.rsi.overbought)
         return (
@@ -200,21 +200,21 @@ export function interpretByRules(input: InterpretationInput): InterpretationOutp
   const flat = available.length - up - down;
   const counts =
     `De ${available.length} ${available.length === 1 ? 'fator' : 'fatores'} com dados, ` +
-    `${up} ${up === 1 ? 'aponta' : 'apontam'} para alta, ${down} para baixa e ` +
+    `${up} ${up === 1 ? 'é positivo' : 'são positivos'}, ${down} ${down === 1 ? 'é negativo' : 'são negativos'} e ` +
     `${flat} ${flat === 1 ? 'é neutro' : 'são neutros'}.`;
   const strength = Math.abs(input.score ?? 0);
   const where = STRATEGY_TEXT[input.strategy];
 
   let summary: string;
   if (input.status === 'STALE') {
-    summary = `${where}: sem direção publicada, porque os dados estão desatualizados. ${counts}`;
+    summary = `${where}: sem leitura publicada, porque os dados estão desatualizados. ${counts}`;
   } else if (input.status === 'INSUFFICIENT_DATA') {
-    summary = `${where}: sem direção publicada, porque só ${input.coverage ?? 0}% do peso dos fatores tinha dados (mínimo ${T.minCoverage}%). ${counts}`;
+    summary = `${where}: sem leitura publicada, porque só ${input.coverage ?? 0}% do peso dos fatores tinha dados (mínimo ${T.minCoverage}%). ${counts}`;
   } else if (input.direction === 'BULLISH' || input.direction === 'BEARISH') {
-    const dir = input.direction === 'BULLISH' ? 'alta' : 'baixa';
-    summary = `${where}: as evidências técnicas estão alinhadas para ${dir}, com alinhamento ${strength}/100. ${counts}`;
+    const dir = input.direction === 'BULLISH' ? 'positiva' : 'negativa';
+    summary = `${where}: leitura ${dir} dos indicadores técnicos, com alinhamento ${strength}/100. Descreve dados passados, não indica o que fazer. ${counts}`;
   } else {
-    summary = `${where}: evidências divididas. O alinhamento de ${strength}/100 fica abaixo do mínimo de ${T.direction} para indicar direção. ${counts}`;
+    summary = `${where}: evidências divididas. O alinhamento de ${strength}/100 fica abaixo do mínimo de ${T.direction} para publicar uma leitura. ${counts}`;
   }
 
   const limitations: string[] = [];

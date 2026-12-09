@@ -146,15 +146,15 @@ export function AssetPage() {
       {!directional && (
         <p className="rounded-xl border border-dashed bg-card/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
           <strong className="text-foreground">Só dados brutos.</strong> Esta é uma ação tokenizada
-          (valor mobiliário). Por cautela regulatória, o CryptoRadar não publica direção,
-          alinhamento nem sinal por fator dela: só preço, cobertura, gráfico, contexto histórico e
-          os valores de cada indicador.
+          (valor mobiliário). Por cautela regulatória, o CryptoRadar não publica leitura,
+          alinhamento nem contribuição por fator dela: só preço, cobertura, gráfico, contexto
+          histórico e os valores de cada indicador.
         </p>
       )}
 
-      <section aria-label="Estratégias" className="flex flex-col gap-2">
-        <SectionTitle hint="Toque numa estratégia para ver os detalhes dela.">
-          {directional ? 'Análise por estratégia' : 'Dados por estratégia'}
+      <section aria-label="Horizontes" className="flex flex-col gap-2">
+        <SectionTitle hint="Toque num horizonte para ver os detalhes dele.">
+          {directional ? 'Análise por horizonte' : 'Dados por horizonte'}
         </SectionTitle>
         <div className="grid gap-3 md:grid-cols-3">
           {StrategySchema.options.map((s) => (
@@ -189,10 +189,10 @@ export function AssetPage() {
                   O que o radar disse e o que o preço fez · {STRATEGY_LABEL[strategy]}
                 </CardTitle>
                 <CardDescription>
-                  Score de −100 (evidências alinhadas para baixa) a +100 (para alta), com o
+                  Score de −100 (evidências todas negativas) a +100 (todas positivas), com o
                   fechamento de {principal ?? 'cada candle'} na escala da esquerda. Linhas
-                  pontilhadas: limiar de direção (±{threshold}). Inclui todas as análises do
-                  histórico, também as sem direção.
+                  pontilhadas: limiar de leitura (±{threshold}). Inclui todas as análises do
+                  histórico, também as sem leitura.
                 </CardDescription>
               </div>
               {history.data && history.data.items.length > 0 && (
@@ -235,7 +235,7 @@ export function AssetPage() {
             Gráfico {principal ?? ''} · {STRATEGY_LABEL[strategy]}
           </CardTitle>
           <CardDescription>
-            Timeframe principal da estratégia. Linhas tracejadas: suporte e resistência usados pelo
+            Timeframe principal do horizonte. Linhas tracejadas: suporte e resistência usados pelo
             motor nesta análise. As EMAs 21, 50 e 200 são calculadas no navegador só para
             visualização; os valores que entraram na análise estão na tabela de fatores.
           </CardDescription>
@@ -557,8 +557,8 @@ function ReadingCard({
                 <strong className="tabular-nums">
                   {agreeing} de {families.length}
                 </strong>{' '}
-                famílias de indicadores com dados apontam para {lean > 0 ? 'alta' : 'baixa'}, como o
-                score.
+                famílias de indicadores com dados têm leitura {lean > 0 ? 'positiva' : 'negativa'},
+                como o score.
               </p>
             )}
             <div
@@ -580,8 +580,8 @@ function ReadingCard({
             <dl className="grid grid-cols-4 gap-2 text-sm">
               {(
                 [
-                  ['Apontam alta', tally.up, 'text-bullish'],
-                  ['Apontam baixa', tally.down, 'text-bearish'],
+                  ['Positivos', tally.up, 'text-bullish'],
+                  ['Negativos', tally.down, 'text-bearish'],
                   ['Neutros', tally.flat, 'text-foreground'],
                   ['Sem dados', tally.none, 'text-muted-foreground'],
                 ] as const
@@ -595,14 +595,14 @@ function ReadingCard({
           </div>
           <div className="flex flex-col gap-2 border-t pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5">
             <h4 className="text-xs font-semibold text-muted-foreground">
-              Concordância entre estratégias
+              Concordância entre horizontes
             </h4>
             <p className="text-sm">
               {same
-                ? `As três estratégias apontam a mesma direção (${DIRECTION_LABEL[published[0]!.analysis!.direction!]}).`
+                ? `Os três horizontes têm a mesma leitura (${DIRECTION_LABEL[published[0]!.analysis!.direction!]}).`
                 : published.length < 2
-                  ? 'Ainda não há direção publicada em estratégias suficientes para comparar.'
-                  : 'As estratégias divergem: horizontes diferentes podem contar histórias diferentes.'}
+                  ? 'Ainda não há leitura publicada em horizontes suficientes para comparar.'
+                  : 'Os horizontes divergem: prazos diferentes podem contar histórias diferentes.'}
             </p>
             <ul className="flex flex-col divide-y rounded-lg border text-sm">
               {directions.map((d) => (
@@ -639,7 +639,7 @@ function ScoreCheckPanel({
 }) {
   const matches = check.score === analysis.score && check.coverage === analysis.coverage;
   const tfLine = (label: string, tf: typeof check.principal) =>
-    `${label} ${tf.tf}: Σ(peso × sinal) ÷ Σ(pesos com dado) = ${tf.score === null ? 'sem dados' : signedText(tf.score, 3)}`;
+    `${label} ${tf.tf}: Σ(peso × contribuição) ÷ Σ(pesos com dado) = ${tf.score === null ? 'sem dados' : signedText(tf.score, 3)}`;
   return (
     <details className="group rounded-lg border bg-secondary/30 text-sm">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 font-medium select-none [&::-webkit-details-marker]:hidden">
@@ -711,8 +711,8 @@ function FactorsSection({
         <CardTitle>Fatores da análise</CardTitle>
         <CardDescription>
           {directional
-            ? 'Cada fator dá um sinal de −1 a +1, multiplicado pelo peso. Fatores sem dados ficam fora da soma e reduzem a cobertura. Os valores são exatamente os usados pelo motor.'
-            : 'Valores de cada indicador exatamente como o motor os registrou. Para ações tokenizadas, o sinal de cada fator não é publicado.'}
+            ? 'Cada fator contribui com um valor de −1 a +1, multiplicado pelo peso. Fatores sem dados ficam fora da soma e reduzem a cobertura. Os valores são exatamente os usados pelo motor.'
+            : 'Valores de cada indicador exatamente como o motor os registrou. Para ações tokenizadas, a contribuição de cada fator não é publicada.'}
         </CardDescription>
         {check && weights && (
           <ScoreCheckPanel check={check} analysis={analysis} weights={weights} />
@@ -770,7 +770,7 @@ function FactorsSection({
                 <TableHead>Fator</TableHead>
                 <TableHead>Timeframe</TableHead>
                 <TableHead>Valores usados</TableHead>
-                {directional && <TableHead>Sinal</TableHead>}
+                {directional && <TableHead>Contribuição</TableHead>}
                 <TableHead className="text-right">Peso</TableHead>
               </TableRow>
             </TableHeader>

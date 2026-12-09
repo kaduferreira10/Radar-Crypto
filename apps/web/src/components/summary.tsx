@@ -11,8 +11,8 @@ export function SummaryCard({ summary }: { summary: Summary }) {
   const isAi = summary.kind === 'ai';
   const mobile = useIsMobile();
   const sections = [
-    ['A favor da direção', summary.supporting],
-    ['Contra a direção', summary.opposing],
+    ['A favor da leitura', summary.supporting],
+    ['Contra a leitura', summary.opposing],
     ['Neutros', summary.neutral],
     ['Limitações e alertas', summary.limitations],
   ] as const;
