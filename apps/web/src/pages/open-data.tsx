@@ -23,15 +23,15 @@ import { formatLocal, formatUtc } from '../lib/format.ts';
 const ENDPOINTS: readonly [string, string][] = [
   [
     'GET /v1/meta',
-    'Versão do motor, hash SHA-256 e configuração completa (pesos e limiares), estratégias e último sinal de vida da coleta.',
+    'Versão do motor, hash SHA-256 e configuração completa (pesos e limiares), horizontes e último registro de atividade da coleta.',
   ],
   [
     'GET /v1/radar?strategy=…&assetClass=…',
-    'Análise mais recente de cada ativo na estratégia (DAY_TRADE, SWING_TRADE ou POSITION_TRADE), com preço de 15m e variação em 24 h. assetClass = CRYPTO (padrão) ou TOKENIZED_STOCK.',
+    'Análise mais recente de cada ativo no horizonte (DAY_TRADE, SWING_TRADE ou POSITION_TRADE), com preço de 15m e variação em 24 h. assetClass = CRYPTO (padrão) ou TOKENIZED_STOCK.',
   ],
   [
     'GET /v1/assets/:symbol',
-    'Última análise de cada estratégia, com fatores, valores usados, janela de dados e resumo por regras.',
+    'Última análise de cada horizonte, com fatores, valores usados, janela de dados e resumo por regras.',
   ],
   [
     'GET /v1/assets/:symbol/history?strategy=…&limit=…&before=…',
@@ -125,7 +125,7 @@ export function OpenDataPage() {
           <ul className="list-disc space-y-1.5 pl-5 text-sm">
             <li>
               Na página de cada ativo, <strong>Exportar CSV</strong> baixa o histórico do score da
-              estratégia aberta, e <strong>Conferir o cálculo</strong> refaz a conta do score com os
+              horizonte aberto, e <strong>Conferir o cálculo</strong> refaz a conta do score com os
               fatores exibidos.
             </li>
             <li>

@@ -91,7 +91,7 @@ export function CalibrationPage() {
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
         title="Calibração"
-        description="O que o preço fez depois de cada leitura do radar, por faixa de alinhamento. Todas as análises com direção entram, inclusive as que não se confirmaram. É a prova pública do histórico, não uma taxa de acerto."
+        description="O que o preço fez depois de cada leitura do radar, por faixa de alinhamento. Todas as análises com leitura publicada entram, inclusive as que não se confirmaram. É a prova pública do histórico, não uma taxa de acerto."
       />
       <DisclaimerNotice text="Resultados passados não garantem resultados futuros. Esta página descreve o histórico publicado; não projeta retorno, não é recomendação e não considera custos, impostos ou liquidez." />
 
@@ -186,7 +186,7 @@ export function CalibrationPage() {
         <CardContent>
           <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
             <li>
-              Entram todas as análises com direção publicada (Alta, Baixa ou Neutro) das
+              Entram todas as análises com leitura publicada (Positivo, Negativo ou Neutro) das
               criptomoedas do radar atual, sem filtro e sem escolher exemplos.
             </li>
             <li>
@@ -198,11 +198,11 @@ export function CalibrationPage() {
               não são independentes e a dispersão importa tanto quanto a mediana.
             </li>
             <li>
-              O histórico guarda as últimas {HISTORY_LIMIT} análises por ativo e estratégia. A
+              O histórico guarda as últimas {HISTORY_LIMIT} análises por ativo e horizonte. A
               amostra cresce com o tempo; com pouco histórico, a página mostra “amostra
               insuficiente” em vez de números frágeis.
             </li>
-            <li>Ações tokenizadas não entram: para elas o radar não publica direção.</li>
+            <li>Ações tokenizadas não entram: para elas o radar não publica leitura.</li>
           </ul>
         </CardContent>
       </Card>

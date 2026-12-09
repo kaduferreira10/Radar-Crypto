@@ -63,7 +63,7 @@ describe('regime de mercado', () => {
       ...Array.from({ length: 6 }, () => item('BULLISH', 50, '2')),
       ...Array.from({ length: 4 }, () => item('BEARISH', -40, '-1')),
     ]);
-    expect(bull.label).toBe('Amplitude de alta');
+    expect(bull.label).toBe('Predomínio positivo');
     expect(bull.counts.BULLISH).toBe(6);
     expect(bull.medianChange24h).toBe(2);
     const mixed = marketBreadth([

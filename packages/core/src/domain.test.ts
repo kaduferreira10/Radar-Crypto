@@ -35,6 +35,7 @@ describe('domínio', () => {
 
   it('aviso informativo deixa claro que score não é probabilidade de lucro', () => {
     expect(INFORMATIONAL_DISCLAIMER).toMatch(/não representa probabilidade de lucro/);
-    expect(INFORMATIONAL_DISCLAIMER).toMatch(/Não é recomendação de investimento/);
+    expect(INFORMATIONAL_DISCLAIMER).toMatch(/Não é recomendação, consultoria/);
+    expect(INFORMATIONAL_DISCLAIMER).toMatch(/não preveem preços/);
   });
 });

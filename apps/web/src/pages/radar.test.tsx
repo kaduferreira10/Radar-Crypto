@@ -18,15 +18,15 @@ describe('Radar', () => {
     const rows = await screen.findAllByRole('row');
     const text = rows.map((r) => r.textContent ?? '');
     const iAAA = text.findIndex((t) => t.includes('AAAUSDT'));
-    const iSep = text.findIndex((t) => t.includes('Sem direção publicada'));
+    const iSep = text.findIndex((t) => t.includes('Sem leitura publicada'));
     const iCCC = text.findIndex((t) => t.includes('CCCUSDT'));
     expect(iAAA).toBeGreaterThan(0);
     expect(iSep).toBeGreaterThan(iAAA);
     expect(iCCC).toBeGreaterThan(iSep);
-    expect(text[iCCC]).toContain('Sem direção: Dados desatualizados');
+    expect(text[iCCC]).toContain('Sem leitura: Dados desatualizados');
 
     const aaa = rows[iAAA]!;
-    expect(within(aaa).getByText('Alta')).toBeTruthy();
+    expect(within(aaa).getByText('Positivo')).toBeTruthy();
     expect(within(aaa).getByText('62/100')).toBeTruthy();
     expect(within(aaa).getByText('64.250,50')).toBeTruthy(); // tickSize 0.01
     expect(within(aaa).getByText('12:00 UTC', { exact: false })).toBeTruthy(); // fechamento 15m
@@ -34,7 +34,7 @@ describe('Radar', () => {
     expect(within(aaa).getByRole('meter').getAttribute('aria-valuenow')).toBe('62');
   });
 
-  it('mostra o panorama só com contagens dos dados publicados e os maiores alinhamentos', async () => {
+  it('mostra o panorama só com contagens, sem lista de destaques', async () => {
     stubApi({
       '/v1/meta': () => ({ body: syntheticMeta(freshBeat()) }),
       '/v1/radar': () => ({ body: syntheticRadar() }),
@@ -44,12 +44,12 @@ describe('Radar', () => {
     const count = (label: string) =>
       within(panorama).getByText(label, { selector: 'dt' }).closest('div')?.querySelector('dd')
         ?.textContent;
-    expect(count('Em alta')).toBe('1');
-    expect(count('Em baixa')).toBe('1');
-    expect(count('Sem direção')).toBe('1');
-    expect(within(panorama).getByText('Não é recomendação.', { exact: false })).toBeTruthy();
-    const link = within(panorama).getByRole('link', { name: /AAA/ });
-    expect(link.getAttribute('href')).toBe('/ativo/AAAUSDT?estrategia=swing');
+    expect(count('Positivos')).toBe('1');
+    expect(count('Negativos')).toBe('1');
+    expect(count('Sem leitura')).toBe('1');
+    // Sem ranking de ativos por leitura: pareceria indicação.
+    expect(within(panorama).queryByText('Maior alinhamento agora')).toBeNull();
+    expect(within(panorama).queryByRole('link', { name: /AAA/ })).toBeNull();
   });
 
   it('no celular mostra um cartão por ativo em vez da tabela', async () => {
@@ -69,7 +69,7 @@ describe('Radar', () => {
       const list = await screen.findByRole('list', { name: 'Ativos' });
       expect(within(list).getByText('AAAUSDT')).toBeTruthy();
       expect(within(list).getByText('62/100')).toBeTruthy();
-      expect(screen.getByRole('list', { name: 'Ativos sem direção' })).toBeTruthy();
+      expect(screen.getByRole('list', { name: 'Ativos sem leitura' })).toBeTruthy();
       expect(screen.queryByRole('table')).toBeNull();
     } finally {
       window.matchMedia = original;
@@ -96,13 +96,13 @@ describe('Radar', () => {
     });
     renderAt('/');
     await screen.findByText('AAAUSDT');
-    fireEvent.click(screen.getByRole('button', { name: 'Baixa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Negativo' }));
     await waitFor(() => expect(screen.queryByText('AAAUSDT')).toBeNull());
     expect(screen.getByText('BBBUSDT')).toBeTruthy();
     expect(screen.queryByText('CCCUSDT')).toBeNull();
 
     // Radix Tabs troca de aba no mousedown.
-    const day = screen.getByRole('tab', { name: 'Day' });
+    const day = screen.getByRole('tab', { name: 'Diário' });
     fireEvent.mouseDown(day, { button: 0 });
     await waitFor(() => expect(calls).toContain('/v1/radar?strategy=DAY_TRADE'));
   });

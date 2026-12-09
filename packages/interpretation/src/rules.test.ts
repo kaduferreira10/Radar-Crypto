@@ -64,13 +64,15 @@ describe('resumo por regras', () => {
   it('separa evidências a favor, contra, neutras e limitações', () => {
     const out = interpretByRules(base());
     expect(out.summary).toBe(
-      'Swing (horizonte semanal): as evidências técnicas estão alinhadas para alta, com alinhamento 62/100. ' +
-        'De 3 fatores com dados, 1 aponta para alta, 1 para baixa e 1 é neutro.',
+      'Horizonte semanal: leitura positiva dos indicadores técnicos, com alinhamento 62/100. Descreve dados passados, não indica o que fazer. ' +
+        'De 3 fatores com dados, 1 é positivo, 1 é negativo e 1 é neutro.',
     );
     expect(out.supporting).toEqual([
       'Médias de 21 e 50 (1d): preço (110) acima da EMA 21 (105), e a EMA 21 acima da EMA 50 (100).',
     ]);
-    expect(out.opposing).toEqual(['RSI (4h): 40,5, na faixa de 30 a 45, que favorece baixa.']);
+    expect(out.opposing).toEqual([
+      'RSI (4h): 40,5, na faixa de 30 a 45, que conta como negativo no score.',
+    ]);
     expect(out.neutral).toEqual(['MACD (1d): histograma zerado.']);
     expect(out.limitations).toEqual([
       'Cobertura de 83%: parte dos fatores não tinha dados.',
@@ -82,7 +84,7 @@ describe('resumo por regras', () => {
 
   it('explica a ausência de direção', () => {
     expect(interpretByRules(base({ status: 'STALE', direction: null })).summary).toContain(
-      'sem direção publicada, porque os dados estão desatualizados',
+      'sem leitura publicada, porque os dados estão desatualizados',
     );
     expect(
       interpretByRules(base({ status: 'INSUFFICIENT_DATA', direction: null, coverage: 50 }))

@@ -9,8 +9,9 @@ import type { AnalysisStatus } from './api.ts';
 
 /**
  * Formatação para exibição. Regras da proposta 0003 (F4):
- * - o score aparece como "Alinhamento 62/100 · Alta": nunca "%", "probabilidade",
- *   "chance" ou "sinal de compra/venda";
+ * - o score aparece como "Alinhamento 62/100 · Positivo": nunca "%", "probabilidade",
+ *   "chance", "sinal de compra/venda", setas de direção nem "alta/baixa" como leitura
+ *   (o score é descrito como leitura positiva, negativa ou neutra dos indicadores);
  * - preços seguem o tickSize do instrumento SEM arredondar o valor exato da API;
  * - horários em UTC e no horário local, sempre indicados.
  */
@@ -64,8 +65,8 @@ export function formatChange(percent: string | null): string {
 }
 
 export const DIRECTION_LABEL: Record<Direction, string> = {
-  BULLISH: 'Alta',
-  BEARISH: 'Baixa',
+  BULLISH: 'Positivo',
+  BEARISH: 'Negativo',
   NEUTRAL: 'Neutro',
 };
 
@@ -77,9 +78,9 @@ export const STATUS_LABEL: Record<AnalysisStatus, string> = {
 };
 
 export const STRATEGY_LABEL: Record<Strategy, string> = {
-  DAY_TRADE: 'Day',
-  SWING_TRADE: 'Swing',
-  POSITION_TRADE: 'Position',
+  DAY_TRADE: 'Diário',
+  SWING_TRADE: 'Semanal',
+  POSITION_TRADE: 'Mensal',
 };
 
 export const HORIZON_LABEL: Record<Horizon, string> = {

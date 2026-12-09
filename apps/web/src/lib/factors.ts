@@ -22,7 +22,7 @@ export const FACTOR_INFO: Record<string, FactorInfo> = {
   trend_stack: {
     category: 'trend',
     label: 'Preço, EMA 21 e EMA 50 empilhados',
-    description: 'Preço > EMA 21 > EMA 50 favorece alta; a ordem inversa, baixa.',
+    description: 'Preço > EMA 21 > EMA 50 conta como positivo; a ordem inversa, como negativo.',
   },
   trend_long: {
     category: 'trend',
@@ -42,12 +42,13 @@ export const FACTOR_INFO: Record<string, FactorInfo> = {
   rsi_zone: {
     category: 'momentum',
     label: 'Zona do RSI 14',
-    description: 'Entre 55 e 70 favorece alta; entre 30 e 45, baixa. Extremos não pontuam.',
+    description:
+      'Entre 55 e 70 conta como positivo; entre 30 e 45, como negativo. Extremos não pontuam.',
   },
   macd_hist: {
     category: 'momentum',
     label: 'Histograma do MACD',
-    description: 'Sinal e aceleração do histograma.',
+    description: 'Valor (positivo ou negativo) e aceleração do histograma.',
   },
   bb_position: {
     category: 'volatility',
@@ -57,7 +58,7 @@ export const FACTOR_INFO: Record<string, FactorInfo> = {
   volume_confirm: {
     category: 'volume',
     label: 'Confirmação por volume',
-    description: 'Volume relativo ≥ 1,5 confirma a direção do último candle.',
+    description: 'Volume relativo ≥ 1,5 acompanha o sentido do último candle.',
   },
   level_room: {
     category: 'levels',
@@ -67,12 +68,12 @@ export const FACTOR_INFO: Record<string, FactorInfo> = {
   oi_price: {
     category: 'derivatives',
     label: 'Open interest vs. preço (24 h)',
-    description: 'Open interest subindo ≥ 3% confirma a direção do preço.',
+    description: 'Open interest subindo ≥ 3% acompanha o sentido do preço.',
   },
   funding_extreme: {
     category: 'derivatives',
     label: 'Funding extremo',
-    description: 'Funding muito alto ou negativo indica posições lotadas (sinal contrário).',
+    description: 'Funding muito alto ou negativo indica posições lotadas (leitura contrária).',
   },
 };
 
@@ -113,8 +114,8 @@ export function formatFactorValue(key: string, value: number | null): string {
 
 export function signalLabel(signal: number | null): string {
   if (signal === null) return 'Indisponível';
-  if (signal > 0) return signal >= 1 ? 'Alta' : 'Alta fraca';
-  if (signal < 0) return signal <= -1 ? 'Baixa' : 'Baixa fraca';
+  if (signal > 0) return signal >= 1 ? 'Positivo' : 'Positivo fraco';
+  if (signal < 0) return signal <= -1 ? 'Negativo' : 'Negativo fraco';
   return 'Neutro';
 }
 

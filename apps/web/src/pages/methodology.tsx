@@ -79,19 +79,23 @@ export function MethodologyPage() {
         <CardContent className="flex flex-col gap-2 text-sm">
           <p>
             O score de confluência vai de −100 a +100 e mede{' '}
-            <strong>quanto as evidências técnicas apontam na mesma direção</strong>. No radar ele
-            aparece como “Alinhamento N/100” junto da direção (Alta, Baixa ou Neutro).
+            <strong>quanto as evidências técnicas concordam entre si</strong>. No radar ele aparece
+            como “Alinhamento N/100” junto da leitura (Positivo, Negativo ou Neutro), que é só o
+            sinal matemático do score: descreve dados passados e não indica para onde o preço vai.
           </p>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-            <li>Não é probabilidade de alta, de queda ou de lucro.</li>
-            <li>Não é recomendação de compra ou de venda, nem promessa de retorno.</li>
+            <li>Não é previsão nem probabilidade de alta, de queda ou de lucro.</li>
+            <li>
+              Não é recomendação, consultoria nem análise de valores mobiliários, e não promete
+              retorno.
+            </li>
             <li>
               Um alinhamento alto pode coexistir com uma queda logo em seguida: o mercado pode
               contrariar qualquer leitura técnica.
             </li>
             <li>
               Toda análise fica registrada no histórico, inclusive as que falharam ou ficaram sem
-              direção.
+              leitura.
             </li>
           </ul>
         </CardContent>
@@ -106,29 +110,29 @@ export function MethodologyPage() {
             <CardContent className="flex flex-col gap-3 text-sm">
               <ol className="list-decimal space-y-1 pl-5">
                 <li>
-                  Cada estratégia analisa dois timeframes: o principal (peso{' '}
+                  Cada horizonte analisa dois timeframes: o principal (peso{' '}
                   {num(config.data.timeframeWeights.principal)}) e o de gatilho (peso{' '}
                   {num(config.data.timeframeWeights.trigger)}), com até{' '}
                   {config.data.candlesPerTimeframe} candles fechados cada.
                 </li>
                 <li>
-                  Em cada timeframe, cada fator dá um sinal de −1 a +1. O peso de cada categoria é
-                  dividido igualmente entre os seus fatores.
+                  Em cada timeframe, cada fator contribui com um valor de −1 a +1. O peso de cada
+                  categoria é dividido igualmente entre os seus fatores.
                 </li>
                 <li>
-                  Em cada timeframe: soma ponderada dos sinais ÷ soma dos pesos dos fatores
+                  Em cada timeframe: soma ponderada das contribuições ÷ soma dos pesos dos fatores
                   disponíveis. Score = 100 × ({num(config.data.timeframeWeights.principal)} ×
                   principal + {num(config.data.timeframeWeights.trigger)} × gatilho), arredondado.
                 </li>
                 <li>
                   <strong>Cobertura</strong> = parte do peso total cujos fatores tinham dados.
-                  Abaixo de {config.data.thresholds.minCoverage}% não há direção (“evidências
+                  Abaixo de {config.data.thresholds.minCoverage}% não há leitura (“evidências
                   insuficientes”).
                 </li>
                 <li>
-                  Direção: Alta com score ≥ {config.data.thresholds.direction}, Baixa com score ≤ −
-                  {config.data.thresholds.direction}; entre os dois, Neutro. Dados desatualizados
-                  também ficam sem direção.
+                  Leitura: Positivo com score ≥ {config.data.thresholds.direction}, Negativo com
+                  score ≤ −{config.data.thresholds.direction}; entre os dois, Neutro. Dados
+                  desatualizados também ficam sem leitura.
                 </li>
               </ol>
             </CardContent>
@@ -239,18 +243,18 @@ export function MethodologyPage() {
         <CardContent className="flex flex-col gap-2 text-sm">
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
-              <strong>Regime de mercado:</strong> entre os ativos com direção publicada, se{' '}
-              {Math.round(BREADTH_MAJORITY * 100)}% ou mais estão numa mesma direção, o regime leva
-              esse nome (amplitude de alta, de baixa ou predomínio neutro); senão, é “leitura
-              mista”. Se menos da metade dos ativos tem direção, a leitura é “incompleta”.
+              <strong>Regime de mercado:</strong> entre os ativos com leitura publicada, se{' '}
+              {Math.round(BREADTH_MAJORITY * 100)}% ou mais estão numa mesma leitura, o regime leva
+              esse nome (predomínio positivo, negativo ou neutro); senão, é “leitura mista”. Se
+              menos da metade dos ativos tem leitura, ela é “incompleta”.
             </li>
             <li>
               <strong>Mudanças:</strong> comparação da análise mais recente com a anterior (ou com a
               mais próxima de 24 h ou 7 dias antes), lida do histórico.
             </li>
             <li>
-              <strong>Calibração:</strong> para cada análise com direção, a variação do fechamento
-              do timeframe principal até 1 dia (Day), 1 semana (Swing) ou 4 semanas (Position)
+              <strong>Calibração:</strong> para cada análise com leitura, a variação do fechamento
+              do timeframe principal até 1 dia (Diário), 1 semana (Semanal) ou 4 semanas (Mensal)
               depois, agrupada por faixa de score. Estatísticas só com {MIN_SAMPLE} análises ou mais
               por faixa. Não é taxa de acerto.
             </li>
@@ -262,7 +266,7 @@ export function MethodologyPage() {
             </li>
             <li>
               <strong>Ações tokenizadas:</strong> o site mostra só os dados brutos delas, sem
-              direção, alinhamento nem sinal por fator, por cautela regulatória.
+              leitura, alinhamento nem contribuição por fator, por cautela regulatória.
             </li>
           </ul>
         </CardContent>

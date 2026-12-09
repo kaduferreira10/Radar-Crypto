@@ -20,9 +20,15 @@ SPA estática em React 19 + Vite 8 + Tailwind 4, tema claro (design system abaix
 
 ## Regras de apresentação (F4)
 
-- O score aparece como "Alinhamento 62/100 · Alta". Nunca "%", "probabilidade",
-  "chance" nem "sinal de compra/venda" (há teste para isso).
-- A direção aparece em texto, cor e ícone; a cor nunca é o único indicador.
+- O score aparece como "Alinhamento 62/100 · Positivo". A leitura é só o sinal
+  matemático do score (Positivo, Negativo ou Neutro): nunca "Alta/Baixa" como
+  leitura, "%", "probabilidade", "chance", "sinal de compra/venda", "sinais" ou
+  "oportunidades" (há teste para isso).
+- A leitura aparece em texto, cor e ícone (+, −, =); a cor nunca é o único
+  indicador. Não há setas de direção, que sugerem para onde o preço vai.
+- Os horizontes aparecem como Diário, Semanal e Mensal (no código e na API
+  continuam `DAY_TRADE`, `SWING_TRADE`, `POSITION_TRADE` e `?estrategia=`).
+- Não há lista de "destaques" ou ranking de ativos por leitura.
 - O aviso informativo fica visível no topo do radar, do ativo e da metodologia, e
   também no rodapé.
 - Preços formatados pelo `tickSize`, sem arredondar o valor exato vindo da API.
@@ -116,9 +122,9 @@ Tokens em `src/index.css` (variáveis CSS lidas pelo Tailwind via `@theme`):
 
 São **apresentação** dos dados já publicados, sem cálculo novo:
 
-- Radar: contagem das direções da estratégia, quantos ativos subiram ou caíram
-  em 24 h e os 3 maiores alinhamentos de cada direção (com o aviso "Não é
-  recomendação").
+- Radar: contagem das leituras do horizonte (positivos, neutros, negativos, sem
+  leitura), mediana da variação em 24 h e dispersão dos scores. A lista "Maior
+  alinhamento agora" foi retirada em dez/2026 (adequação a produto informativo).
 - Ativo: contagem dos fatores por sinal (alta, baixa, neutro, indisponível) e
   as direções das três estratégias lado a lado. O texto deixa claro que a
   contagem não é o score (o score pondera os fatores).
@@ -162,8 +168,15 @@ existentes. Motor, API, Binance e Supabase não mudaram.
 - **Barra de alinhamento:** divergente a partir do zero (direita para score
   positivo, esquerda para negativo); `aria-valuenow` continua sendo a força.
 - **Linguagem:** um teste varre o código da interface e falha se encontrar
-  termos de recomendação, como "oportunidade de compra", "ponto de entrada" ou
-  "sinal de compra/venda".
+  termos de recomendação, como "oportunidade(s)", "sinais", "ponto de entrada",
+  "sinal de compra/venda" ou ícones de seta de direção.
+
+## Termos de uso e privacidade
+
+Páginas `/termos` e `/privacidade` (`src/pages/legal.tsx`), com links no rodapé e
+em "Mais". Os dados do responsável ficam em `src/lib/legal.ts`; enquanto houver
+campo "[preencher", as páginas mostram uma faixa de rascunho. Ver
+[legal.md](legal.md).
 
 ## Modo demonstração (foto dos dados)
 
@@ -177,6 +190,8 @@ pnpm --filter @cryptoradar/web exec tsx scripts/snapshot.ts http://localhost:399
 ```
 
 - O script grava as respostas exatamente como a API devolveu, sem alterar valores.
+  Exceção: em dez/2026 os textos do aviso informativo e do resumo por regras da
+  foto foram atualizados para a versão 1.1.0 das regras (só texto, nenhum número).
 - Uma faixa no topo informa que é uma foto, o horário em que foi tirada e que não
   se atualiza. A navegação fica em memória (sem URLs próprias).
 - Os dados vêm do banco local (só Spot neste ambiente, sem derivativos).

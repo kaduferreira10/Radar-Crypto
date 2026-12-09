@@ -1,5 +1,5 @@
 import { StrategySchema, type Direction, type Strategy } from '@cryptoradar/core';
-import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { DisclaimerNotice } from '../components/notices.tsx';
 import {
@@ -131,7 +131,7 @@ export function ChangesPage() {
             aria-pressed={onlyFlips}
             onClick={() => update('direcao', onlyFlips ? null : 'mudou')}
           >
-            Só mudanças de direção
+            Só mudanças de leitura
           </Button>
         </div>
       </div>
@@ -141,7 +141,7 @@ export function ChangesPage() {
           id="lista-mudancas"
           hint={
             progress.complete
-              ? `${flips} mudança(s) de direção · ${rows.length} ativos com análise anterior no período`
+              ? `${flips} mudança(s) de leitura · ${rows.length} ativos com análise anterior no período`
               : undefined
           }
         >
@@ -167,7 +167,7 @@ export function ChangesPage() {
         {radar.data && progress.complete && rows.length === 0 && (
           <EmptyState>
             {onlyFlips
-              ? 'Nenhuma mudança de direção no período.'
+              ? 'Nenhuma mudança de leitura no período.'
               : 'Ainda não há análise anterior no período para comparar.'}
           </EmptyState>
         )}
@@ -237,8 +237,8 @@ export function ChangesPage() {
           </Card>
         )}
         <p className="text-xs text-muted-foreground">
-          Só criptomoedas: para ações tokenizadas o radar não publica direção. O histórico de cada
-          ativo traz as últimas 500 análises da estratégia.
+          Só criptomoedas: para ações tokenizadas o radar não publica leitura. O histórico de cada
+          ativo traz as últimas 500 análises do horizonte.
         </p>
       </section>
     </div>
@@ -266,7 +266,7 @@ function Reading({ direction, score }: { direction: Direction | null; score: num
   return (
     <span className="inline-flex items-baseline gap-1.5 text-sm whitespace-nowrap">
       <span className={cn('font-medium', direction ? DIR_COLOR[direction] : 'text-warning')}>
-        {direction ? DIRECTION_LABEL[direction] : 'Sem direção'}
+        {direction ? DIRECTION_LABEL[direction] : 'Sem leitura'}
       </span>
       <span className="text-xs text-muted-foreground tabular-nums">
         {score === null ? '—' : `${score > 0 ? '+' : ''}${score}`}
@@ -281,7 +281,7 @@ function Delta({ change }: { change: Change }) {
     <span className="inline-flex items-center justify-end gap-1.5 text-sm font-medium tabular-nums">
       {change.directionChanged && (
         <span className="rounded-full border border-primary/30 bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">
-          mudou de direção
+          mudou de leitura
         </span>
       )}
       {d === null ? (
@@ -291,11 +291,6 @@ function Delta({ change }: { change: Change }) {
           aria-label={`score ${d >= 0 ? 'subiu' : 'caiu'} ${Math.abs(d)} pontos`}
           className="inline-flex items-center gap-0.5"
         >
-          {d > 0 ? (
-            <ArrowUp aria-hidden className="size-3.5" />
-          ) : d < 0 ? (
-            <ArrowDown aria-hidden className="size-3.5" />
-          ) : null}
           {`${d > 0 ? '+' : ''}${d}`}
         </span>
       )}

@@ -1,18 +1,21 @@
 import type { Direction } from '@cryptoradar/core';
 import type * as React from 'react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Equal, Minus, Plus } from 'lucide-react';
 import type { AnalysisStatus } from '../lib/api.ts';
 import { DIRECTION_LABEL, STATUS_LABEL } from '../lib/format.ts';
 import { cn } from '../lib/utils.ts';
 
-const STYLE: Record<Direction, { className: string; Icon: typeof ArrowRight }> = {
-  BULLISH: { className: 'text-bullish', Icon: ArrowUpRight },
-  BEARISH: { className: 'text-bearish', Icon: ArrowDownRight },
-  NEUTRAL: { className: 'text-neutral', Icon: ArrowRight },
+/** Ícones de SINAL do score (+, −, =), nunca setas: não sugerem para onde o preço vai. */
+export const LEANING_ICON = { BULLISH: Plus, BEARISH: Minus, NEUTRAL: Equal } as const;
+
+const STYLE: Record<Direction, { className: string; Icon: typeof Plus }> = {
+  BULLISH: { className: 'text-bullish', Icon: Plus },
+  BEARISH: { className: 'text-bearish', Icon: Minus },
+  NEUTRAL: { className: 'text-neutral', Icon: Equal },
 };
 
 /**
- * Direção em TEXTO + cor + ícone (a cor nunca é o único indicador). Sem direção,
+ * Leitura do score em TEXTO + cor + ícone (a cor nunca é o único indicador). Sem direção,
  * mostra o motivo (dados desatualizados ou evidências insuficientes).
  */
 export function DirectionLabel({
@@ -24,13 +27,13 @@ export function DirectionLabel({
   direction: Direction | null;
   status: AnalysisStatus;
   className?: string;
-  /** Texto no lugar do rótulo padrão (a seta e a cor continuam). */
+  /** Texto no lugar do rótulo padrão (o ícone e a cor continuam). */
   children?: React.ReactNode;
 }) {
   if (!direction) {
     return (
       <span className={cn('text-sm text-warning', className)}>
-        Sem direção: {STATUS_LABEL[status]}
+        Sem leitura: {STATUS_LABEL[status]}
       </span>
     );
   }
@@ -77,7 +80,7 @@ export function StrengthBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={strength}
-        aria-valuetext={`${strength} de 100${negative ? ', lado de baixa' : direction === 'BULLISH' ? ', lado de alta' : ''}`}
+        aria-valuetext={`${strength} de 100${negative ? ', lado negativo' : direction === 'BULLISH' ? ', lado positivo' : ''}`}
         className="relative h-1.5 w-20 overflow-hidden rounded-full bg-secondary sm:w-24"
       >
         <span aria-hidden className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border" />

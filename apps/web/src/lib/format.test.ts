@@ -32,9 +32,9 @@ describe('formatPrice (tickSize, sem arredondar)', () => {
 });
 
 describe('apresentação do score (F4)', () => {
-  it('formato "Alinhamento N/100 · Direção", sem % nem probabilidade', () => {
-    expect(formatAlignment(62, 'BULLISH')).toBe('Alinhamento 62/100 · Alta');
-    expect(formatAlignment(-41, 'BEARISH')).toBe('Alinhamento 41/100 · Baixa');
+  it('formato "Alinhamento N/100 · Leitura", sem % nem probabilidade', () => {
+    expect(formatAlignment(62, 'BULLISH')).toBe('Alinhamento 62/100 · Positivo');
+    expect(formatAlignment(-41, 'BEARISH')).toBe('Alinhamento 41/100 · Negativo');
     expect(formatAlignment(10, null)).toBe('Alinhamento 10/100');
     for (const text of [formatAlignment(62, 'BULLISH'), formatAlignment(-5, 'NEUTRAL')]) {
       expect(text).not.toMatch(/%|probab|chance|compra|venda/i);

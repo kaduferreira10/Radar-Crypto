@@ -12,22 +12,22 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   {
     id: 'alinhamento',
     term: 'Alinhamento (score)',
-    text: 'Quanto as evidências técnicas disponíveis apontam para o mesmo lado, de −100 (todas para baixa) a +100 (todas para alta). Mede concordância entre indicadores, não probabilidade nem retorno esperado.',
+    text: 'Quanto as evidências técnicas disponíveis apontam para o mesmo lado, de −100 (todas negativas) a +100 (todas positivas). Mede concordância entre indicadores, não probabilidade nem retorno esperado.',
   },
   {
     id: 'cobertura',
     term: 'Cobertura',
-    text: 'Parte do peso total dos fatores que tinha dados suficientes. Abaixo de 60% o radar não publica direção, porque a leitura estaria apoiada em poucas evidências.',
+    text: 'Parte do peso total dos fatores que tinha dados suficientes. Abaixo de 60% o radar não publica leitura, porque a leitura estaria apoiada em poucas evidências.',
   },
   {
     id: 'verificacoes',
     term: 'Verificações',
-    text: 'Cada fator avaliado em cada um dos dois timeframes da estratégia. São 11 fatores por timeframe quando há dados de derivativos (só em 1h, 4h e 1d) e 9 sem eles: Swing chega a 22 verificações; Day e Position, a 20.',
+    text: 'Cada fator avaliado em cada um dos dois timeframes do horizonte. São 11 fatores por timeframe quando há dados de derivativos (só em 1h, 4h e 1d) e 9 sem eles: o horizonte Semanal chega a 22 verificações; Diário e Mensal, a 20.',
   },
   {
     id: 'timeframe',
     term: 'Timeframe (principal e gatilho)',
-    text: 'A duração de cada candle analisado. Cada estratégia olha um timeframe principal (peso 0,6), que dá o contexto, e um de gatilho (peso 0,4), mais curto.',
+    text: 'A duração de cada candle analisado. Cada horizonte olha um timeframe principal (peso 0,6), que dá o contexto, e um de gatilho (peso 0,4), mais curto.',
   },
   {
     id: 'ema',
@@ -77,7 +77,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   {
     id: 'open-interest',
     term: 'Open interest',
-    text: 'Quantidade de contratos futuros em aberto. Subindo junto com o preço, mais posições estão sendo abertas na direção do movimento.',
+    text: 'Quantidade de contratos futuros em aberto. Subindo junto com o preço, mais posições estão sendo abertas no sentido do movimento.',
   },
   {
     id: 'funding',

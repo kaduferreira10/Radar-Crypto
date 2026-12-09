@@ -34,6 +34,14 @@ export function MorePage() {
         ))}
       </Card>
       <p className="text-center text-xs text-muted-foreground">{TRUST_POINTS.join(' · ')}</p>
+      <p className="flex justify-center gap-3 text-xs text-muted-foreground">
+        <Link to="/termos" className="underline underline-offset-2">
+          Termos de uso
+        </Link>
+        <Link to="/privacidade" className="underline underline-offset-2">
+          Política de privacidade
+        </Link>
+      </p>
     </div>
   );
 }

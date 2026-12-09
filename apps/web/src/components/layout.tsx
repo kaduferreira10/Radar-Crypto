@@ -10,7 +10,7 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { cn } from '../lib/utils.ts';
 import { useMeta, WorkerStaleBanner } from './notices.tsx';
 
@@ -133,6 +133,14 @@ export function Layout() {
               TradingView Lightweight Charts™
             </a>
             .{meta.data ? ` Motor de análise v${meta.data.engine.version}.` : ''}
+          </p>
+          <p className="flex gap-3">
+            <Link to="/termos" className="underline underline-offset-2 hover:text-foreground">
+              Termos de uso
+            </Link>
+            <Link to="/privacidade" className="underline underline-offset-2 hover:text-foreground">
+              Política de privacidade
+            </Link>
           </p>
         </div>
       </footer>

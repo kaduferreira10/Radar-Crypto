@@ -23,8 +23,8 @@ export function publishesDirection(assetClass: AssetClass): boolean {
 // ───────────────────────── Regime de mercado ─────────────────────────
 
 export type BreadthLabel =
-  | 'Amplitude de alta'
-  | 'Amplitude de baixa'
+  | 'Predomínio positivo'
+  | 'Predomínio negativo'
   | 'Predomínio neutro'
   | 'Leitura mista'
   | 'Leitura incompleta';
@@ -56,8 +56,8 @@ export function marketBreadth(items: readonly RadarItem[]): Breadth {
   };
   let label: BreadthLabel;
   if (directional === 0 || directional < items.length / 2) label = 'Leitura incompleta';
-  else if (shares.BULLISH >= BREADTH_MAJORITY) label = 'Amplitude de alta';
-  else if (shares.BEARISH >= BREADTH_MAJORITY) label = 'Amplitude de baixa';
+  else if (shares.BULLISH >= BREADTH_MAJORITY) label = 'Predomínio positivo';
+  else if (shares.BEARISH >= BREADTH_MAJORITY) label = 'Predomínio negativo';
   else if (shares.NEUTRAL >= BREADTH_MAJORITY) label = 'Predomínio neutro';
   else label = 'Leitura mista';
 

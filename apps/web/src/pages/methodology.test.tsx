@@ -8,9 +8,9 @@ describe('Metodologia', () => {
     stubApi({ '/v1/meta': () => ({ body: syntheticMeta(new Date().toISOString()) }) });
     renderAt('/metodologia');
     expect(await screen.findByText('O que o score é e o que não é')).toBeTruthy();
-    expect(screen.getByText(/Não é probabilidade de alta/)).toBeTruthy();
-    expect(screen.getByText(/Alta com score ≥ 30/)).toBeTruthy();
-    expect(screen.getByText(/Abaixo de 60% não há direção/)).toBeTruthy();
+    expect(screen.getByText(/Não é previsão nem probabilidade de alta/)).toBeTruthy();
+    expect(screen.getByText(/Positivo com score ≥ 30/)).toBeTruthy();
+    expect(screen.getByText(/Abaixo de 60% não há leitura/)).toBeTruthy();
     expect(screen.getByText(`Hash da configuração (SHA-256): ${'f'.repeat(64)}`)).toBeTruthy();
     // Regras de seleção (números de @cryptoradar/core, conferidos com os critérios reais).
     expect(screen.getByText('Quais ativos entram no radar')).toBeTruthy();

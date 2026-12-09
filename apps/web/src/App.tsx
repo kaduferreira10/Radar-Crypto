@@ -26,6 +26,10 @@ const CalibrationPage = lazy(() =>
 const OpenDataPage = lazy(() =>
   import('./pages/open-data.tsx').then((m) => ({ default: m.OpenDataPage })),
 );
+const TermsPage = lazy(() => import('./pages/legal.tsx').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() =>
+  import('./pages/legal.tsx').then((m) => ({ default: m.PrivacyPage })),
+);
 const MorePage = lazy(() => import('./pages/more.tsx').then((m) => ({ default: m.MorePage })));
 const AdminPage = lazy(() => import('./pages/admin.tsx').then((m) => ({ default: m.AdminPage })));
 const loading = (
@@ -120,6 +124,22 @@ export function AppRoutes() {
           element={
             <Suspense fallback={loading}>
               <AdminPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="termos"
+          element={
+            <Suspense fallback={loading}>
+              <TermsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="privacidade"
+          element={
+            <Suspense fallback={loading}>
+              <PrivacyPage />
             </Suspense>
           }
         />
