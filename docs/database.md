@@ -1,6 +1,6 @@
 # Banco de dados — conexão com o Supabase
 
-O CryptoRadar usa **PostgreSQL no Supabase** (projeto exclusivo) com **Prisma 7** como ORM. Em
+O CRYPTK (antigo CryptoRadar) usa **PostgreSQL no Supabase** (projeto exclusivo) com **Prisma 7** como ORM. Em
 desenvolvimento e nos testes, usa PostgreSQL local (ver [development.md](development.md)).
 
 > **Regra de ouro:** credenciais vivem apenas no `.env` local (ignorado pelo git) ou no gerenciador
@@ -10,7 +10,7 @@ desenvolvimento e nos testes, usa PostgreSQL local (ver [development.md](develop
 
 Fonte: documentação oficial do Supabase, "Connect to your database".
 
-| Tipo                                   | Host:porta                          | Rede                           | Uso no CryptoRadar                                                   |
+| Tipo                                   | Host:porta                          | Rede                           | Uso no CRYPTK                                                        |
 | -------------------------------------- | ----------------------------------- | ------------------------------ | -------------------------------------------------------------------- |
 | Conexão direta                         | `db.[PROJECT_REF].supabase.co:5432` | IPv6 (IPv4 só com add-on pago) | Migrações e execução, **se** o ambiente tiver IPv6                   |
 | Pooler compartilhado — **modo sessão** | `[POOLER_HOST]:5432`                | IPv4                           | **Padrão** para execução (API e worker) e migrações em redes só IPv4 |
@@ -122,7 +122,7 @@ Supabase (Storage, PostgREST, health check) também mantêm conexões próprias.
 > `alter user "prisma" with login password '[SENHA_GERADA]';` — os `grant` abaixo já foram aplicados.
 
 Seguindo a recomendação do Supabase, não use o usuário `postgres` na aplicação. O script do guia
-oficial "Prisma" do Supabase concede privilégios no schema `public`, que o CryptoRadar não usa
+oficial "Prisma" do Supabase concede privilégios no schema `public`, que o CRYPTK não usa
 (decisão D1). No **SQL Editor** do projeto, execute esta versão adaptada, com o mínimo de
 privilégios. Gere a senha no seu gerenciador (32+ caracteres alfanuméricos) e digite-a só no painel:
 
@@ -157,7 +157,7 @@ grant create on database postgres to "prisma";
 ### 5.3 Desligar a Data API (decisão D1 aprovada — ação manual sua)
 
 O Supabase expõe o schema `public` pela Data API (PostgREST), e tabelas novas em `public` recebem
-grants para `anon`/`authenticated`. O CryptoRadar não usa a Data API. Decisão aprovada (proposta 0001):
+grants para `anon`/`authenticated`. O CRYPTK não usa a Data API. Decisão aprovada (proposta 0001):
 
 1. Todas as tabelas ficam no schema **`cryptoradar`**, inclusive `_prisma_migrations`: a CLI força
    `schema=cryptoradar` na URL (`packages/db/src/cli-url.ts`).

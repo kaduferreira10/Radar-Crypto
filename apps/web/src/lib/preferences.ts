@@ -3,7 +3,13 @@
  * Nada sai do aparelho: sem conta, sem cookie, sem chamada à API. O conteúdo é
  * validado ao ler; dado corrompido ou de formato desconhecido é ignorado.
  */
-import { ASSET_CLASSES, StrategySchema, type AssetClass, type Strategy } from '@cryptoradar/core';
+import {
+  ASSET_CLASSES,
+  BRAND,
+  StrategySchema,
+  type AssetClass,
+  type Strategy,
+} from '@cryptoradar/core';
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 
@@ -150,7 +156,8 @@ export function clearPreferences() {
 // ---------------------------------------------------------------------------
 
 const ExportSchema = z.object({
-  app: z.literal('CryptoRadar'),
+  // Cópias feitas antes do rebranding (app: "CryptoRadar") continuam aceitas.
+  app: z.enum([BRAND.name, BRAND.formerName]),
   kind: z.literal('favoritos'),
   version: z.literal(1),
   exportedAt: z.string(),
@@ -160,7 +167,7 @@ const ExportSchema = z.object({
 export function exportFavorites(prefs: Preferences, now = new Date()): string {
   return JSON.stringify(
     {
-      app: 'CryptoRadar',
+      app: BRAND.name,
       kind: 'favoritos',
       version: 1,
       exportedAt: now.toISOString(),
@@ -184,7 +191,7 @@ export function importFavorites(text: string): ImportResult {
   }
   const parsed = ExportSchema.safeParse(json);
   if (!parsed.success) {
-    return { ok: false, reason: 'O arquivo não é uma cópia de favoritos do CryptoRadar.' };
+    return { ok: false, reason: `O arquivo não é uma cópia de favoritos do ${BRAND.name}.` };
   }
   const prefs = read();
   const favorites = [...prefs.favorites];

@@ -1,4 +1,4 @@
-import { StrategySchema, type AssetClass, type Strategy } from '@cryptoradar/core';
+import { BRAND, StrategySchema, type AssetClass, type Strategy } from '@cryptoradar/core';
 import { Download, TriangleAlert, Upload } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router';
@@ -66,7 +66,7 @@ export function PreferencesPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cryptoradar-favoritos-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${BRAND.name.toLowerCase()}-favoritos-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -98,7 +98,7 @@ export function PreferencesPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 sm:gap-5">
       <PageHeader
         title="Preferências"
-        description="Guardadas só neste navegador: nada é enviado para o CryptoRadar e não há conta. Não sincronizam sozinhas entre aparelhos (use a cópia em arquivo) e somem se os dados do navegador forem apagados."
+        description={`Guardadas só neste navegador: nada é enviado para o ${BRAND.name} e não há conta. Não sincronizam sozinhas entre aparelhos (use a cópia em arquivo) e somem se os dados do navegador forem apagados.`}
       />
       {!persistent && (
         <p

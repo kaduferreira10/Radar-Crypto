@@ -1,7 +1,7 @@
 {
   "name": "cryptoradar",
   "private": true,
-  "description": "CryptoRadar \u2014 plataforma informativa de intelig\u00eancia de mercado de criptomoedas.",
+  "description": "CRYPTK \u2014 plataforma informativa de intelig\u00eancia e an\u00e1lise de criptoativos.",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {

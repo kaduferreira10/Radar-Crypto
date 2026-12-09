@@ -1,7 +1,8 @@
-import { INFORMATIONAL_DISCLAIMER } from '@cryptoradar/core';
+import { BRAND, INFORMATIONAL_DISCLAIMER } from '@cryptoradar/core';
 import { BookOpen, Radar, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { cn } from '../lib/utils.ts';
+import { BrandLogo } from './brand.tsx';
 import { useMeta, WorkerStaleBanner } from './notices.tsx';
 
 const NAV: readonly { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
@@ -10,17 +11,14 @@ const NAV: readonly { to: string; label: string; Icon: LucideIcon; end: boolean 
   { to: '/preferencias', label: 'Preferências', Icon: SlidersHorizontal, end: false },
 ];
 
-/** Marca: radar estilizado em Emerald. */
 function Logo() {
   return (
     <NavLink
       to="/"
-      className="flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={`${BRAND.name}: início`}
+      className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-        <Radar aria-hidden className="size-4" />
-      </span>
-      CryptoRadar
+      <BrandLogo />
     </NavLink>
   );
 }
@@ -61,6 +59,10 @@ export function Layout() {
       </main>
       <footer className="border-t bg-card/60 pb-20 md:pb-0">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            <span className="font-semibold tracking-[0.08em] text-foreground">{BRAND.name}</span> ·{' '}
+            {BRAND.description}
+          </p>
           <p>{meta.data?.disclaimer ?? INFORMATIONAL_DISCLAIMER}</p>
           <p>
             Dados de mercado: Binance (candles fechados). Gráficos:{' '}

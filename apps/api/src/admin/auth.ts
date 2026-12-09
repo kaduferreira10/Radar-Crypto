@@ -1,3 +1,4 @@
+import { BRAND } from '@cryptoradar/core';
 import { betterAuth } from 'better-auth/minimal';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import type { PrismaClient } from '@cryptoradar/db';
@@ -24,7 +25,8 @@ export const MIN_PASSWORD_LENGTH = 12;
  */
 export function createAuth(options: AuthOptions) {
   return betterAuth({
-    appName: 'CryptoRadar',
+    // Só exibição (ex.: emissor de códigos). Não entra no nome dos cookies.
+    appName: BRAND.name,
     secret: options.secret,
     baseURL: options.baseURL,
     basePath: AUTH_BASE_PATH,

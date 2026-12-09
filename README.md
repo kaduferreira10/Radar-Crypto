@@ -1,10 +1,12 @@
-# CryptoRadar
+# CRYPTK
 
-Plataforma **exclusivamente informativa** de inteligência de mercado de criptomoedas. Identifica
+> Antigo **CryptoRadar** (renomeado em dezembro de 2026; veja [`docs/brand.md`](docs/brand.md)).
+
+Plataforma **exclusivamente informativa** de inteligência e análise de criptoativos. Identifica
 cenários de alta, baixa ou neutralidade, explica os fatores técnicos envolvidos e mantém histórico
 auditável das análises.
 
-> O CryptoRadar não executa ordens, não conecta contas de exchanges e não promete rentabilidade.
+> O CRYPTK não executa ordens, não conecta contas de exchanges e não promete rentabilidade.
 > O score de confluência mede o alinhamento de evidências técnicas — **não** é probabilidade de lucro.
 
 ## Status
@@ -44,6 +46,7 @@ pnpm db:check                # diagnóstico da conexão (somente leitura)
 
 ## Documentação
 
+- [Marca (CRYPTK) e identificadores técnicos](docs/brand.md)
 - [Arquitetura](docs/architecture.md)
 - [Desenvolvimento e testes](docs/development.md)
 - [Banco de dados e conexão com o Supabase](docs/database.md)

@@ -80,7 +80,7 @@ export function assertSecureCliUrl(
   }
 }
 
-/** Schema PostgreSQL do CryptoRadar (proposta 0001, aprovada). */
+/** Schema PostgreSQL do CRYPTK (proposta 0001, aprovada); o nome técnico não muda com a marca. */
 export const DATABASE_SCHEMA = 'cryptoradar';
 
 /**

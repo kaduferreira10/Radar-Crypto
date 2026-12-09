@@ -1,4 +1,5 @@
-// CryptoRadar — schema Prisma (Prisma ORM 7).
+// CRYPTK (antigo CryptoRadar) — schema Prisma (Prisma ORM 7).
+// O schema do banco continua "cryptoradar": identificador técnico, não muda com a marca.
 //
 // Modelo de dados de mercado aprovado na proposta 0001
 // (docs/proposals/0001-market-data-schema.md, aprovada em 2026-12-07) e

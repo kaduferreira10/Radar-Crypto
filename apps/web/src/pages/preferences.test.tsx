@@ -29,6 +29,7 @@ describe('Preferências (proposta 0010)', () => {
     const file = new File(
       [
         JSON.stringify({
+          // Arquivo no formato anterior ao rebranding: continua aceito.
           app: 'CryptoRadar',
           kind: 'favoritos',
           version: 1,
