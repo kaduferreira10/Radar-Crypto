@@ -32,6 +32,7 @@ export const CHART_COLORS = {
   support: '#087f5b',
   resistance: '#b42318',
   neutral: '#9ca3af',
+  price: '#111827',
 };
 const COLORS = CHART_COLORS;
 
@@ -165,13 +166,21 @@ export function CandleChart({
   );
 }
 
-/** Score ao longo do tempo (−100 a +100), com os limiares de direção (±30). */
+/**
+ * Score ao longo do tempo (−100 a +100), com os limiares de direção (±30) e,
+ * opcionalmente, o fechamento do timeframe principal na escala da esquerda:
+ * o que o radar disse e o que o preço fez, no mesmo eixo de tempo.
+ */
 export function ScoreHistoryChart({
   items,
   threshold,
+  candles,
+  tickSize = null,
 }: {
   items: readonly HistoryItem[];
   threshold: number;
+  candles?: readonly CandleTuple[] | undefined;
+  tickSize?: string | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -180,11 +189,38 @@ export function ScoreHistoryChart({
       .flatMap((i) => (i.score === null ? [] : [{ time: toTime(i.asOf), value: i.score }]))
       .sort((a, b) => a.time - b.time);
     if (!el || points.length === 0) return;
+    const overlay = candles && candles.length > 0;
     const chart = createChart(el, {
       ...baseOptions(true),
       handleScroll: false,
       handleScale: false,
+      leftPriceScale: { visible: Boolean(overlay), borderColor: COLORS.border },
     });
+    if (overlay) {
+      // Só o trecho coberto pelo histórico do score (com um candle de folga).
+      const first = points[0]!.time;
+      const decimals = tickDecimals(tickSize);
+      chart
+        .addSeries(LineSeries, {
+          color: COLORS.price,
+          lineWidth: 1,
+          priceScaleId: 'left',
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+          title: 'Preço',
+          priceFormat: {
+            type: 'custom',
+            formatter: chartPriceFormatter(decimals),
+            minMove: decimals !== null && tickSize ? Number(tickSize) : 0.01,
+          },
+        })
+        .setData(
+          candles
+            .map((c) => ({ time: toTime(c[0]), value: Number(c[4]) }))
+            .filter((p, i, arr) => p.time >= first || (arr[i + 1]?.time ?? 0) > first),
+        );
+    }
     const series = chart.addSeries(BaselineSeries, {
       baseValue: { type: 'price', price: 0 },
       topLineColor: COLORS.up,
@@ -210,13 +246,13 @@ export function ScoreHistoryChart({
     }
     chart.timeScale().fitContent();
     return () => chart.remove();
-  }, [items, threshold]);
+  }, [items, threshold, candles, tickSize]);
   return (
     <div
       ref={ref}
-      className="h-48 w-full sm:h-56"
+      className="h-56 w-full sm:h-64"
       role="img"
-      aria-label="Histórico do score de alinhamento, de −100 a +100"
+      aria-label="Histórico do score de alinhamento, de −100 a +100, com o preço de fechamento"
     />
   );
 }

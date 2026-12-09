@@ -1,15 +1,55 @@
 import { BRAND, INFORMATIONAL_DISCLAIMER } from '@cryptoradar/core';
-import { BookOpen, Radar, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import {
+  Activity,
+  BookOpen,
+  Columns3,
+  Database,
+  Ellipsis,
+  Radar,
+  SlidersHorizontal,
+  Target,
+  type LucideIcon,
+} from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { cn } from '../lib/utils.ts';
 import { BrandLogo } from './brand.tsx';
 import { useMeta, WorkerStaleBanner } from './notices.tsx';
 
-const NAV: readonly { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
+interface NavItem {
+  to: string;
+  label: string;
+  Icon: LucideIcon;
+  end: boolean;
+  /** Secundário: no celular e em telas médias fica dentro de "Mais". */
+  secondary?: boolean;
+}
+
+export const NAV: readonly NavItem[] = [
   { to: '/', label: 'Radar', Icon: Radar, end: true },
-  { to: '/metodologia', label: 'Metodologia', Icon: BookOpen, end: false },
-  { to: '/preferencias', label: 'Preferências', Icon: SlidersHorizontal, end: false },
+  { to: '/mudancas', label: 'Mudanças', Icon: Activity, end: false },
+  { to: '/comparar', label: 'Comparar', Icon: Columns3, end: false },
+  { to: '/calibracao', label: 'Calibração', Icon: Target, end: false },
+  { to: '/metodologia', label: 'Metodologia', Icon: BookOpen, end: false, secondary: true },
+  { to: '/dados', label: 'Dados abertos', Icon: Database, end: false, secondary: true },
+  {
+    to: '/preferencias',
+    label: 'Preferências',
+    Icon: SlidersHorizontal,
+    end: false,
+    secondary: true,
+  },
 ];
+const MORE: NavItem = { to: '/mais', label: 'Mais', Icon: Ellipsis, end: false };
+
+/** Compromissos verificáveis (só o que é verdade hoje). */
+export const TRUST_POINTS = [
+  'Grátis',
+  'Sem cadastro',
+  'Sem anúncios',
+  'Não pedimos chaves de API',
+  'Metodologia pública',
+  'Histórico imutável',
+] as const;
 
 function Logo() {
   return (
@@ -32,15 +72,17 @@ export function Layout() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
           <Logo />
           {/* Computador e tablet: navegação no topo. Celular: barra inferior. */}
-          <nav aria-label="Principal" className="hidden gap-1 md:flex">
-            {NAV.map(({ to, label, end }) => (
+          <nav aria-label="Principal" className="hidden gap-0.5 md:flex">
+            {[...NAV, MORE].map(({ to, label, end, secondary }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    'rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors lg:px-3',
+                    secondary && 'hidden lg:block',
+                    to === MORE.to && 'lg:hidden',
                     isActive
                       ? 'bg-accent text-accent-foreground'
                       : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
@@ -54,7 +96,10 @@ export function Layout() {
           <span className="text-xs text-muted-foreground md:hidden">Binance Spot</span>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-24 sm:pt-6 md:pb-10">
+      <main
+        id="conteudo"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-24 sm:pt-6 md:pb-10"
+      >
         <Outlet />
       </main>
       <footer className="border-t bg-card/60 pb-20 md:pb-0">
@@ -63,6 +108,21 @@ export function Layout() {
             <span className="font-semibold tracking-[0.08em] text-foreground">{BRAND.name}</span> ·{' '}
             {BRAND.description}
           </p>
+          <ul
+            aria-label="Compromissos"
+            className="flex flex-wrap gap-x-2 gap-y-1 font-medium text-foreground"
+          >
+            {TRUST_POINTS.map((t, i) => (
+              <li key={t} className="flex items-center gap-2">
+                {i > 0 && (
+                  <span aria-hidden className="text-muted-foreground">
+                    ·
+                  </span>
+                )}
+                {t}
+              </li>
+            ))}
+          </ul>
           <p>{meta.data?.disclaimer ?? INFORMATIONAL_DISCLAIMER}</p>
           <p>
             Dados de mercado: Binance (candles fechados). Gráficos:{' '}
@@ -82,8 +142,8 @@ export function Layout() {
         aria-label="Principal (celular)"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-3">
-          {NAV.map(({ to, label, Icon, end }) => (
+        <ul className="mx-auto grid max-w-md grid-cols-5">
+          {[...NAV.filter((n) => !n.secondary), MORE].map(({ to, label, Icon, end }) => (
             <li key={to}>
               <NavLink
                 to={to}

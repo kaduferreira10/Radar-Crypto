@@ -49,6 +49,7 @@ risco. Ficam como estão:
 | Repositório `Radar-Crypto` e endereço do demo | GitHub                            | Externo: só o dono pode renomear (ver abaixo).                               |
 | Projeto "Crypto Radar" no Supabase            | Painel do Supabase                | Externo: nome de exibição no painel, não afeta conexões.                     |
 | Propostas e ADRs antigos                      | `docs/proposals/`, `docs/adr/`    | Registros históricos: descrevem o que foi aprovado na época.                 |
+| Relatório e notas de inteligência competitiva | `reports/`, `research_notes/`     | Pesquisa datada de 08/12/2026, feita com o nome da época.                    |
 | Página "Radar" do site                        | Menu e rota `/`                   | É o nome da funcionalidade (lista de ativos), não da marca.                  |
 
 ## Pendências externas (manuais)

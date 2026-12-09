@@ -6,12 +6,17 @@ SPA estática em React 19 + Vite 8 + Tailwind 4, tema claro (design system abaix
 
 ## Páginas
 
-| Rota             | Conteúdo                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo. Seções Criptomoedas e Ações tokenizadas (`?secao=acoes`), separadas, com o aviso próprio das ações. Estrela de favorito em cada linha, filtro "Favoritos" (`?favoritos=1`) e bloco "Fora da seleção atual". |
-| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria, histórico do score e o cartão "Resumo em linguagem simples" (regras fixas, sem IA).                                                                                                                                                                                            |
-| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`.                                                                                                                                                                                                                                                                                                                                               |
-| `/preferencias`  | Estratégia e seção com que o radar abre, lista de favoritos, exportar/importar em arquivo e "apagar tudo deste navegador".                                                                                                                                                                                                                                                                                                      |
+| Rota             | Conteúdo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Radar: abas Day/Swing/Position (`?estrategia=`), filtro de direção (`?direcao=`), direção, força 0–100, cobertura, preço de fechamento 15m, variação 24 h, horário e alertas. Sem direção vem no fim, com o motivo. Seções Criptomoedas e Ações tokenizadas (`?secao=acoes`), separadas, com o aviso próprio das ações. Estrela de favorito em cada linha, filtro "Favoritos" (`?favoritos=1`) e bloco "Fora da seleção atual". Ordenação (`?ordem=`), mapa ativo × estratégia (`?visao=mapa`) e regime de mercado. |
+| `/ativo/:symbol` | Cartões das três estratégias, gráfico de candles do timeframe principal com EMA 21/50/200 e os níveis do motor, tabela de fatores por categoria, histórico do score com o preço sobreposto e exportação CSV, "Conferir o cálculo", contexto histórico (risco, BTC, volume, OBV, divergências) e o cartão "Resumo em linguagem simples" (regras fixas, sem IA).                                                                                                                                                      |
+| `/mudancas`      | Mudanças no alinhamento das criptomoedas, lidas do histórico: desde a análise anterior, em 24 h ou em 7 dias (`?periodo=`), com filtro "só mudanças de direção" (`?direcao=mudou`). Sem notificação: o usuário consulta.                                                                                                                                                                                                                                                                                            |
+| `/comparar`      | Até 4 ativos lado a lado (`?ativos=A,B`): preço, 24 h, leitura das três estratégias e o contexto histórico (`?estrategia=`).                                                                                                                                                                                                                                                                                                                                                                                        |
+| `/calibracao`    | O que o preço fez depois de cada análise com direção, no horizonte da estratégia, por faixa de score: n, ativos, mediana, P25–P75, pior e melhor caso. Faixas com menos de 20 análises mostram "amostra insuficiente". Exporta a amostra em CSV.                                                                                                                                                                                                                                                                    |
+| `/metodologia`   | Como o score é calculado, com pesos, limiares, versão e hash lidos de `/v1/meta`; número de verificações por estratégia; leituras derivadas; glossário (`#glossario-<id>`).                                                                                                                                                                                                                                                                                                                                         |
+| `/dados`         | Dados abertos: versão e hash do motor, endpoints da API pública v1 e como exportar e conferir.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `/mais`          | Itens secundários da navegação (usado no celular e em telas médias).                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `/preferencias`  | Estratégia e seção com que o radar abre, lista de favoritos, exportar/importar em arquivo e "apagar tudo deste navegador".                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ## Regras de apresentação (F4)
 
@@ -117,6 +122,48 @@ São **apresentação** dos dados já publicados, sem cálculo novo:
 - Ativo: contagem dos fatores por sinal (alta, baixa, neutro, indisponível) e
   as direções das três estratégias lado a lado. O texto deixa claro que a
   contagem não é o score (o score pondera os fatores).
+
+### Leituras derivadas (não mudam o score)
+
+Calculadas no navegador (`src/lib/analytics.ts`) a partir dos endpoints
+existentes. Motor, API, Binance e Supabase não mudaram.
+
+- **Ações tokenizadas:** só dados brutos (preço, variação, cobertura, status). A
+  interface não mostra direção, alinhamento nem sinal por fator
+  (`publishesDirection`). A API continua devolvendo esses campos; tirá-los de lá
+  depende do parecer jurídico.
+- **Regime de mercado:** quando 60% ou mais dos ativos com direção estão numa
+  mesma direção, "Amplitude de alta/baixa" (ou "Predomínio neutro"); abaixo
+  disso, "Leitura mista"; com menos da metade dos ativos com direção, "Leitura
+  incompleta". Também mostra a mediana da variação em 24 h e a dispersão dos
+  scores.
+- **Conferir o cálculo:** `reproduceScore` refaz a média ponderada por
+  timeframe, a combinação 0,6/0,4 e a cobertura com os fatores publicados. O
+  score publicado é sempre o que vale. Ele bateu em todas as análises reais da
+  foto de dados.
+- **Mudanças:** `changeOf` compara a análise mais recente com a anterior ou
+  com a mais próxima antes do período.
+- **Calibração:** `forwardSamples` usa o último candle principal fechado até o
+  `asOf` e o fechamento N candles depois (1h: 24; 1d: 7; 1w: 4). `bandStats`
+  só publica números com 20 análises ou mais na faixa.
+- **Contexto do ativo:**
+  - risco nos últimos 90 candles: variação, volatilidade, ATR/preço e maior queda;
+  - desempenho relativo e beta contra o BTC;
+  - volume do último candle contra a mediana dos 20 anteriores;
+  - saldo do OBV em 20 candles;
+  - divergência entre RSI e preço;
+  - posição em relação aos níveis do motor.
+
+  São textos descritivos, sem direção.
+
+- **Selos de confiança** (`TrustBadges`): cobertura, verificações com dado,
+  status, "Sem derivativos" e data.
+- **Glossário:** `src/lib/glossary.ts`; cada fator aponta para o seu verbete.
+- **Barra de alinhamento:** divergente a partir do zero (direita para score
+  positivo, esquerda para negativo); `aria-valuenow` continua sendo a força.
+- **Linguagem:** um teste varre o código da interface e falha se encontrar
+  termos de recomendação, como "oportunidade de compra", "ponto de entrada" ou
+  "sinal de compra/venda".
 
 ## Modo demonstração (foto dos dados)
 

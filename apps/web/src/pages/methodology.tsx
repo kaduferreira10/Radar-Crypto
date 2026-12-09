@@ -1,4 +1,6 @@
 import { UNIVERSE_RULES, type UniverseRulesSummary } from '@cryptoradar/core';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { z } from 'zod';
 import { DisclaimerNotice, useMeta } from '../components/notices.tsx';
 import { ErrorState, LoadingState, PageHeader } from '../components/page.tsx';
@@ -11,7 +13,9 @@ import {
   TableHeader,
   TableRow,
 } from '../components/ui/table.tsx';
+import { BREADTH_MAJORITY, checksPerStrategy, MIN_SAMPLE } from '../lib/analytics.ts';
 import { CATEGORY_LABEL, FACTOR_INFO } from '../lib/factors.ts';
+import { GLOSSARY } from '../lib/glossary.ts';
 import { formatLocal, formatUtc, HORIZON_LABEL, STRATEGY_LABEL } from '../lib/format.ts';
 
 /**
@@ -43,6 +47,12 @@ const num = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 4 
 
 export function MethodologyPage() {
   const meta = useMeta();
+  const { hash } = useLocation();
+  // Links do glossário (#glossario-rsi): rola até o verbete quando a página carrega.
+  useEffect(() => {
+    if (!hash || !meta.data) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+  }, [hash, meta.data]);
   if (meta.isPending) return <LoadingState label="Carregando metodologia…" />;
   if (meta.isError) {
     return (
@@ -127,6 +137,11 @@ export function MethodologyPage() {
           <Card>
             <CardHeader>
               <CardTitle>Estratégias</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Verificações = fatores avaliados nos dois timeframes. Derivativos só contam em{' '}
+                {config.data.derivativesIntervals.join(', ')}; sem dados do perpétuo, essas
+                verificações ficam sem dado e reduzem a cobertura.
+              </p>
             </CardHeader>
             <CardContent>
               <Table>
@@ -136,6 +151,7 @@ export function MethodologyPage() {
                     <TableHead>Horizonte</TableHead>
                     <TableHead>Principal</TableHead>
                     <TableHead>Gatilho</TableHead>
+                    <TableHead className="text-right">Verificações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -145,6 +161,13 @@ export function MethodologyPage() {
                       <TableCell>{HORIZON_LABEL[s.horizon]}</TableCell>
                       <TableCell>{s.principal}</TableCell>
                       <TableCell>{s.trigger}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {checksPerStrategy(
+                          config.data.categories,
+                          config.data.derivativesIntervals,
+                          [s.principal, s.trigger],
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -209,6 +232,42 @@ export function MethodologyPage() {
         </Card>
       )}
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Leituras derivadas (não mudam o score)</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 text-sm">
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>
+              <strong>Regime de mercado:</strong> entre os ativos com direção publicada, se{' '}
+              {Math.round(BREADTH_MAJORITY * 100)}% ou mais estão numa mesma direção, o regime leva
+              esse nome (amplitude de alta, de baixa ou predomínio neutro); senão, é “leitura
+              mista”. Se menos da metade dos ativos tem direção, a leitura é “incompleta”.
+            </li>
+            <li>
+              <strong>Mudanças:</strong> comparação da análise mais recente com a anterior (ou com a
+              mais próxima de 24 h ou 7 dias antes), lida do histórico.
+            </li>
+            <li>
+              <strong>Calibração:</strong> para cada análise com direção, a variação do fechamento
+              do timeframe principal até 1 dia (Day), 1 semana (Swing) ou 4 semanas (Position)
+              depois, agrupada por faixa de score. Estatísticas só com {MIN_SAMPLE} análises ou mais
+              por faixa. Não é taxa de acerto.
+            </li>
+            <li>
+              <strong>Contexto histórico do ativo:</strong> volatilidade, ATR, maior queda, beta e
+              desempenho contra o BTC, volume anormal (último candle contra a mediana dos 20
+              anteriores), divergência entre preço e RSI e saldo de volume (OBV). Calculados no
+              navegador a partir dos candles fechados, só para descrever.
+            </li>
+            <li>
+              <strong>Ações tokenizadas:</strong> o site mostra só os dados brutos delas, sem
+              direção, alinhamento nem sinal por fator, por cautela regulatória.
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
+
       <UniverseRulesCard />
 
       <Card>
@@ -231,6 +290,25 @@ export function MethodologyPage() {
             Qualquer mudança de peso ou limiar gera uma nova versão; cada análise guarda a versão
             que a produziu.
           </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle id="glossario">Glossário</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="flex flex-col divide-y">
+            {GLOSSARY.map((g) => (
+              <div
+                key={g.id}
+                id={`glossario-${g.id}`}
+                className="scroll-mt-20 py-3 first:pt-0 last:pb-0 target:bg-accent/40"
+              >
+                <dt className="text-sm font-semibold">{g.term}</dt>
+                <dd className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{g.text}</dd>
+              </div>
+            ))}
+          </dl>
         </CardContent>
       </Card>
     </article>
