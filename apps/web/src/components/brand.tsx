@@ -23,12 +23,18 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-/** Logotipo: símbolo + nome na escrita oficial. */
+/** Logotipo: símbolo + nome na escrita oficial (CryptoK). */
 export function BrandLogo({ className }: { className?: string }) {
   return (
     <span className={cn('flex items-center gap-2', className)}>
       <BrandMark />
-      <span className="text-[15px] font-bold tracking-[0.14em]">{BRAND.name}</span>
+      {/* "Crypto" em grafite e o "K" no verde da marca, como no símbolo. */}
+      <span aria-label={BRAND.name} className="text-[17px] font-semibold tracking-tight">
+        <span aria-hidden>{BRAND.name.slice(0, -1)}</span>
+        <span aria-hidden className="text-primary">
+          {BRAND.name.slice(-1)}
+        </span>
+      </span>
     </span>
   );
 }

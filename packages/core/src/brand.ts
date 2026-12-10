@@ -5,18 +5,19 @@
  * seguem o nome comercial e não devem mudar junto: ver docs/brand.md.
  */
 export const BRAND = {
-  /** Escrita oficial (logotipo, títulos, metadados). */
-  name: 'CRYPTK',
-  /** Forma em texto corrido, quando a caixa-alta pesar demais. */
-  displayName: 'Cryptk',
+  /** Escrita oficial, igual em logotipo, títulos, metadados e texto corrido. */
+  name: 'CryptoK',
   /** Nome curto (ícone na tela inicial). */
-  shortName: 'CRYPTK',
+  shortName: 'CryptoK',
   description: 'Plataforma de inteligência e análise de criptoativos.',
   /** Cor de destaque (Emerald), usada no ícone e no manifest. */
   themeColor: '#087F5B',
   backgroundColor: '#F5F7F6',
-  /** Nome anterior: aceito só onde há compatibilidade com dados já gravados. */
-  formerName: 'CryptoRadar',
+  /**
+   * Nomes anteriores, aceitos só onde há compatibilidade com dados já gravados.
+   * "CRYPTK" foi um erro de digitação publicado por um dia (09/12/2026).
+   */
+  formerNames: ['CryptoRadar', 'CRYPTK'],
 } as const;
 
 /** Frase de apresentação para metadados (SEO e compartilhamento). */

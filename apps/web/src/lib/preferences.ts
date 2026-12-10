@@ -156,8 +156,8 @@ export function clearPreferences() {
 // ---------------------------------------------------------------------------
 
 const ExportSchema = z.object({
-  // Cópias feitas antes do rebranding (app: "CryptoRadar") continuam aceitas.
-  app: z.enum([BRAND.name, BRAND.formerName]),
+  // Cópias feitas com nomes anteriores (CryptoRadar, CRYPTK) continuam aceitas.
+  app: z.enum([BRAND.name, ...BRAND.formerNames]),
   kind: z.literal('favoritos'),
   version: z.literal(1),
   exportedAt: z.string(),

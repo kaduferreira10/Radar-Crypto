@@ -1,5 +1,5 @@
 /**
- * Regra de produto: o CRYPTK é exclusivamente informativo. Este texto deve
+ * Regra de produto: o CryptoK é exclusivamente informativo. Este texto deve
  * acompanhar qualquer exibição de análise, score ou interpretação de IA.
  */
 export const INFORMATIONAL_DISCLAIMER =

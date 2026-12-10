@@ -105,7 +105,7 @@ export function Layout() {
       <footer className="border-t bg-card/60 pb-20 md:pb-0">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs leading-relaxed text-muted-foreground">
           <p>
-            <span className="font-semibold tracking-[0.08em] text-foreground">{BRAND.name}</span> ·{' '}
+            <span className="font-semibold text-foreground">{BRAND.name}</span> ·{' '}
             {BRAND.description}
           </p>
           <ul

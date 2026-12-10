@@ -76,13 +76,14 @@ describe('preferências no navegador (proposta 0010)', () => {
       },
       new Date('2026-12-08T00:00:00Z'),
     );
-    expect(JSON.parse(file)).toMatchObject({ app: 'CRYPTK', kind: 'favoritos', version: 1 });
+    expect(JSON.parse(file)).toMatchObject({ app: 'CryptoK', kind: 'favoritos', version: 1 });
     expect(importFavorites(file)).toEqual({ ok: true, added: 1, total: 2, skipped: 0 });
     // Cópia feita antes do rebranding continua importável.
-    const legacy = file.replace('"CRYPTK"', '"CryptoRadar"');
+    const legacy = file.replace('"CryptoK"', '"CryptoRadar"');
     expect(JSON.parse(legacy)).toMatchObject({ app: 'CryptoRadar' });
     expect(importFavorites(legacy)).toMatchObject({ ok: true });
-    expect(importFavorites(file.replace('"CRYPTK"', '"OutroApp"'))).toMatchObject({ ok: false });
+    expect(importFavorites(file.replace('"CryptoK"', '"CRYPTK"'))).toMatchObject({ ok: true });
+    expect(importFavorites(file.replace('"CryptoK"', '"OutroApp"'))).toMatchObject({ ok: false });
     expect(importFavorites('{}')).toMatchObject({ ok: false });
     expect(importFavorites('não é json')).toMatchObject({ ok: false });
   });

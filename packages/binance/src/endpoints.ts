@@ -1,5 +1,5 @@
 /**
- * Endereços e pesos dos endpoints públicos usados pelo CRYPTK.
+ * Endereços e pesos dos endpoints públicos usados pelo CryptoK.
  *
  * Fonte: tipos e JSDoc dos SDKs oficiais da Binance publicados no npm
  * (@binance/spot 35.0.2, @binance/derivatives-trading-usds-futures 39.0.8,

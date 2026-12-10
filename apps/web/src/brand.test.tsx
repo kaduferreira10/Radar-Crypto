@@ -15,24 +15,24 @@ function transform(base: string) {
   return hook.handler('<title>%BRAND_NAME%</title>') as { html: string; tags: HtmlTagDescriptor[] };
 }
 
-describe('Marca (CRYPTK)', () => {
+describe('Marca (CryptoK)', () => {
   it('uma única fonte de identidade', () => {
-    expect(BRAND.name).toBe('CRYPTK');
+    expect(BRAND.name).toBe('CryptoK');
     expect(BRAND.description).toBe('Plataforma de inteligência e análise de criptoativos.');
-    expect(BRAND_META_DESCRIPTION).toMatch(/^CRYPTK: plataforma de inteligência/);
+    expect(BRAND_META_DESCRIPTION).toMatch(/^CryptoK: plataforma de inteligência/);
     expect(BRAND_META_DESCRIPTION).toContain('não é recomendação de investimento');
     expect(BRAND_META_DESCRIPTION).not.toMatch(/oportunidade|sinal de compra|probabilidade/i);
   });
 
   it('injeta título, SEO, compartilhamento, ícones e manifest no index.html', () => {
     const { html, tags } = transform('./');
-    expect(html).toBe('<title>CRYPTK</title>');
+    expect(html).toBe('<title>CryptoK</title>');
     const attr = (key: string) =>
       tags.find((t) => t.attrs?.name === key || t.attrs?.property === key || t.attrs?.rel === key)
         ?.attrs;
     expect(attr('description')?.content).toBe(BRAND_META_DESCRIPTION);
-    expect(attr('og:title')?.content).toBe('CRYPTK');
-    expect(attr('og:site_name')?.content).toBe('CRYPTK');
+    expect(attr('og:title')?.content).toBe('CryptoK');
+    expect(attr('og:site_name')?.content).toBe('CryptoK');
     expect(attr('twitter:card')?.content).toBe('summary');
     // Demonstração servida de uma subpasta: caminhos relativos.
     expect(attr('icon')?.href).toBe('./favicon.svg');
@@ -46,8 +46,8 @@ describe('Marca (CRYPTK)', () => {
 
   it('manifest com o nome e a cor da marca', () => {
     expect(brandManifest()).toMatchObject({
-      name: 'CRYPTK',
-      short_name: 'CRYPTK',
+      name: 'CryptoK',
+      short_name: 'CryptoK',
       description: BRAND.description,
       lang: 'pt-BR',
       display: 'standalone',
@@ -57,7 +57,7 @@ describe('Marca (CRYPTK)', () => {
   it('logotipo e rodapé mostram o novo nome', async () => {
     stubApi({ '/v1/meta': () => ({ body: syntheticMeta(new Date().toISOString()) }) });
     renderAt('/metodologia');
-    expect(await screen.findByRole('link', { name: 'CRYPTK: início' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'CryptoK: início' })).toBeTruthy();
     expect(screen.getByText(BRAND.description, { exact: false })).toBeTruthy();
     expect(document.body.textContent).not.toContain('CryptoRadar');
   });

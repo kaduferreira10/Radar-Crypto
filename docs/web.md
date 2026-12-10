@@ -193,8 +193,8 @@ pnpm --filter @cryptoradar/web exec tsx scripts/snapshot.ts http://localhost:399
 - O endereço manda: `?estrategia=` e `?secao=` valem mais que a preferência.
 - Navegador que não deixa guardar (navegação restrita, cota cheia): tudo
   funciona só na memória da aba, e a página de preferências avisa.
-- Exportação em JSON (`app: "CRYPTK"`, `kind: "favoritos"`, `version: 1`); a
-  importação também aceita cópias antigas com `app: "CryptoRadar"`;
+- Exportação em JSON (`app: "CryptoK"`, `kind: "favoritos"`, `version: 1`); a
+  importação também aceita cópias antigas com `app: "CryptoRadar"` ou `"CRYPTK"`;
   a importação junta aos atuais sem repetir e recusa arquivo de outro formato
   ou com mais de 100 KB.
 - Sem alertas nem notificações (fora do escopo de propósito).
