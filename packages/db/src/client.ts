@@ -57,10 +57,18 @@ export function buildPoolConfig(
 }
 
 /**
+ * Prazos das transações interativas. O padrão do Prisma (5 s) é curto quando o
+ * banco fica em outro continente (worker em Amsterdã, Supabase em us-east-1:
+ * centenas de ms por consulta). Ao estourar, a transação é desfeita no meio e as
+ * consultas seguintes falham (ex.: violação de FK ao gravar o universo).
+ */
+export const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 30_000 } as const;
+
+/**
  * Cria um PrismaClient com o driver adapter `pg` (obrigatório no Prisma 7).
  * Processos de longa duração (API, worker) devem criar uma única instância.
  */
 export function createPrismaClient(options: CreatePrismaClientOptions): PrismaClient {
   const adapter = new PrismaPg(buildPoolConfig(options));
-  return new PrismaClient({ adapter });
+  return new PrismaClient({ adapter, transactionOptions: TRANSACTION_OPTIONS });
 }
