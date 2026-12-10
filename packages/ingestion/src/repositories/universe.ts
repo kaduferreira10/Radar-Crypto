@@ -4,7 +4,7 @@ import {
   type UniverseResult,
   type UniverseSegment,
 } from '@cryptoradar/binance';
-import type { PrismaClient } from '@cryptoradar/db';
+import { Prisma, type PrismaClient } from '@cryptoradar/db';
 
 export interface ActiveUniverseMember {
   rank: number;
@@ -15,6 +15,9 @@ export interface ActiveUniverseMember {
 
 /** Chave do lock que serializa gravações de seleção (pg_advisory_xact_lock). */
 const UNIVERSE_LOCK_KEY = 7_007_002;
+
+/** Prazo maior que o padrão: a seleção grava dezenas de linhas em uma transação. */
+const UNIVERSE_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 60_000 } as const;
 
 /**
  * Persiste uma seleção de universo e a torna a vigente, em uma transação.
@@ -53,11 +56,20 @@ export async function saveUniverseSnapshot(
       select: { members: { select: { spot: { select: { symbol: true } } } } },
     });
     const changes = diffUniverse(previous?.members.map((m) => m.spot.symbol) ?? [], result);
-    for (const m of members) {
-      await tx.instrument.update({
-        where: { id: m.spotInstrumentId },
-        data: { firstDailyOpenTime: new Date(m.firstDailyOpenTime) },
-      });
+    // Uma consulta para todos os membros: com o banco distante, uma por membro
+    // estourava o prazo da transação.
+    if (members.length > 0) {
+      const values = Prisma.join(
+        members.map(
+          (m) =>
+            Prisma.sql`(${m.spotInstrumentId}::int, ${new Date(m.firstDailyOpenTime)}::timestamptz)`,
+        ),
+      );
+      await tx.$executeRaw`
+        UPDATE cryptoradar.instrument AS i
+        SET first_daily_open_time = v.t
+        FROM (VALUES ${values}) AS v(id, t)
+        WHERE i.id = v.id`;
     }
     await tx.universeSnapshot.updateMany({
       where: { isActive: true, segment },
@@ -80,7 +92,7 @@ export async function saveUniverseSnapshot(
       select: { id: true },
     });
     return { snapshotId: snapshot.id, changes };
-  });
+  }, UNIVERSE_TRANSACTION_OPTIONS);
 }
 
 /**
