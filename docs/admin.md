@@ -13,7 +13,7 @@ no chat):
 | `BETTER_AUTH_SECRET` | Texto aleatório com pelo menos 32 caracteres (ex.: `openssl rand -base64 32`).  |
 | `BETTER_AUTH_URL`    | Endereço público da API, com `https://` em produção.                            |
 | `ADMIN_SETUP_CODE`   | Código que você inventa (16+ caracteres) para o primeiro acesso.                |
-| `API_CORS_ORIGINS`   | Endereço do site, para o navegador poder enviar o cookie de login.              |
+| `API_CORS_ORIGINS`   | Só se o site estiver em outro endereço (na Railway, site e API são o mesmo).    |
 | `ANTHROPIC_API_KEY`  | Opcional, só se a proposta 0004 for aprovada. O painel só mostra se ela existe. |
 
 Sem `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` o painel fica desligado (`/admin` e

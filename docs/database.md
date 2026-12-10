@@ -280,7 +280,9 @@ transação, `SET LOCAL ROLE prisma`, o arquivo `20261208133949_tokenized_stocks
 ## 6. Produção
 
 - Segredos ficam no gerenciador de segredos da plataforma de hospedagem, nunca em arquivos versionados.
-- O CA pode ser montado como arquivo, apontado por `DATABASE_SSL_CA_PATH`.
+- O CA pode ser montado como arquivo, apontado por `DATABASE_SSL_CA_PATH`, ou, em hospedagens sem
+  arquivos (Railway), colado como texto em `DATABASE_SSL_CA`. Use uma das duas. Ver
+  [deploy-railway.md](deploy-railway.md).
 - Para trocar a senha do usuário `prisma`, use o comando `alter user` do guia oficial e atualize os
   segredos.
 - O "Pool Size" do pooler limita as conexões em modo sessão. Some o `DATABASE_POOL_MAX` de todos

@@ -1,8 +1,9 @@
 # Proposta 0006 — Hospedagem do site ao vivo
 
-- Status: **adiada em 2026-12-08** por decisão do responsável: por enquanto só o
-  GitHub Pages (demonstração estática com dados reais congelados). Nada foi
-  contratado. As decisões H1–H4 ficam para quando o site ao vivo for retomado.
+- Status: **retomada em 2026-12-09** com a opção A (Railway, Amsterdã), a pedido
+  do responsável. Itens 1 a 5 da seção 5 feitos em código; montagem e variáveis
+  em [docs/deploy-railway.md](../deploy-railway.md). A conta e os serviços na
+  Railway são criados pelo responsável. (Adiada em 2026-12-08.)
 - Data: 2026-12-07
 - Nada foi contratado nem configurado. **Todas as opções que funcionam bem têm
   custo mensal**; a gratuita exige cuidar de um servidor. A decisão é sua.
@@ -84,11 +85,11 @@ fontes secundárias. Confirmar na hora de assinar.
   gratuito da plataforma, tipo `cryptoradar.up.railway.app`, basta). Domínio
   próprio fica opcional para depois.
 - **Execução:** os serviços rodam como hoje (TypeScript via `tsx`, já nas
-  dependências), sem etapa extra de build no servidor. O site é montado com
-  `vite build`.
+  dependências), numa imagem Docker única (`Dockerfile`). O site é montado com
+  `vite build` dentro da imagem.
 - **Segredos** (você cola no painel da plataforma, nunca no chat nem no GitHub):
-  `DATABASE_URL` do Supabase, o certificado do Supabase, `BETTER_AUTH_SECRET`,
-  `ADMIN_SETUP_CODE`. Eu passo a lista exata e onde achar cada um.
+  `DATABASE_URL` do Supabase, o certificado do Supabase (`DATABASE_SSL_CA`),
+  `BETTER_AUTH_SECRET`, `ADMIN_SETUP_CODE`. Lista exata em docs/deploy-railway.md.
 
 ## 5. O que eu faço antes de você assinar qualquer coisa
 

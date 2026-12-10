@@ -168,3 +168,65 @@ describe('apiEnvSchema (CORS)', () => {
     expect(parseEnv(apiEnvSchema, local).API_CORS_ORIGINS).toBeUndefined();
   });
 });
+
+describe('apiEnvSchema (hospedagem)', () => {
+  const supabaseUrl =
+    'postgresql://prisma.ref:secret@aws-0-us-east-1.pooler.supabase.com:5432/postgres';
+  const pem = '-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----';
+
+  it('usa PORT da hospedagem quando API_PORT não existe', () => {
+    expect(parseEnv(apiEnvSchema, { DATABASE_URL: validUrl, PORT: '8080' }).API_PORT).toBe(8080);
+    expect(
+      parseEnv(apiEnvSchema, { DATABASE_URL: validUrl, PORT: '8080', API_PORT: '3001' }).API_PORT,
+    ).toBe(3001);
+    expect(parseEnv(apiEnvSchema, { DATABASE_URL: validUrl }).API_PORT).toBe(3000);
+  });
+
+  it('aceita o certificado do banco como conteúdo, com \\n escrito', () => {
+    const env = parseEnv(apiEnvSchema, {
+      DATABASE_URL: supabaseUrl,
+      DATABASE_SSL_MODE: 'verify-full',
+      DATABASE_SSL_CA: pem.replace(/\n/g, '\\n'),
+    });
+    expect(env.DATABASE_SSL_CA).toBe(pem);
+  });
+
+  it('recusa certificado que não é PEM e o uso de arquivo e conteúdo juntos', () => {
+    expect(() =>
+      parseEnv(apiEnvSchema, {
+        DATABASE_URL: supabaseUrl,
+        DATABASE_SSL_MODE: 'verify-full',
+        DATABASE_SSL_CA: 'qualquer coisa',
+      }),
+    ).toThrow(/PEM/);
+    expect(() =>
+      parseEnv(apiEnvSchema, {
+        DATABASE_URL: supabaseUrl,
+        DATABASE_SSL_MODE: 'verify-full',
+        DATABASE_SSL_CA: pem,
+        DATABASE_SSL_CA_PATH: '/certs/ca.crt',
+      }),
+    ).toThrow(/não as duas/);
+  });
+
+  it('limite de requisições: padrão 120/min, 0 desliga', () => {
+    expect(parseEnv(apiEnvSchema, { DATABASE_URL: validUrl }).API_RATE_LIMIT_PER_MINUTE).toBe(120);
+    expect(
+      parseEnv(apiEnvSchema, { DATABASE_URL: validUrl, API_RATE_LIMIT_PER_MINUTE: '0' })
+        .API_RATE_LIMIT_PER_MINUTE,
+    ).toBe(0);
+  });
+
+  it('valida o nome do cabeçalho de IP e a pasta do site', () => {
+    expect(
+      parseEnv(apiEnvSchema, { DATABASE_URL: validUrl, CLIENT_IP_HEADER: 'X-Real-IP' })
+        .CLIENT_IP_HEADER,
+    ).toBe('x-real-ip');
+    expect(() =>
+      parseEnv(apiEnvSchema, { DATABASE_URL: validUrl, CLIENT_IP_HEADER: 'x real ip' }),
+    ).toThrow(EnvValidationError);
+    expect(() =>
+      parseEnv(apiEnvSchema, { DATABASE_URL: validUrl, WEB_DIST_DIR: 'apps/web/dist' }),
+    ).toThrow(/absoluto/);
+  });
+});

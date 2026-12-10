@@ -27,6 +27,18 @@ const baseShape = {
     .string()
     .refine((value) => isAbsolute(value), { message: 'Deve ser um caminho absoluto' })
     .optional(),
+  /**
+   * Alternativa a DATABASE_SSL_CA_PATH para hospedagens sem arquivos (ex.: Railway): o
+   * conteúdo PEM do certificado CA. Aceita quebras de linha reais ou escritas como \\n.
+   * Não é segredo (é o certificado público do Supabase), mas fica fora do repositório.
+   */
+  DATABASE_SSL_CA: z
+    .string()
+    .transform((value) => value.replace(/\\n/g, '\n').trim())
+    .refine((value) => value.includes('-----BEGIN CERTIFICATE-----'), {
+      message: 'Cole o certificado PEM completo (começa com -----BEGIN CERTIFICATE-----)',
+    })
+    .optional(),
 };
 
 /**
@@ -43,6 +55,7 @@ type DatabaseEnvFields = {
   DATABASE_URL: string;
   DATABASE_SSL_MODE: 'disable' | 'verify-full';
   DATABASE_SSL_CA_PATH?: string | undefined;
+  DATABASE_SSL_CA?: string | undefined;
 };
 
 /** Regras de segurança da conexão com o banco, aplicadas a todos os processos. */
@@ -71,11 +84,24 @@ function validateDatabaseSecurity(env: DatabaseEnvFields, ctx: z.RefinementCtx):
     });
   }
 
-  if (env.DATABASE_SSL_MODE === 'verify-full' && !env.DATABASE_SSL_CA_PATH) {
+  if (env.DATABASE_SSL_CA_PATH && env.DATABASE_SSL_CA) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['DATABASE_SSL_CA'],
+      message: 'Use DATABASE_SSL_CA_PATH ou DATABASE_SSL_CA, não as duas',
+    });
+  }
+
+  if (
+    env.DATABASE_SSL_MODE === 'verify-full' &&
+    !env.DATABASE_SSL_CA_PATH &&
+    !env.DATABASE_SSL_CA
+  ) {
     ctx.addIssue({
       code: 'custom',
       path: ['DATABASE_SSL_CA_PATH'],
-      message: 'Obrigatório quando DATABASE_SSL_MODE=verify-full (certificado CA do Supabase)',
+      message:
+        'Obrigatório quando DATABASE_SSL_MODE=verify-full: DATABASE_SSL_CA_PATH (arquivo) ou DATABASE_SSL_CA (conteúdo) com o certificado CA do Supabase',
     });
   }
 }
@@ -85,7 +111,29 @@ export const baseEnvSchema = z.object(baseShape).superRefine(validateDatabaseSec
 export const apiEnvSchema = z
   .object({
     ...baseShape,
-    API_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+    API_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
+    /** Porta definida pela hospedagem (Railway, Render). Usada quando API_PORT não existe. */
+    PORT: z.coerce.number().int().min(1).max(65_535).optional(),
+    /**
+     * Cabeçalho com o IP real do visitante, posto pelo proxy da hospedagem (Railway:
+     * x-real-ip). Só defina atrás de um proxy que sobrescreve esse cabeçalho; ausente,
+     * vale o IP da conexão. Usado no limite de requisições e no de tentativas de login.
+     */
+    CLIENT_IP_HEADER: z
+      .string()
+      .regex(/^[A-Za-z0-9-]{1,64}$/, 'Nome de cabeçalho inválido (ex.: x-real-ip)')
+      .transform((value) => value.toLowerCase())
+      .optional(),
+    /** Requisições por minuto por IP na API pública /v1. 0 desliga o limite. */
+    API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).max(100_000).default(120),
+    /**
+     * Pasta do site montado (`vite build`) que a API entrega no mesmo endereço. Caminho
+     * absoluto. Ausente: usa apps/web/dist se existir; senão a API não entrega o site.
+     */
+    WEB_DIST_DIR: z
+      .string()
+      .refine((value) => isAbsolute(value), { message: 'Deve ser um caminho absoluto' })
+      .optional(),
     /**
      * Origens autorizadas a chamar a API pelo navegador (CORS), separadas por vírgula.
      * Ex.: http://localhost:5173. Ausente: nenhum cabeçalho CORS (só mesma origem).
@@ -125,6 +173,7 @@ export const apiEnvSchema = z
     /** Chave da IA (proposta 0004). O valor nunca é exposto; o painel só mostra se existe. */
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
   })
+  .transform(({ PORT, API_PORT, ...rest }) => ({ ...rest, API_PORT: API_PORT ?? PORT ?? 3000 }))
   .superRefine((env, ctx) => {
     validateDatabaseSecurity(env, ctx);
     if (Boolean(env.BETTER_AUTH_SECRET) !== Boolean(env.BETTER_AUTH_URL)) {

@@ -46,6 +46,12 @@ Rotas do painel do administrador (`/auth/*`, `/admin/*`): ver [docs/admin.md](ad
 
 ## Pendente antes do lançamento público (Fase 6)
 
-- Limite de requisições por IP. Depende de saber como o proxy de produção informa
-  o IP real do cliente.
 - Monitoramento e alertas.
+
+## Limite de requisições
+
+`/v1/*` aceita `API_RATE_LIMIT_PER_MINUTE` requisições por minuto por IP (padrão
+120; 0 desliga). Acima disso responde **429** `RATE_LIMITED` com `Retry-After`.
+As respostas trazem `RateLimit-Limit`, `RateLimit-Remaining` e `RateLimit-Reset`.
+O IP vem de `CLIENT_IP_HEADER` (Railway: `x-real-ip`) ou da conexão. Contagem em
+memória, por processo. Ver [deploy-railway.md](deploy-railway.md).
